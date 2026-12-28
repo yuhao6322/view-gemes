@@ -174,12 +174,109 @@
     font-size: clamp(10px, 1.15vmin, 12.5px); font-weight: 700; color: #7a4f04; margin-top: 2px;
   }
   @keyframes dieShake {
-    0%, 100% { transform: rotate(0deg) scale(1); }
-    25% { transform: rotate(-10deg) scale(1.06); }
-    50% { transform: rotate(10deg) scale(1.08); }
-    75% { transform: rotate(-6deg) scale(1.04); }
+    0%   { transform: rotate(0deg) scale(1); }
+    18%  { transform: rotate(-18deg) translateY(-10px) scale(1.08); }
+    38%  { transform: rotate(16deg) translateY(-16px) scale(1.12); }
+    58%  { transform: rotate(-14deg) translateY(-8px) scale(1.06); }
+    78%  { transform: rotate(9deg) translateY(-4px) scale(1.03); }
+    100% { transform: rotate(0deg) translateY(0) scale(1); }
   }
-  .die.shake { animation: dieShake 0.36s ease; }
+  .die {
+    width: clamp(58px, 8.6vmin, 92px); height: clamp(58px, 8.6vmin, 92px);
+    border-radius: clamp(13px, 1.9vmin, 20px);
+    background: linear-gradient(155deg, #ffffff 0%, #f7efe0 100%);
+    border: 2px solid #cbb99b;
+    padding: clamp(7px, 1vmin, 12px);
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    align-items: center; justify-items: center;
+    box-shadow: 0 6px 0 #c6b394, 0 10px 22px rgba(45, 32, 16, 0.16), inset 0 2px 0 rgba(255,255,255,0.9);
+  }
+  .die.shake { animation: dieShake 0.92s cubic-bezier(0.28, 0.84, 0.42, 1); }
+  .die-pip {
+    width: clamp(8px, 1.35vmin, 15px); height: clamp(8px, 1.35vmin, 15px);
+    border-radius: 50%; background: #2b241c;
+    box-shadow: inset 0 1.5px 2px rgba(0,0,0,0.45);
+  }
+  .die-pip.red { background: #d94f3d; box-shadow: inset 0 1.5px 2px rgba(120, 20, 10, 0.4); }
+  .die-pip.off { opacity: 0; }
+  .tile.step-trail {
+    z-index: 6; border-color: #f0b429 !important;
+    box-shadow: 0 0 0 2.5px rgba(240, 180, 41, 0.7), 0 0 14px rgba(240, 180, 41, 0.42);
+    transform: scale(1.03);
+  }
+  @keyframes tokenHop {
+    0%   { transform: translate(-50%, -50%) scale(1.18, 0.84); }
+    42%  { transform: translate(-50%, -95%) scale(0.92, 1.14); }
+    78%  { transform: translate(-50%, -46%) scale(1.12, 0.88); }
+    100% { transform: translate(-50%, -50%) scale(1, 1); }
+  }
+  .token.hop { animation: tokenHop 0.22s ease-out; }
+  /* City Historical Ambient FX Layer */
+  .scene-fx-layer {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; border-radius: inherit;
+  }
+  .board-center > *:not(.scene-fx-layer):not(.float-pop):not(.sparkle-dot) { position: relative; z-index: 5; }
+  @keyframes fxRise {
+    0%   { opacity: 0; transform: translateY(20px) translateX(0) scale(0.7); }
+    20%  { opacity: 0.9; }
+    80%  { opacity: 0.75; }
+    100% { opacity: 0; transform: translateY(-280px) translateX(var(--drift, 18px)) scale(1.1); }
+  }
+  @keyframes fxFall {
+    0%   { opacity: 0; transform: translateY(-30px) translateX(0) rotate(0deg); }
+    15%  { opacity: 0.9; }
+    85%  { opacity: 0.7; }
+    100% { opacity: 0; transform: translateY(340px) translateX(var(--drift, 28px)) rotate(240deg); }
+  }
+  @keyframes fxWave {
+    0%   { opacity: 0.15; transform: translateX(-20px) scaleX(0.92); }
+    50%  { opacity: 0.45; transform: translateX(20px) scaleX(1.06); }
+    100% { opacity: 0; transform: translateX(48px) scaleX(1.12); }
+  }
+  @keyframes fxNeon {
+    0%   { opacity: 0; transform: translateY(0) scaleY(0.4); }
+    35%  { opacity: 0.55; }
+    100% { opacity: 0; transform: translateY(-240px) scaleY(1.2); }
+  }
+  .fx-lantern {
+    position: absolute; bottom: -10px; width: 16px; height: 22px; border-radius: 7px 7px 9px 9px;
+    background: radial-gradient(circle at 50% 40%, #ffe699, #f07b2b 75%, #c94122);
+    box-shadow: 0 0 14px rgba(245, 140, 40, 0.7);
+    animation: fxRise var(--dur, 4.2s) ease-in-out forwards;
+  }
+  .fx-leaf {
+    position: absolute; top: -10px; width: 14px; height: 9px; border-radius: 90% 0 90% 0;
+    background: linear-gradient(135deg, #f3c65f, #d48224);
+    box-shadow: 0 2px 6px rgba(180, 110, 20, 0.25);
+    animation: fxFall var(--dur, 3.8s) ease-in-out forwards;
+  }
+  .fx-snow {
+    position: absolute; top: -10px; width: 9px; height: 9px; border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 35%, #d6ecff 100%);
+    box-shadow: 0 0 8px rgba(160, 210, 255, 0.8);
+    animation: fxFall var(--dur, 4s) linear forwards;
+  }
+  .fx-petal {
+    position: absolute; top: -10px; width: 12px; height: 8px; border-radius: 60% 40% 60% 40%;
+    background: var(--pc, #81c784);
+    animation: fxFall var(--dur, 3.6s) ease-in-out forwards;
+  }
+  .fx-wave {
+    position: absolute; bottom: var(--by, 12%); left: -10%; width: 120%; height: 22px;
+    border-radius: 50%; border-top: 3px solid rgba(66, 156, 201, 0.55);
+    animation: fxWave var(--dur, 3.4s) ease-in-out forwards;
+  }
+  .fx-neon {
+    position: absolute; bottom: 0; width: 4px; height: 110px; border-radius: 999px;
+    background: linear-gradient(180deg, transparent, var(--nc, #40c4ff), #ffffff);
+    box-shadow: 0 0 12px var(--nc, #40c4ff);
+    animation: fxNeon var(--dur, 2.6s) ease-out forwards;
+  }
+  .fx-mist {
+    position: absolute; bottom: var(--by, 18%); left: var(--lx, 10%); width: 120px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(130, 205, 185, 0.36), transparent 70%);
+    animation: fxWave var(--dur, 4.2s) ease-in-out forwards;
+  }
   .game-stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.1vmin, 12px); }
   .board-center {
     position: relative;
@@ -236,11 +333,6 @@
   .btn-gear:hover { background: #f8f3e9; }
   .hidden { display: none !important; }
   .dice-row { display: flex; gap: clamp(14px, 2vmin, 26px); justify-content: center; margin: 8px 0; }
-  .die {
-    width: clamp(54px, 8vmin, 88px); height: clamp(54px, 8vmin, 88px); border-radius: clamp(12px, 1.8vmin, 18px); background: #fff; border: 2px solid #cfc1aa;
-    display: flex; align-items: center; justify-content: center; font-size: clamp(26px, 4vmin, 46px); font-weight: 900;
-    box-shadow: 0 5px 0 #cbbea7;
-  }
   .spot-banner { font-size: clamp(15px, 2.2vmin, 26px); font-weight: 900; color: var(--ink); }
   .tokens-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
   .token {
@@ -307,6 +399,7 @@
     <div class="board-stage">
       <div id="boardGrid" class="board-grid">
         <div class="board-center">
+          <div id="sceneFxLayer" class="scene-fx-layer"></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
             <span id="platformBadge" class="tv-badge">📺 大屏只读观战模式</span>
             <h1 class="tv-title" style="margin:0;">经典大富翁：城市环游</h1>
@@ -425,7 +518,241 @@
   let lastQrCode = '', lastQrUrl = '', remoteJoinBaseUrl = '';
   let lastDiceSeq = 0, lastLandingSeq = 0, lastEventSeq = 0;
   let demoActive = false, demoVisits = {}, demoTourTimer = null, demoTourIdx = 0;
-  let tokenBouncePlayerId = null;
+  let tokenBouncePlayerId = null, tokenHopPlayerId = null;
+  let displayedPos = {}; // playerId -> rendered tile index for step-by-step hopping
+  let animRunId = 0, diceAnimTimer = null;
+
+  const DIE_PIPS = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  function renderDieFace(el, val) {
+    if (!el) return;
+    const v = Math.max(1, Math.min(6, Number(val) || 1));
+    const active = DIE_PIPS[v] || DIE_PIPS[1];
+    const isRed = v === 1 || v === 4;
+    let html = '';
+    for (let i = 0; i < 9; i++) {
+      if (active.includes(i)) {
+        html += `<span class="die-pip${isRed ? ' red' : ''}"></span>`;
+      } else {
+        html += '<span class="die-pip off"></span>';
+      }
+    }
+    el.innerHTML = html;
+  }
+  renderDieFace($('d1'), 1);
+  renderDieFace($('d2'), 6);
+
+  function spawnCityFx(fxType) {
+    const layer = $('sceneFxLayer');
+    if (!layer) return;
+    layer.innerHTML = '';
+    if (!fxType || fxType === 'none') return;
+    if (fxType === 'lanterns') {
+      for (let i = 0; i < 10; i++) {
+        const el = document.createElement('span');
+        el.className = 'fx-lantern';
+        el.style.left = `${8 + Math.random() * 84}%`;
+        el.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 60)}px`);
+        el.style.setProperty('--dur', `${(3.2 + Math.random() * 1.8).toFixed(2)}s`);
+        el.style.animationDelay = `${(i * 0.14).toFixed(2)}s`;
+        layer.appendChild(el);
+      }
+    } else if (fxType === 'golden_leaves') {
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('span');
+        el.className = 'fx-leaf';
+        el.style.left = `${4 + Math.random() * 92}%`;
+        el.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 90)}px`);
+        el.style.setProperty('--dur', `${(3.0 + Math.random() * 1.8).toFixed(2)}s`);
+        el.style.animationDelay = `${(i * 0.12).toFixed(2)}s`;
+        layer.appendChild(el);
+      }
+    } else if (fxType === 'snowflakes') {
+      for (let i = 0; i < 20; i++) {
+        const el = document.createElement('span');
+        el.className = 'fx-snow';
+        el.style.left = `${2 + Math.random() * 96}%`;
+        el.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 70)}px`);
+        el.style.setProperty('--dur', `${(3.2 + Math.random() * 1.6).toFixed(2)}s`);
+        el.style.animationDelay = `${(i * 0.1).toFixed(2)}s`;
+        layer.appendChild(el);
+      }
+    } else if (fxType === 'ocean_waves') {
+      [8, 16, 24].forEach((by, i) => {
+        const el = document.createElement('span');
+        el.className = 'fx-wave';
+        el.style.setProperty('--by', `${by}%`);
+        el.style.setProperty('--dur', `${(2.8 + i * 0.5).toFixed(2)}s`);
+        el.style.animationDelay = `${(i * 0.25).toFixed(2)}s`;
+        layer.appendChild(el);
+      });
+    } else if (fxType === 'neon_skyline') {
+      const cols = ['#40c4ff', '#ff6ec7', '#7c4dff', '#00e5ff', '#ffd54f'];
+      for (let i = 0; i < 12; i++) {
+        const el = document.createElement('span');
+        el.className = 'fx-neon';
+        el.style.left = `${6 + i * 8}%`;
+        el.style.setProperty('--nc', cols[i % cols.length]);
+        el.style.setProperty('--dur', `${(2.0 + Math.random() * 1.2).toFixed(2)}s`);
+        el.style.animationDelay = `${(i * 0.1).toFixed(2)}s`;
+        layer.appendChild(el);
+      }
+    } else if (fxType === 'lotus_mist') {
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement('span');
+        el.className = 'fx-mist';
+        el.style.setProperty('--by', `${10 + i * 9}%`);
+        el.style.setProperty('--lx', `${5 + Math.random() * 68}%`);
+        el.style.setProperty('--dur', `${(3.6 + Math.random() * 1.2).toFixed(2)}s`);
+        el.style.animationDelay = `${(i * 0.18).toFixed(2)}s`;
+        layer.appendChild(el);
+      }
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement('span');
+        p.className = 'fx-petal';
+        p.style.left = `${10 + Math.random() * 80}%`;
+        p.style.setProperty('--pc', i % 2 === 0 ? '#f48fb1' : '#80cbc4');
+        p.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 60)}px`);
+        p.style.setProperty('--dur', `${(3.2 + Math.random()).toFixed(2)}s`);
+        p.style.animationDelay = `${(i * 0.2).toFixed(2)}s`;
+        layer.appendChild(p);
+      }
+    } else if (fxType === 'bamboo_petals') {
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('span');
+        p.className = 'fx-petal';
+        p.style.left = `${6 + Math.random() * 88}%`;
+        p.style.setProperty('--pc', i % 3 === 0 ? '#f48fb1' : '#81c784');
+        p.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 80)}px`);
+        p.style.setProperty('--dur', `${(3.0 + Math.random() * 1.6).toFixed(2)}s`);
+        p.style.animationDelay = `${(i * 0.12).toFixed(2)}s`;
+        layer.appendChild(p);
+      }
+    }
+  }
+
+  function sleep(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
+  function animateDiceRoll(finalD1, finalD2, myRunId) {
+    return new Promise((resolve) => {
+      if (diceAnimTimer) { clearInterval(diceAnimTimer); diceAnimTimer = null; }
+      const d1El = $('d1'), d2El = $('d2');
+      d1El.classList.remove('shake');
+      d2El.classList.remove('shake');
+      void d1El.offsetWidth;
+      d1El.classList.add('shake');
+      d2El.classList.add('shake');
+      if (window.RichmanSound) window.RichmanSound.playDiceRoll();
+
+      let ticks = 0;
+      diceAnimTimer = setInterval(() => {
+        if (myRunId !== animRunId) {
+          clearInterval(diceAnimTimer);
+          diceAnimTimer = null;
+          return resolve(false);
+        }
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(diceAnimTimer);
+          diceAnimTimer = null;
+          renderDieFace(d1El, finalD1);
+          renderDieFace(d2El, finalD2);
+          showFloatPop(`🎲 ${finalD1} + ${finalD2} = ${finalD1 + finalD2} 点！`, 'linear-gradient(135deg,#2b241c,#5e4b36)');
+          setTimeout(() => resolve(myRunId === animRunId), 260);
+        } else {
+          renderDieFace(d1El, 1 + Math.floor(Math.random() * 6));
+          renderDieFace(d2El, 1 + Math.floor(Math.random() * 6));
+        }
+      }, 90);
+    });
+  }
+
+  async function animateTokenSteps(playerId, fromPos, toPos, stepCount, myRunId) {
+    const total = tiles.length || 40;
+    const steps = Math.max(1, Math.min(stepCount || ((toPos - fromPos + total) % total), 12));
+    for (let i = 1; i <= steps; i++) {
+      if (myRunId !== animRunId) return false;
+      const curPos = (fromPos + i) % total;
+      displayedPos[playerId] = curPos;
+      tokenHopPlayerId = playerId;
+      renderTokens();
+      const tileEl = $('boardGrid').querySelector(`.tile[data-id="${curPos}"]`);
+      if (tileEl) {
+        tileEl.classList.add('step-trail');
+        setTimeout(() => tileEl.classList.remove('step-trail'), 280);
+      }
+      if (curPos === 0 && i < steps) {
+        showFloatPop('🚩 经过起点 +¥2,000！', 'linear-gradient(135deg,#e5931a,#d94f3d)');
+        if (window.RichmanSound) window.RichmanSound.playEventSound('go');
+      } else if (window.RichmanSound) {
+        window.RichmanSound.playStep(i);
+      }
+      await sleep(220);
+    }
+    tokenHopPlayerId = null;
+    displayedPos[playerId] = toPos;
+    renderTokens();
+    return myRunId === animRunId;
+  }
+
+  function showLandingShowcase(landing, isNew) {
+    const sceneCard = $('sceneCard');
+    if (!landing) {
+      sceneCard.classList.add('hidden');
+      return;
+    }
+    const tile = tiles[landing.tileId];
+    const scene = window.RichmanCityScenes ? window.RichmanCityScenes.getSceneForTile(tile, landing.visitIndex) : null;
+    if (!scene) return;
+    sceneCard.classList.remove('hidden');
+    sceneCard.style.background = scene.bg;
+    const gColor = (tile && tile.group && groups[tile.group]) ? groups[tile.group].color : '#d94f3d';
+    $('sceneArt').style.setProperty('--scene-col', gColor);
+    $('sceneArt').innerHTML = scene.svg ? scene.svg : `<span class="scene-art-emoji">${scene.emoji}</span>`;
+    $('sceneCityBadge').textContent = scene.isCity ? `📍 ${scene.cityName}` : `✨ ${scene.cityName}`;
+    if (scene.isCity && scene.totalSpots > 1) {
+      $('sceneSpotBadge').textContent = `景点 ${scene.spotNumber}/${scene.totalSpots}`;
+      $('sceneSpotBadge').classList.remove('hidden');
+    } else {
+      $('sceneSpotBadge').classList.add('hidden');
+    }
+    $('scenePlayerBadge').textContent = `${landing.playerAvatar || '🚗'} ${landing.playerName} 到达`;
+    $('scenePlayerBadge').style.background = landing.playerColor || '#d94f3d';
+    $('sceneSpotName').textContent = scene.spotName;
+    $('sceneSpotSub').textContent = scene.subtitle;
+    $('sceneSoundTag').textContent = `🎵 特色音效：${scene.soundLabel}${landing.passedGo ? ' · 经过起点 +¥2,000' : ''}`;
+
+    $('boardGrid').querySelectorAll('.tile.landed').forEach((n) => n.classList.remove('landed'));
+    const landedEl = $('boardGrid').querySelector(`.tile[data-id="${landing.tileId}"]`);
+    if (landedEl) landedEl.classList.add('landed');
+
+    if (isNew) {
+      tokenBouncePlayerId = landing.playerId;
+      setTimeout(() => { if (tokenBouncePlayerId === landing.playerId) tokenBouncePlayerId = null; }, 520);
+      sceneCard.classList.remove('pop');
+      void sceneCard.offsetWidth;
+      sceneCard.classList.add('pop');
+      spawnCityFx(scene.fx);
+      spawnSparkles(document.querySelector('.board-center'), gColor, scene.isCity ? 12 : 8);
+      showFloatPop(scene.isCity ? `📍 ${scene.spotName}` : scene.spotName, `linear-gradient(135deg, ${gColor}, #e5931a)`);
+      if (window.RichmanSound) {
+        if (scene.soundKind === 'city') window.RichmanSound.playCityTheme(scene.soundTheme);
+        else window.RichmanSound.playEventSound(scene.soundTheme);
+        if (landing.outcome === 'paid_rent') {
+          setTimeout(() => window.RichmanSound.playEventSound('rent'), 620);
+        }
+      }
+    }
+  }
 
   const DEMO_TOUR_SEQ = [27, 27, 27, 27, 37, 39, 1, 9, 0, 7, 5, 21, 24, 31];
 
@@ -558,7 +885,8 @@
     layer.innerHTML = '';
     snapshot.players.forEach((p, idx) => {
       if (p.bankrupt) return;
-      const tileEl = $('boardGrid').querySelector(`.tile[data-id="${p.pos}"]`);
+      const tilePos = displayedPos[p.id] !== undefined ? displayedPos[p.id] : p.pos;
+      const tileEl = $('boardGrid').querySelector(`.tile[data-id="${tilePos}"]`);
       if (!tileEl) return;
       const r = tileEl.getBoundingClientRect();
       // Place tokens near upper-left / upper-right corners so city name & price stay readable
@@ -572,7 +900,7 @@
       const tok = document.createElement('div');
       tok.className = 'token'
         + (idx === snapshot.currentIdx && snapshot.phase === 'playing' ? ' active' : '')
-        + (p.id === tokenBouncePlayerId ? ' bounce' : '');
+        + (p.id === tokenHopPlayerId ? ' hop' : (p.id === tokenBouncePlayerId ? ' bounce' : ''));
       tok.style.background = p.color;
       tok.textContent = p.avatar || '🚗';
       tok.style.left = `${r.left - stageRect.left + r.width / 2 + dx}px`;
@@ -595,103 +923,69 @@
         : (snapshot.mode === 'rounds15' ? `第 ${Math.min(snapshot.round, snapshot.maxRounds)} / ${snapshot.maxRounds} 回合` : `第 ${snapshot.round} 回合`);
 
     const cur = snapshot.players[snapshot.currentIdx];
-    $('d1').textContent = snapshot.lastDice.d1;
-    $('d2').textContent = snapshot.lastDice.d2;
-
-    // Trigger dice animation & sound
-    if (snapshot.lastDice && snapshot.lastDice.seq > lastDiceSeq) {
-      const isInitial = lastDiceSeq === 0 && snapshot.phase === 'lobby';
-      lastDiceSeq = snapshot.lastDice.seq;
-      if (!isInitial && snapshot.phase === 'playing') {
-        ['d1', 'd2'].forEach((id) => {
-          const d = $(id);
-          d.classList.remove('shake');
-          void d.offsetWidth;
-          d.classList.add('shake');
-        });
-        if (window.RichmanSound) window.RichmanSound.playEventSound('dice');
-      }
-    }
-
-    // Render scenic landmark postcard & play arrival sound
+    const hasNewDice = snapshot.lastDice && snapshot.lastDice.seq > lastDiceSeq;
+    const isInitialLobby = lastDiceSeq === 0 && snapshot.phase === 'lobby';
     const landing = snapshot.lastLanding;
-    const sceneCard = $('sceneCard');
-    if (snapshot.phase === 'lobby' || !landing) {
-      sceneCard.classList.add('hidden');
-      if (snapshot.phase === 'lobby') {
-        lastLandingSeq = 0;
-        lastEventSeq = 0;
-      }
-    } else {
-      const tile = tiles[landing.tileId];
-      const scene = window.RichmanCityScenes ? window.RichmanCityScenes.getSceneForTile(tile, landing.visitIndex) : null;
-      if (scene) {
-        sceneCard.classList.remove('hidden');
-        sceneCard.style.background = scene.bg;
-        const gColor = (tile && tile.group && groups[tile.group]) ? groups[tile.group].color : '#d94f3d';
-        $('sceneArt').style.setProperty('--scene-col', gColor);
-        $('sceneArt').innerHTML = scene.svg
-          ? scene.svg
-          : `<span class="scene-art-emoji">${scene.emoji}</span>`;
-        $('sceneCityBadge').textContent = scene.isCity ? `📍 ${scene.cityName}` : `✨ ${scene.cityName}`;
-        if (scene.isCity && scene.totalSpots > 1) {
-          $('sceneSpotBadge').textContent = `景点 ${scene.spotNumber}/${scene.totalSpots}`;
-          $('sceneSpotBadge').classList.remove('hidden');
-        } else {
-          $('sceneSpotBadge').classList.add('hidden');
-        }
-        $('scenePlayerBadge').textContent = `${landing.playerAvatar || '🚗'} ${landing.playerName} 到达`;
-        $('scenePlayerBadge').style.background = landing.playerColor || '#d94f3d';
-        $('sceneSpotName').textContent = scene.spotName;
-        $('sceneSpotSub').textContent = scene.subtitle;
-        $('sceneSoundTag').textContent = `🎵 特色音效：${scene.soundLabel}${landing.passedGo ? ' · 经过起点 +¥2,000' : ''}`;
+    const hasNewLanding = landing && landing.seq > lastLandingSeq;
 
-        if (landing.seq > lastLandingSeq) {
-          lastLandingSeq = landing.seq;
-          tokenBouncePlayerId = landing.playerId;
-          setTimeout(() => { if (tokenBouncePlayerId === landing.playerId) tokenBouncePlayerId = null; }, 520);
-          sceneCard.classList.remove('pop');
-          void sceneCard.offsetWidth;
-          sceneCard.classList.add('pop');
-          const center = document.querySelector('.board-center');
-          spawnSparkles(center, gColor, scene.isCity ? 12 : 8);
-          showFloatPop(scene.isCity ? `📍 ${scene.spotName}` : scene.spotName, `linear-gradient(135deg, ${gColor}, #e5931a)`);
-          if (window.RichmanSound) {
-            if (landing.passedGo && tile && tile.type !== 'go') {
-              window.RichmanSound.playEventSound('go');
-              setTimeout(() => {
-                if (scene.soundKind === 'city') window.RichmanSound.playCityTheme(scene.soundTheme);
-                else window.RichmanSound.playEventSound(scene.soundTheme);
-              }, 380);
-            } else {
-              if (scene.soundKind === 'city') window.RichmanSound.playCityTheme(scene.soundTheme);
-              else window.RichmanSound.playEventSound(scene.soundTheme);
-            }
-            if (landing.outcome === 'paid_rent') {
-              setTimeout(() => window.RichmanSound.playEventSound('rent'), 620);
-            }
-          }
-        }
+    if (snapshot.phase === 'lobby') {
+      lastLandingSeq = 0;
+      lastEventSeq = 0;
+      displayedPos = {};
+      snapshot.players.forEach((p) => { displayedPos[p.id] = p.pos; });
+      $('sceneCard').classList.add('hidden');
+      $('sceneFxLayer').innerHTML = '';
+      renderDieFace($('d1'), snapshot.lastDice.d1);
+      renderDieFace($('d2'), snapshot.lastDice.d2);
+      if (hasNewDice) lastDiceSeq = snapshot.lastDice.seq;
+    } else if (hasNewDice && !isInitialLobby) {
+      // Full cinematic sequence: ~1s 3D dice roll -> step-by-step tile hopping -> arrival scene card + FX + sound
+      const myRunId = ++animRunId;
+      const finalD1 = snapshot.lastDice.d1;
+      const finalD2 = snapshot.lastDice.d2;
+      const sum = snapshot.lastDice.sum;
+      const movingId = landing ? landing.playerId : snapshot.lastDice.rollerId;
+      const mover = snapshot.players.find((p) => p.id === movingId);
+      const fromPos = (displayedPos[movingId] !== undefined)
+        ? displayedPos[movingId]
+        : (mover ? (mover.pos - sum + tiles.length) % tiles.length : 0);
+      lastDiceSeq = snapshot.lastDice.seq;
+      if (hasNewLanding) lastLandingSeq = landing.seq;
+
+      $('spotText').textContent = mover ? `🎲 ${mover.avatar} ${mover.name} 正在掷骰子…` : '🎲 正在掷骰子…';
+      animateDiceRoll(finalD1, finalD2, myRunId).then(async (ok) => {
+        if (!ok || !mover) return;
+        $('spotText').textContent = `${mover.avatar} ${mover.name} 正在前进 ${sum} 步…`;
+        const moved = await animateTokenSteps(movingId, fromPos, mover.pos, demoActive ? Math.min(sum, 5) : sum, myRunId);
+        if (!moved) return;
+        showLandingShowcase(landing, true);
+        $('spotText').textContent = snapshot.phase === 'finished'
+          ? '🎉 恭喜冠军诞生！'
+          : `当前行动：${cur ? `${cur.avatar} ${cur.name}` : '-'}`;
+      });
+    } else {
+      renderDieFace($('d1'), snapshot.lastDice.d1);
+      renderDieFace($('d2'), snapshot.lastDice.d2);
+      snapshot.players.forEach((p) => {
+        if (displayedPos[p.id] === undefined) displayedPos[p.id] = p.pos;
+      });
+      if (hasNewLanding) {
+        lastLandingSeq = landing.seq;
+        showLandingShowcase(landing, true);
+      } else if (landing) {
+        showLandingShowcase(landing, false);
+      } else {
+        $('sceneCard').classList.add('hidden');
       }
+      $('spotText').textContent = snapshot.phase === 'finished'
+        ? '🎉 恭喜冠军诞生！'
+        : `当前行动：${cur ? `${cur.avatar} ${cur.name}` : '-'}`;
     }
 
     // Play settlement / decision event sounds (buy, upgrade, bankrupt, victory)
     if (snapshot.lastEvent && snapshot.lastEvent.seq > lastEventSeq) {
       lastEventSeq = snapshot.lastEvent.seq;
       if (window.RichmanSound) window.RichmanSound.playEventSound(snapshot.lastEvent.type);
-    }
-
-    $('spotText').textContent = inLobby
-      ? (snapshot.players.length < 2 ? '继续扫码加入（至少 2 人开局）' : '等待房主在手机遥控端点击开局…')
-      : snapshot.phase === 'finished'
-        ? '🎉 恭喜冠军诞生！'
-        : `当前行动：${cur ? `${cur.avatar} ${cur.name}` : '-'}`;
-
-    // Highlight landed tile
-    $('boardGrid').querySelectorAll('.tile.landed').forEach((n) => n.classList.remove('landed'));
-    if (snapshot.phase === 'playing' && landing) {
-      const landedEl = $('boardGrid').querySelector(`.tile[data-id="${landing.tileId}"]`);
-      if (landedEl) landedEl.classList.add('landed');
     }
 
     tiles.forEach((t) => {
@@ -767,8 +1061,15 @@
     demoVisits[tileId] = count;
     const visitIndex = count - 1;
     const scene = window.RichmanCityScenes ? window.RichmanCityScenes.getSceneForTile(tile, visitIndex) : null;
-    const d1 = 1 + Math.floor(Math.random() * 6);
-    const d2 = 1 + Math.floor(Math.random() * 6);
+    const total = tiles.length;
+    const prevPos = (displayedPos[0] !== undefined) ? displayedPos[0] : ((tileId - 4 + total) % total);
+    let hopSteps = (tileId - prevPos + total) % total;
+    if (hopSteps < 2 || hopSteps > 5) {
+      hopSteps = 4;
+      displayedPos[0] = (tileId - hopSteps + total) % total;
+    }
+    const d1 = Math.max(1, Math.min(6, Math.ceil(hopSteps / 2)));
+    const d2 = Math.max(1, Math.min(6, hopSteps - d1 || 1));
     const landingSeq = (snapshot && snapshot.lastLanding ? snapshot.lastLanding.seq : 0) + 1;
     const diceSeq = (snapshot && snapshot.lastDice ? snapshot.lastDice.seq : 0) + 1;
     const logText = scene && scene.isCity
@@ -792,7 +1093,7 @@
       ],
       ownership: { 27: { ownerId: 0, level: 1 }, 37: { ownerId: 0, level: 2 } },
       pendingAction: null,
-      lastDice: { d1, d2, sum: d1 + d2, rollerId: 0, seq: diceSeq },
+      lastDice: { d1, d2, sum: hopSteps, rollerId: 0, seq: diceSeq },
       lastLanding: {
         seq: landingSeq,
         tileId: tile.id,
@@ -872,7 +1173,7 @@
     demoTourTimer = setInterval(() => {
       demoVisitTile(DEMO_TOUR_SEQ[demoTourIdx % DEMO_TOUR_SEQ.length]);
       demoTourIdx++;
-    }, 2800);
+    }, 4600);
   });
 
   window.addEventListener('resize', renderTokens);

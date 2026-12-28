@@ -136,14 +136,33 @@
   }
 
   /* ==================== ARRIVAL & GAME EVENT SOUNDS ==================== */
+  function playDiceRoll() {
+    if (!enabled) return;
+    ensureContext();
+    // ~0.95s 递减节奏木骰滚动碰撞声 + 落地定音
+    const schedule = [0.0, 0.075, 0.145, 0.22, 0.305, 0.40, 0.515, 0.66, 0.84];
+    schedule.forEach((t, idx) => {
+      const isLast = idx === schedule.length - 1;
+      const baseFreq = isLast ? 210 : 280 + Math.random() * 220;
+      playTone(baseFreq, t, isLast ? 0.12 : 0.048, 'triangle', isLast ? 0.13 : 0.075, baseFreq * 0.55);
+      playNoise(t, isLast ? 0.09 : 0.038, isLast ? 750 : 1200 + idx * 90, 2.2, isLast ? 0.065 : 0.045);
+    });
+  }
+
+  function playStep(stepIndex) {
+    if (!enabled) return;
+    ensureContext();
+    const pitch = 390 + Math.min(stepIndex || 0, 10) * 28;
+    playTone(pitch, 0, 0.075, 'triangle', 0.085, pitch * 0.72);
+    playNoise(0, 0.035, 1100, 2.6, 0.03);
+  }
+
   function playEventSound(eventName) {
     if (!enabled) return;
     ensureContext();
     switch (eventName) {
       case 'dice':
-        for (let i = 0; i < 4; i++) {
-          playTone(260 + i * 70 + Math.random() * 80, i * 0.055, 0.05, 'triangle', 0.08, 180);
-        }
+        playDiceRoll();
         break;
       case 'go':
         // 经过/停在起点领取 ¥2,000：欢快上行金币三连音
@@ -234,6 +253,8 @@
     },
     unlock,
     playCityTheme,
+    playDiceRoll,
+    playStep,
     playEventSound
   };
 })();

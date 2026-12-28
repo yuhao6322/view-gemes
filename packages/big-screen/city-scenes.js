@@ -67,6 +67,11 @@
     shenzhen: svgWrap('<path d="M26 36V12l6-10 6 10v24H26z"/><rect x="10" y="20" width="12" height="16" opacity=".65"/><rect x="42" y="16" width="12" height="20" opacity=".75"/><path d="M29 14h6v2h-6zm0 5h6v2h-6zm0 5h6v2h-6zm0 5h6v2h-6z" fill="#fffdf8" opacity=".55"/><rect x="6" y="35" width="52" height="3" rx="1"/>'),
     // 上海 - 东方明珠塔
     shanghai: svgWrap('<rect x="30.5" y="1" width="3" height="10"/><circle cx="32" cy="12" r="4.5"/><rect x="29.5" y="16" width="5" height="6"/><circle cx="32" cy="24" r="6.5"/><path d="M22 36l8-8m12 8l-8-8M32 30v6" stroke="currentColor" stroke-width="2.6"/><rect x="10" y="26" width="8" height="10" opacity=".45"/><rect x="46" y="22" width="8" height="14" opacity=".55"/><rect x="6" y="35" width="52" height="3" rx="1"/>'),
+    // 南京 4 大景点各自专属 SVG 插画
+    nanjingFuzimiao: svgWrap('<path d="M12 15h40l-3-5H15l-3 5zm4 0v10h4V15h-4zm14 0v10h4V15h-4zm14 0v10h4V15h-4z"/><rect x="10" y="9" width="44" height="2.5" rx="1"/><circle cx="15" cy="20" r="2.2" fill="#d94f3d"/><circle cx="49" cy="20" r="2.2" fill="#d94f3d"/><path d="M8 31h48l-4 5H12l-4-5z"/><path d="M18 31v-4h28v4H18z" opacity=".8"/><rect x="22" y="25" width="20" height="2.5" rx="1"/><path d="M4 37q8-2.5 16 0t16 0 16 0 8 0" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".6"/>'),
+    nanjingZhongshanling: svgWrap('<path d="M22 10h20l-4-5H26l-4 5z"/><rect x="20" y="10" width="24" height="7" rx="1"/><rect x="24" y="12.5" width="4" height="4.5" fill="#fffdf8" opacity=".75"/><rect x="30" y="12.5" width="4" height="4.5" fill="#fffdf8" opacity=".75"/><rect x="36" y="12.5" width="4" height="4.5" fill="#fffdf8" opacity=".75"/><path d="M18 19h28v2H18zm-3 3h34v2.2H15zm-3 3.2h40v2.4H12zm-3 3.4h46v2.6H9zm-3 3.6h52v3H6z"/><path d="M10 18l-3 10h6l-3-10zm44 0l-3 10h6l-3-10z" opacity=".55"/>'),
+    nanjingXuanwuhu: svgWrap('<path d="M4 22V14h5v3h5v-3h5v3h5v-3h5v3h6v-3h5v3h5v-3h5v3h5v-3h5v8H4z" opacity=".85"/><rect x="28" y="16" width="8" height="6" rx="3" fill="#fffdf8" opacity=".65"/><path d="M14 29c0-2 3-4 6-4s6 2 6 4H14zm26 1c0-2 3-4 6-4s6 2 6 4H40z" opacity=".45"/><path d="M20 26c0-2 1.8-4 3-4s3 2 3 4c-1.5 1-4.5 1-6 0z" fill="#e86f8c"/><path d="M4 33q7-2.5 14 0t14 0 14 0 14 0" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><path d="M6 37q7-2 14 0t14 0 14 0 10 0" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/>'),
+    nanjingMingxiaoling: svgWrap('<path d="M14 34v-8c0-5 4-9 9-9h12c5 0 9 4 9 9v8h-5v-7h-4v7h-12v-7h-4v7h-5z"/><path d="M39 18c4 0 8 2 9 7 1 3-2 6-5 6-2 0-3-1.5-2-3 1-1.5 2-2 1-3.5-.8-1.2-2-1.5-3-1.5v-5z"/><circle cx="38" cy="21" r="1.1" fill="#fffdf8"/><path d="M6 12c4-5 11-5 14 0-3 1-10 1-14 0zm38-1c4-5 11-5 14 0-3 1-10 1-14 0z" opacity=".42"/><rect x="4" y="34" width="56" height="3.5" rx="1.5"/>'),
     // 北京 - 天坛祈年殿
     beijing: svgWrap('<path d="M12 36v-6h40v6H12zm6-6v-5h28v5H18zm-6-5l20-6 20 6H12zm4-6l16-6 16 6H16zm5-6l11-7 11 7H21z"/><rect x="30.5" y="2" width="3" height="5"/><rect x="24" y="31" width="16" height="5" fill="#fffdf8" opacity=".45"/><rect x="6" y="35" width="52" height="3" rx="1"/>')
   };
@@ -197,10 +202,10 @@
     27: {
       cityName: '南京', landmarkName: '中山陵/夫子庙', icon: LANDMARKS.nanjing,
       spots: [
-        { name: '夫子庙 · 秦淮画舫', subtitle: '十里秦淮灯影荡漾，江南文枢夜未央', theme: 'jiangnan', bg: 'linear-gradient(135deg,#fce9d8,#fff8ef)' },
-        { name: '中山陵 · 钟山苍翠', subtitle: '紫金山巅392级石阶，俯瞰六朝古都', theme: 'imperial', bg: 'linear-gradient(135deg,#dce9f5,#f3f8fc)' },
-        { name: '玄武湖 · 台城烟柳', subtitle: '古城墙下荷风送爽，五洲碧波如镜', theme: 'jiangnan', bg: 'linear-gradient(135deg,#ddf1ea,#f4fcf9)' },
-        { name: '明孝陵 · 神道石象', subtitle: '梧桐落金的百年神道，秋色满金陵', theme: 'imperial', bg: 'linear-gradient(135deg,#f7e6cf,#fff7ec)' }
+        { name: '夫子庙 · 秦淮画舫', subtitle: '十里秦淮灯影荡漾，江南文枢夜未央', theme: 'jiangnan', fx: 'lanterns', spotSvg: LANDMARKS.nanjingFuzimiao, bg: 'linear-gradient(135deg,#fce4cc,#fff7ec)' },
+        { name: '中山陵 · 钟山苍翠', subtitle: '紫金山巅392级石阶，俯瞰六朝古都', theme: 'imperial', fx: 'golden_leaves', spotSvg: LANDMARKS.nanjingZhongshanling, bg: 'linear-gradient(135deg,#d6e7f7,#f2f7fc)' },
+        { name: '玄武湖 · 台城烟柳', subtitle: '古城墙下荷风送爽，五洲碧波如镜', theme: 'jiangnan', fx: 'lotus_mist', spotSvg: LANDMARKS.nanjingXuanwuhu, bg: 'linear-gradient(135deg,#d7f1e7,#f3fcf8)' },
+        { name: '明孝陵 · 神道石象', subtitle: '梧桐落金的百年神道，秋色满金陵', theme: 'imperial', fx: 'golden_leaves', spotSvg: LANDMARKS.nanjingMingxiaoling, bg: 'linear-gradient(135deg,#f6e2c2,#fff6e8)' }
       ]
     },
     29: {
@@ -261,6 +266,25 @@
     return c ? c.icon : '';
   }
 
+  function inferFx(spot, tile) {
+    if (spot && spot.fx) return spot.fx;
+    const n = (spot && spot.name) || '';
+    if (/灯|夜市|不夜城|豫园|洪崖洞|锦里|老街|古文化街|夫子庙|曾厝垵/.test(n)) return 'lanterns';
+    if (/雪|冰|索菲亚|太阳岛/.test(n)) return 'snowflakes';
+    if (/湖|园|阁|桥|柳|古镇|平江路|东湖|西湖|东钱湖|三河/.test(n)) return 'lotus_mist';
+    if (/海|湾|滩|屿|岛|码头|珠江|栈桥|渔女|滇池/.test(n)) return 'ocean_waves';
+    if (/塔|中心|轻轨|大桥|之眼|天际线|世界之窗/.test(n)) return 'neon_skyline';
+    if (/熊猫|竹|花|石林|橘子洲|索道|宽窄/.test(n)) return 'bamboo_petals';
+    if (spot && spot.theme === 'imperial') return 'golden_leaves';
+    if (spot && spot.theme === 'snow') return 'snowflakes';
+    if (spot && spot.theme === 'coastal') return 'ocean_waves';
+    if (spot && spot.theme === 'cyber') return 'neon_skyline';
+    if (spot && spot.theme === 'jiangnan') return 'lotus_mist';
+    if (spot && spot.theme === 'folk') return 'lanterns';
+    if (tile && tile.type === 'park') return 'bamboo_petals';
+    return 'golden_leaves';
+  }
+
   function getSceneForTile(tile, visitIndex) {
     if (!tile) return null;
     const city = CITY_SCENES[tile.id];
@@ -271,11 +295,12 @@
         isCity: true,
         cityName: city.cityName,
         landmarkName: city.landmarkName,
-        svg: city.icon,
+        svg: spot.spotSvg || city.icon,
         emoji: '',
         spotName: spot.name,
         subtitle: spot.subtitle,
         bg: spot.bg,
+        fx: inferFx(spot, tile),
         soundKind: 'city',
         soundTheme: spot.theme,
         soundLabel: THEME_LABELS[spot.theme] || '城市特色氛围音',
@@ -285,17 +310,17 @@
     }
 
     const specials = {
-      go: { emoji: '🚩', spotName: '起点 · 出发领薪', subtitle: '欢庆环游一周，银行发放补贴 +¥2,000', bg: 'linear-gradient(135deg,#fff0d4,#fffaf0)', soundTheme: 'go' },
-      station: { emoji: tile.icon || '🚄', spotName: tile.name, subtitle: '高速枢纽网络，集齐多座租金飙升', bg: 'linear-gradient(135deg,#e2eaf2,#f5f8fb)', soundTheme: 'station' },
-      utility: { emoji: tile.icon || '⚡', spotName: tile.name, subtitle: '城市基础设施，按掷出点数收取服务费', bg: 'linear-gradient(135deg,#dff2f0,#f4fbfa)', soundTheme: 'utility' },
-      park: { emoji: '🌳', spotName: '免费停车 · 林荫歇脚', subtitle: '停下歇息顺便领取公园津贴 +¥500', bg: 'linear-gradient(135deg,#e0f2e3,#f4fbf5)', soundTheme: 'park' },
-      tax: { emoji: tile.icon || '🧾', spotName: tile.name, subtitle: `履行城市义务，缴纳 ${tile.sub || '税费'}`, bg: 'linear-gradient(135deg,#fbe2e2,#fff5f5)', soundTheme: 'tax' },
-      jail: { emoji: '☕', spotName: '休息站 · 休整探监', subtitle: '暂缓脚步喝杯热茶，下回合暂停一次', bg: 'linear-gradient(135deg,#ede6dc,#f9f6f2)', soundTheme: 'jail' },
-      goto_jail: { emoji: '🚧', spotName: '前往休息站', subtitle: '临时交通管制，直达休息站休整 1 回合', bg: 'linear-gradient(135deg,#f5e3d6,#fcf5ef)', soundTheme: 'jail' },
-      chance: { emoji: '❓', spotName: '机会卡 · 城市奇遇', subtitle: '意外惊喜还是小插曲？命运即刻揭晓', bg: 'linear-gradient(135deg,#fef0d6,#fffaf0)', soundTheme: 'chance' },
-      fate: { emoji: '🎴', spotName: '命运卡 · 未知转折', subtitle: '翻开属于你的城市命运篇章', bg: 'linear-gradient(135deg,#ebe2fa,#f7f4fe)', soundTheme: 'fate' }
+      go: { emoji: '🚩', spotName: '起点 · 出发领薪', subtitle: '欢庆环游一周，银行发放补贴 +¥2,000', bg: 'linear-gradient(135deg,#fff0d4,#fffaf0)', soundTheme: 'go', fx: 'golden_leaves' },
+      station: { emoji: tile.icon || '🚄', spotName: tile.name, subtitle: '高速枢纽网络，集齐多座租金飙升', bg: 'linear-gradient(135deg,#e2eaf2,#f5f8fb)', soundTheme: 'station', fx: 'neon_skyline' },
+      utility: { emoji: tile.icon || '⚡', spotName: tile.name, subtitle: '城市基础设施，按掷出点数收取服务费', bg: 'linear-gradient(135deg,#dff2f0,#f4fbfa)', soundTheme: 'utility', fx: 'ocean_waves' },
+      park: { emoji: '🌳', spotName: '免费停车 · 林荫歇脚', subtitle: '停下歇息顺便领取公园津贴 +¥500', bg: 'linear-gradient(135deg,#e0f2e3,#f4fbf5)', soundTheme: 'park', fx: 'bamboo_petals' },
+      tax: { emoji: tile.icon || '🧾', spotName: tile.name, subtitle: `履行城市义务，缴纳 ${tile.sub || '税费'}`, bg: 'linear-gradient(135deg,#fbe2e2,#fff5f5)', soundTheme: 'tax', fx: 'none' },
+      jail: { emoji: '☕', spotName: '休息站 · 休整探监', subtitle: '暂缓脚步喝杯热茶，下回合暂停一次', bg: 'linear-gradient(135deg,#ede6dc,#f9f6f2)', soundTheme: 'jail', fx: 'lotus_mist' },
+      goto_jail: { emoji: '🚧', spotName: '前往休息站', subtitle: '临时交通管制，直达休息站休整 1 回合', bg: 'linear-gradient(135deg,#f5e3d6,#fcf5ef)', soundTheme: 'jail', fx: 'none' },
+      chance: { emoji: '❓', spotName: '机会卡 · 城市奇遇', subtitle: '意外惊喜还是小插曲？命运即刻揭晓', bg: 'linear-gradient(135deg,#fef0d6,#fffaf0)', soundTheme: 'chance', fx: 'lanterns' },
+      fate: { emoji: '🎴', spotName: '命运卡 · 未知转折', subtitle: '翻开属于你的城市命运篇章', bg: 'linear-gradient(135deg,#ebe2fa,#f7f4fe)', soundTheme: 'fate', fx: 'neon_skyline' }
     };
-    const s = specials[tile.type] || { emoji: tile.icon || '📍', spotName: tile.name, subtitle: tile.sub || '', bg: 'linear-gradient(135deg,#f4ece0,#fdf9f2)', soundTheme: 'go' };
+    const s = specials[tile.type] || { emoji: tile.icon || '📍', spotName: tile.name, subtitle: tile.sub || '', bg: 'linear-gradient(135deg,#f4ece0,#fdf9f2)', soundTheme: 'go', fx: 'none' };
     return {
       isCity: false,
       cityName: tile.name,
@@ -305,6 +330,7 @@
       spotName: s.spotName,
       subtitle: s.subtitle,
       bg: s.bg,
+      fx: s.fx || 'none',
       soundKind: 'event',
       soundTheme: s.soundTheme,
       soundLabel: THEME_LABELS[s.soundTheme] || '场景提示音',
