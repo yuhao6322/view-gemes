@@ -30,6 +30,8 @@ function main() {
 
   fs.copyFileSync(path.join(BIG_SCREEN_DIR, 'index.html'), path.join(WWW_DIR, 'index.html'));
   fs.copyFileSync(path.join(BIG_SCREEN_DIR, 'tv-shell-bridge.js'), path.join(WWW_DIR, 'tv-shell-bridge.js'));
+  fs.copyFileSync(path.join(BIG_SCREEN_DIR, 'city-scenes.js'), path.join(WWW_DIR, 'city-scenes.js'));
+  fs.copyFileSync(path.join(BIG_SCREEN_DIR, 'sound-engine.js'), path.join(WWW_DIR, 'sound-engine.js'));
   fs.copyFileSync(path.join(BIG_SCREEN_DIR, 'vendor', 'qrcode.js'), path.join(WWW_DIR, 'vendor', 'qrcode.js'));
   copyDir(path.join(BIG_SCREEN_DIR, 'assets'), path.join(WWW_DIR, 'assets'));
   fs.copyFileSync(path.join(GAME_CORE_DIR, 'engine.js'), path.join(WWW_DIR, 'game-core', 'engine.js'));

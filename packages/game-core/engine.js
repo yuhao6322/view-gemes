@@ -291,6 +291,11 @@
         chanceDeck: shuffle(CHANCE_CARDS),
         fateDeck: shuffle(FATE_CARDS),
         cardSeq: 0,
+        visitCounts: {},
+        landingSeq: 0,
+        lastLanding: null,
+        eventSeq: 0,
+        lastEvent: null,
         updatedAt: Date.now()
       };
       rooms.set(code, room);
@@ -343,6 +348,8 @@
         pendingAction: room.pendingAction,
         lastDice: room.lastDice,
         lastCard: room.lastCard,
+        lastLanding: room.lastLanding,
+        lastEvent: room.lastEvent,
         winnerIds: room.winnerIds,
         logs: room.logs
       };
@@ -379,6 +386,11 @@
       return room.players.filter((p) => !p.bankrupt);
     }
 
+    function pushEvent(room, type, tileId, playerName) {
+      room.eventSeq += 1;
+      room.lastEvent = { seq: room.eventSeq, type, tileId: tileId === undefined ? null : tileId, playerName: playerName || '' };
+    }
+
     function checkBankruptcy(room, player) {
       if (player.cash < 0 && !player.bankrupt) {
         player.bankrupt = true;
@@ -389,6 +401,7 @@
             released++;
           }
         }
+        pushEvent(room, 'bankrupt', player.pos, player.name);
         addLog(room, `${player.name} 破产淘汰${released ? `，${released} 处房产收归公有` : ''}！`, player);
       }
     }
@@ -399,6 +412,7 @@
         room.phase = 'finished';
         room.pendingAction = null;
         room.winnerIds = alive.map((p) => p.id);
+        pushEvent(room, 'victory', null, alive[0] ? alive[0].name : '');
         addLog(room, alive.length === 1 ? `🏆 ${alive[0].name} 获得最终胜利！` : '对局结束！', alive[0] || null);
         return true;
       }
@@ -408,6 +422,7 @@
         const ranked = alive.slice().sort((a, b) => calcNetWorth(room, b) - calcNetWorth(room, a));
         const topWorth = calcNetWorth(room, ranked[0]);
         room.winnerIds = ranked.filter((p) => calcNetWorth(room, p) === topWorth).map((p) => p.id);
+        pushEvent(room, 'victory', null, ranked[0] ? ranked[0].name : '');
         addLog(room, `🏆 已满 ${MAX_ROUNDS_MODE} 回合，总资产冠军：${ranked[0].name}（${fmtMoney(topWorth)}）！`, ranked[0]);
         return true;
       }
@@ -444,7 +459,26 @@
       const tile = TILES[player.pos];
       if (!tile || player.bankrupt) return;
 
+      const count = (room.visitCounts[tile.id] || 0) + 1;
+      room.visitCounts[tile.id] = count;
+      room.landingSeq += 1;
+      const landing = {
+        seq: room.landingSeq,
+        tileId: tile.id,
+        tileName: tile.name,
+        tileType: tile.type,
+        playerId: player.id,
+        playerName: player.name,
+        playerAvatar: player.avatar,
+        playerColor: player.color,
+        visitIndex: count - 1,
+        passedGo: Boolean(passedGoThisMove),
+        outcome: 'visit'
+      };
+      room.lastLanding = landing;
+
       if (tile.type === 'go') {
+        landing.outcome = 'go';
         if (!passedGoThisMove) {
           player.cash += GO_BONUS;
           addLog(room, `${player.name} 停在起点，领取 +${fmtMoney(GO_BONUS)}。`, player);
@@ -452,28 +486,33 @@
         return;
       }
       if (tile.type === 'park') {
+        landing.outcome = 'park';
         player.cash += PARK_BONUS;
         addLog(room, `${player.name} 停在免费停车，领取 +${fmtMoney(PARK_BONUS)}。`, player);
         return;
       }
       if (tile.type === 'tax') {
+        landing.outcome = 'tax';
         player.cash -= tile.amount;
         addLog(room, `${player.name} 缴纳 ${tile.name} -${fmtMoney(tile.amount)}。`, player);
         checkBankruptcy(room, player);
         return;
       }
       if (tile.type === 'jail') {
+        landing.outcome = 'jail';
         player.skipTurns = 1;
         addLog(room, `${player.name} 进入休息站，下回合跳过。`, player);
         return;
       }
       if (tile.type === 'goto_jail') {
+        landing.outcome = 'jail';
         player.pos = 10;
         player.skipTurns = 1;
         addLog(room, `${player.name} 前往休息站，下回合跳过。`, player);
         return;
       }
       if (tile.type === 'chance' || tile.type === 'fate') {
+        landing.outcome = tile.type;
         const card = drawCard(room, tile.type);
         room.cardSeq += 1;
         room.lastCard = { seq: room.cardSeq, type: tile.type, title: card.title, text: card.text, playerName: player.name };
@@ -484,6 +523,7 @@
       if (tile.type === 'city' || tile.type === 'station' || tile.type === 'utility') {
         const own = room.ownership[tile.id];
         if (!own) {
+          landing.outcome = 'can_buy';
           room.pendingAction = {
             type: 'buy',
             playerId: player.id,
@@ -495,6 +535,7 @@
         }
         if (own.ownerId === player.id) {
           if (tile.type === 'city' && own.level < 3) {
+            landing.outcome = 'can_upgrade';
             const nextLevel = own.level + 1;
             room.pendingAction = {
               type: 'upgrade',
@@ -511,6 +552,7 @@
         }
         const owner = room.players.find((p) => p.id === own.ownerId);
         if (owner && !owner.bankrupt) {
+          landing.outcome = 'paid_rent';
           const rent = calcTileRent(room, tile.id);
           player.cash -= rent;
           owner.cash += rent;
@@ -802,6 +844,11 @@
         room.pendingAction = null;
         room.winnerIds = [];
         room.lastCard = null;
+        room.visitCounts = {};
+        room.landingSeq = 0;
+        room.lastLanding = null;
+        room.eventSeq = 0;
+        room.lastEvent = null;
         room.chanceDeck = shuffle(CHANCE_CARDS);
         room.fateDeck = shuffle(FATE_CARDS);
         room.players.forEach((p) => {
@@ -823,6 +870,11 @@
         room.winnerIds = [];
         room.round = 1;
         room.currentIdx = 0;
+        room.visitCounts = {};
+        room.landingSeq = 0;
+        room.lastLanding = null;
+        room.eventSeq = 0;
+        room.lastEvent = null;
         room.players.forEach((p) => {
           p.ready = p.userId === room.hostUserId;
           p.cash = STARTING_CASH;
@@ -881,6 +933,7 @@
         if (!room.ownership[pa.tileId] && player.cash >= tile.price) {
           player.cash -= tile.price;
           room.ownership[pa.tileId] = { ownerId: player.id, level: 0 };
+          pushEvent(room, 'buy', pa.tileId, player.name);
           addLog(room, `${player.name} 以 ${fmtMoney(tile.price)} 购入 ${tile.name}。`, player);
         }
         room.pendingAction = null;
@@ -906,6 +959,7 @@
         if (own && own.ownerId === player.id && own.level < 3 && player.cash >= tile.upgradeCost) {
           player.cash -= tile.upgradeCost;
           own.level += 1;
+          pushEvent(room, 'upgrade', pa.tileId, player.name);
           addLog(room, `${player.name} 将 ${tile.name} 升级至 Lv${own.level}。`, player);
         }
         room.pendingAction = null;

@@ -121,3 +121,76 @@ test('游客资料修改与本地网关鉴权', () => {
   assert.equal(updated.body.user.nickname, '新名字');
   assert.equal(updated.body.user.avatar, '🐼');
 });
+
+test('连续到达同一城市（南京）时 visitIndex 递增，且记录 lastLanding 与 lastEvent', () => {
+  // First roll: land directly on 南京 (tile 27) via controlled room start
+  const engine = createGameEngine();
+  const screen = createMockClient();
+  engine.handleScreenConnect(screen);
+  engine.handleScreenMessage(screen, { type: 'create_screen_room' });
+  const code = screen.lastSnapshot().roomCode;
+
+  const u1 = engine.createGuest({ nickname: '旅人A' }).guest;
+  const u2 = engine.createGuest({ nickname: '旅人B' }).guest;
+  const c1 = createMockClient();
+  const c2 = createMockClient();
+  engine.handleRemoteConnect(c1, u1);
+  engine.handleRemoteConnect(c2, u2);
+  engine.handleRemoteMessage(c1, { type: 'join_room', roomCode: code });
+  engine.handleRemoteMessage(c2, { type: 'join_room', roomCode: code });
+  engine.handleRemoteMessage(c2, { type: 'toggle_ready' });
+  engine.handleRemoteMessage(c1, { type: 'start_game' });
+
+  const room = engine.rooms.get(code);
+  // Simulate landing on 南京 (tile 27) twice via dice math by placing player before 27
+  room.players[0].pos = 20;
+  room.players[1].pos = 20;
+
+  // Use deterministic dice 3+4=7 -> pos 27
+  const origRandomInt = null;
+  const eng2 = createGameEngine({
+    randomInt: (() => {
+      let n = 1;
+      return (min, max) => {
+        if (min === 1 && max === 7) return n % 2 === 1 ? (n++, 3) : (n++, 4);
+        return min + (n++ % (max - min));
+      };
+    })()
+  });
+  const scr2 = createMockClient();
+  eng2.handleScreenConnect(scr2);
+  eng2.handleScreenMessage(scr2, { type: 'create_screen_room' });
+  const code2 = scr2.lastSnapshot().roomCode;
+  const a = eng2.createGuest({ nickname: '甲' }).guest;
+  const b = eng2.createGuest({ nickname: '乙' }).guest;
+  const ca = createMockClient();
+  const cb = createMockClient();
+  eng2.handleRemoteConnect(ca, a);
+  eng2.handleRemoteConnect(cb, b);
+  eng2.handleRemoteMessage(ca, { type: 'join_room', roomCode: code2 });
+  eng2.handleRemoteMessage(cb, { type: 'join_room', roomCode: code2 });
+  eng2.handleRemoteMessage(cb, { type: 'toggle_ready' });
+  eng2.handleRemoteMessage(ca, { type: 'start_game' });
+
+  const r2 = eng2.rooms.get(code2);
+  r2.players[0].pos = 20;
+  r2.players[1].pos = 20;
+
+  eng2.handleRemoteMessage(ca, { type: 'roll_dice' });
+  const s1 = scr2.lastSnapshot();
+  assert.equal(s1.lastLanding.tileId, 27);
+  assert.equal(s1.lastLanding.tileName, '南京');
+  assert.equal(s1.lastLanding.visitIndex, 0);
+  assert.equal(s1.lastLanding.outcome, 'can_buy');
+
+  eng2.handleRemoteMessage(ca, { type: 'buy_property' });
+  const sBuy = scr2.lastSnapshot();
+  assert.equal(sBuy.lastEvent.type, 'buy');
+  assert.equal(sBuy.lastEvent.tileId, 27);
+
+  eng2.handleRemoteMessage(cb, { type: 'roll_dice' });
+  const s2 = scr2.lastSnapshot();
+  assert.equal(s2.lastLanding.tileId, 27);
+  assert.equal(s2.lastLanding.visitIndex, 1);
+  assert.equal(s2.lastLanding.outcome, 'paid_rent');
+});

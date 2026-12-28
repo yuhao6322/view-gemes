@@ -50,12 +50,65 @@
     background: #fffefb; border: 1.5px solid var(--tile-b); border-radius: clamp(5px, 0.7vmin, 9px);
     display: flex; flex-direction: column; overflow: hidden; position: relative; text-align: center;
   }
-  .tile-strip { height: 22%; min-height: 10px; color: #fff; font-size: clamp(8px, 0.9vmin, 12px); font-weight: 800; display: flex; align-items: center; justify-content: center; }
-  .tile-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1px 2px; gap: 1px; }
-  .tile-name { font-size: clamp(10px, 1.35vmin, 16px); font-weight: 800; line-height: 1.12; }
-  .tile-price { font-size: clamp(8.5px, 1.05vmin, 13px); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .tile-lv { position: absolute; bottom: 2px; right: 3px; font-size: clamp(9px, 1.15vmin, 14px); }
-  .tile-dot { position: absolute; top: 3px; right: 3px; width: clamp(7px, 0.95vmin, 11px); height: clamp(7px, 0.95vmin, 11px); border-radius: 50%; border: 1.5px solid #fff; }
+  .tile-strip { height: 18%; min-height: 7px; color: #fff; font-size: clamp(7px, 0.8vmin, 10px); font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tile-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1px 2px; gap: 0px; min-height: 0; overflow: hidden; }
+  .tile-landmark { display: flex; align-items: center; justify-content: center; width: 100%; height: clamp(14px, 2.5vmin, 28px); flex-shrink: 0; }
+  .tile-landmark svg { width: auto; height: 100%; max-width: 92%; display: block; }
+  .tile-name { font-size: clamp(8.5px, 1.18vmin, 14px); font-weight: 800; line-height: 1.08; white-space: nowrap; }
+  .tile-price { font-size: clamp(7.5px, 0.92vmin, 11.5px); color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.05; }
+  .tile-lv { position: absolute; bottom: 1px; right: 2px; font-size: clamp(8px, 1.05vmin, 13px); }
+  .tile-dot { position: absolute; top: 2px; right: 2px; width: clamp(6px, 0.85vmin, 10px); height: clamp(6px, 0.85vmin, 10px); border-radius: 50%; border: 1.5px solid #fff; }
+  @keyframes landPulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(242, 183, 5, 0.9), 0 0 12px rgba(242, 183, 5, 0.45); }
+    50% { box-shadow: 0 0 0 4px rgba(217, 79, 61, 0.95), 0 0 20px rgba(217, 79, 61, 0.55); }
+  }
+  .tile.landed { z-index: 8; border-color: #e5a000 !important; animation: landPulse 1.4s ease-in-out infinite; }
+  .btn-row-3 { display: grid; grid-template-columns: 1fr auto auto; gap: 7px; margin-top: 10px; }
+  .scene-card {
+    width: min(94%, 640px); border-radius: clamp(12px, 1.8vmin, 20px);
+    border: 2px solid #dfd1b8; padding: clamp(10px, 1.6vmin, 18px) clamp(12px, 2vmin, 22px);
+    display: flex; align-items: center; gap: clamp(12px, 2vmin, 22px);
+    text-align: left; box-shadow: 0 8px 24px rgba(45, 32, 16, 0.12);
+    transition: background 0.35s ease;
+  }
+  @keyframes scenePop {
+    0% { opacity: 0.4; transform: scale(0.96) translateY(6px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .scene-card.pop { animation: scenePop 0.35s ease; }
+  .scene-art {
+    width: clamp(68px, 11.5vmin, 124px); height: clamp(54px, 8.8vmin, 96px);
+    border-radius: 12px; background: rgba(255, 253, 248, 0.85);
+    border: 1.5px solid rgba(43, 36, 28, 0.12);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 6px;
+    color: var(--scene-col, #d94f3d);
+  }
+  .scene-art svg { width: 100%; height: 100%; display: block; }
+  .scene-art-emoji { font-size: clamp(32px, 5.2vmin, 54px); line-height: 1; }
+  .scene-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .scene-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .scene-badge {
+    font-size: clamp(10px, 1.15vmin, 12.5px); font-weight: 800; padding: 2px 8px;
+    border-radius: 999px; background: rgba(43, 36, 28, 0.08); color: var(--ink);
+  }
+  .scene-player {
+    font-size: clamp(10px, 1.15vmin, 12.5px); font-weight: 800; padding: 2px 8px;
+    border-radius: 999px; color: #fff;
+  }
+  .scene-spot { font-size: clamp(15px, 2.3vmin, 25px); font-weight: 900; color: var(--ink); line-height: 1.18; }
+  .scene-sub { font-size: clamp(11px, 1.35vmin, 14.5px); color: var(--muted); line-height: 1.35; }
+  .scene-sound {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: clamp(10px, 1.15vmin, 12.5px); font-weight: 700; color: #7a4f04; margin-top: 2px;
+  }
+  @keyframes dieShake {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-10deg) scale(1.06); }
+    50% { transform: rotate(10deg) scale(1.08); }
+    75% { transform: rotate(-6deg) scale(1.04); }
+  }
+  .die.shake { animation: dieShake 0.36s ease; }
+  .game-stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.1vmin, 12px); }
   .board-center {
     grid-column: 2 / 11; grid-row: 2 / 11;
     background: radial-gradient(circle at 50% 30%, #fffdf8, var(--center) 72%, #f1e6d2);
@@ -117,10 +170,10 @@
   .spot-banner { font-size: clamp(15px, 2.2vmin, 26px); font-weight: 900; color: var(--ink); }
   .tokens-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
   .token {
-    position: absolute; width: clamp(24px, 3.4vmin, 38px); height: clamp(24px, 3.4vmin, 38px); border-radius: 50%;
-    border: 2.5px solid #fff; color: #fff; display: flex; align-items: center; justify-content: center;
-    font-size: clamp(12px, 1.8vmin, 20px); transform: translate(-50%, -50%); transition: left 0.25s ease, top 0.25s ease;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.34);
+    position: absolute; width: clamp(19px, 2.6vmin, 30px); height: clamp(19px, 2.6vmin, 30px); border-radius: 50%;
+    border: 2px solid #fff; color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(10px, 1.45vmin, 16px); transform: translate(-50%, -50%); transition: left 0.25s ease, top 0.25s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.34);
   }
   .token.active { box-shadow: 0 0 0 4px rgba(255, 212, 82, 0.95), 0 5px 12px rgba(0,0,0,0.38); z-index: 20; }
 
@@ -194,7 +247,20 @@
               <div id="lobbyPlayersCenter" class="lobby-players-center"></div>
             </div>
           </div>
-          <div id="gameStatusBox">
+          <div id="gameStatusBox" class="game-stage">
+            <div id="sceneCard" class="scene-card hidden">
+              <div id="sceneArt" class="scene-art"></div>
+              <div class="scene-meta">
+                <div class="scene-top">
+                  <span id="sceneCityBadge" class="scene-badge"></span>
+                  <span id="sceneSpotBadge" class="scene-badge hidden"></span>
+                  <span id="scenePlayerBadge" class="scene-player"></span>
+                </div>
+                <div id="sceneSpotName" class="scene-spot"></div>
+                <div id="sceneSpotSub" class="scene-sub"></div>
+                <div id="sceneSoundTag" class="scene-sound"></div>
+              </div>
+            </div>
             <div class="dice-row">
               <div id="d1" class="die">1</div>
               <div id="d2" class="die">6</div>
@@ -218,11 +284,12 @@
         <img id="sideQr" alt="房间二维码" />
         <div style="min-width:0;font-size:clamp(12px,1.35vmin,14px);color:var(--muted);line-height:1.45;">
           <div>房间号：<strong id="sideRoomCode" style="color:var(--accent);font-size:clamp(15px,1.8vmin,20px);letter-spacing:2px;"></strong></div>
-          <div id="sideJoinUrl" style="word-break:break-all;margin-top:3px;font-size:clamp(10.5px,1.15vmin,12.5px);"></div>
+          <div id="sideJoinUrl" style="overflow-wrap:anywhere;margin-top:3px;font-size:clamp(9.5px,1.02vmin,11.5px);"></div>
         </div>
       </div>
-      <div class="btn-row-2">
+      <div class="btn-row-3">
         <button id="newRoomBtn" class="btn-new-room tv-focusable">＋ 新建扫码房间</button>
+        <button id="soundToggleBtn" class="btn-gear tv-focusable" title="开关音效">🔊</button>
         <button id="settingsBtn" class="btn-gear tv-focusable" title="服务设置">⚙️</button>
       </div>
     </div>
@@ -265,15 +332,33 @@
 
 <script src="./vendor/qrcode.js"></script>
 <script src="./game-core/engine.js"></script>
+<script src="./city-scenes.js"></script>
+<script src="./sound-engine.js"></script>
 <script src="./tv-shell-bridge.js"></script>
 <script>
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => '¥' + Math.round(n).toLocaleString('zh-CN');
-  let transport = null, tiles = [], groups = {}, snapshot = null, lastQrCode = '', lastQrUrl = '', remoteJoinBaseUrl = '';
+  let transport = null, tiles = [], groups = {}, snapshot = null;
+  let lastQrCode = '', lastQrUrl = '', remoteJoinBaseUrl = '';
+  let lastDiceSeq = 0, lastLandingSeq = 0, lastEventSeq = 0;
 
   $('platformBadge').textContent = `📺 ${window.RichmanBridge.getPlatformLabel()} · 只读大屏`;
+
+  function updateSoundBtn() {
+    if (!window.RichmanSound) return;
+    const on = window.RichmanSound.isEnabled();
+    $('soundToggleBtn').textContent = on ? '🔊' : '🔇';
+    $('soundToggleBtn').title = on ? '音效已开启（点击静音）' : '已静音（点击开启音效）';
+  }
+  updateSoundBtn();
+  $('soundToggleBtn').addEventListener('click', () => {
+    if (window.RichmanSound) {
+      window.RichmanSound.toggle();
+      updateSoundBtn();
+    }
+  });
 
   function updateQr(roomCode, joinUrl) {
     if (!roomCode) return;
@@ -336,9 +421,13 @@
       el.style.gridColumn = String(t.col);
       if (t.type === 'city' || t.type === 'station' || t.type === 'utility') {
         const g = groups[t.group] || { color: '#555' };
-        el.innerHTML = `<div class="tile-strip" style="background:${g.color};"></div><div class="tile-body">${t.icon ? `<div style="font-size:clamp(11px,1.4vmin,16px);">${t.icon}</div>` : ''}<div class="tile-name">${t.name}</div><div class="tile-price">${fmt(t.price)}</div></div><div class="tile-lv"></div><div class="tile-dot" style="display:none;"></div>`;
+        const lmSvg = (t.type === 'city' && window.RichmanCityScenes) ? window.RichmanCityScenes.getTileLandmarkSvg(t.id) : '';
+        const visualHtml = lmSvg
+          ? `<div class="tile-landmark" style="color:${g.color};">${lmSvg}</div>`
+          : (t.icon ? `<div style="font-size:clamp(11px,1.5vmin,17px);line-height:1.1;">${t.icon}</div>` : '');
+        el.innerHTML = `<div class="tile-strip" style="background:${g.color};"></div><div class="tile-body">${visualHtml}<div class="tile-name">${t.name}</div><div class="tile-price">${fmt(t.price)}</div></div><div class="tile-lv"></div><div class="tile-dot" style="display:none;"></div>`;
       } else {
-        el.innerHTML = `<div class="tile-body"><div style="font-size:clamp(13px,1.8vmin,20px);">${t.icon || ''}</div><div class="tile-name">${t.name}</div><div class="tile-price">${t.sub || ''}</div></div>`;
+        el.innerHTML = `<div class="tile-body"><div style="font-size:clamp(13px,1.8vmin,20px);line-height:1.1;">${t.icon || ''}</div><div class="tile-name">${t.name}</div><div class="tile-price">${t.sub || ''}</div></div>`;
       }
       grid.appendChild(el);
     });
@@ -354,7 +443,13 @@
       const tileEl = $('boardGrid').querySelector(`.tile[data-id="${p.pos}"]`);
       if (!tileEl) return;
       const r = tileEl.getBoundingClientRect();
-      const offsets = [[0, 0], [-10, -8], [10, -8], [-10, 9]];
+      // Place tokens near upper-left / upper-right corners so city name & price stay readable
+      const offsets = [
+        [-r.width * 0.24, -r.height * 0.14],
+        [r.width * 0.24, -r.height * 0.14],
+        [-r.width * 0.24, r.height * 0.18],
+        [r.width * 0.24, r.height * 0.18]
+      ];
       const [dx, dy] = offsets[idx % 4];
       const tok = document.createElement('div');
       tok.className = 'token' + (idx === snapshot.currentIdx && snapshot.phase === 'playing' ? ' active' : '');
@@ -382,11 +477,97 @@
     const cur = snapshot.players[snapshot.currentIdx];
     $('d1').textContent = snapshot.lastDice.d1;
     $('d2').textContent = snapshot.lastDice.d2;
+
+    // Trigger dice animation & sound
+    if (snapshot.lastDice && snapshot.lastDice.seq > lastDiceSeq) {
+      const isInitial = lastDiceSeq === 0 && snapshot.phase === 'lobby';
+      lastDiceSeq = snapshot.lastDice.seq;
+      if (!isInitial && snapshot.phase === 'playing') {
+        ['d1', 'd2'].forEach((id) => {
+          const d = $(id);
+          d.classList.remove('shake');
+          void d.offsetWidth;
+          d.classList.add('shake');
+        });
+        if (window.RichmanSound) window.RichmanSound.playEventSound('dice');
+      }
+    }
+
+    // Render scenic landmark postcard & play arrival sound
+    const landing = snapshot.lastLanding;
+    const sceneCard = $('sceneCard');
+    if (snapshot.phase === 'lobby' || !landing) {
+      sceneCard.classList.add('hidden');
+      if (snapshot.phase === 'lobby') {
+        lastLandingSeq = 0;
+        lastEventSeq = 0;
+      }
+    } else {
+      const tile = tiles[landing.tileId];
+      const scene = window.RichmanCityScenes ? window.RichmanCityScenes.getSceneForTile(tile, landing.visitIndex) : null;
+      if (scene) {
+        sceneCard.classList.remove('hidden');
+        sceneCard.style.background = scene.bg;
+        const gColor = (tile && tile.group && groups[tile.group]) ? groups[tile.group].color : '#d94f3d';
+        $('sceneArt').style.setProperty('--scene-col', gColor);
+        $('sceneArt').innerHTML = scene.svg
+          ? scene.svg
+          : `<span class="scene-art-emoji">${scene.emoji}</span>`;
+        $('sceneCityBadge').textContent = scene.isCity ? `📍 ${scene.cityName}` : `✨ ${scene.cityName}`;
+        if (scene.isCity && scene.totalSpots > 1) {
+          $('sceneSpotBadge').textContent = `景点 ${scene.spotNumber}/${scene.totalSpots}`;
+          $('sceneSpotBadge').classList.remove('hidden');
+        } else {
+          $('sceneSpotBadge').classList.add('hidden');
+        }
+        $('scenePlayerBadge').textContent = `${landing.playerAvatar || '🚗'} ${landing.playerName} 到达`;
+        $('scenePlayerBadge').style.background = landing.playerColor || '#d94f3d';
+        $('sceneSpotName').textContent = scene.spotName;
+        $('sceneSpotSub').textContent = scene.subtitle;
+        $('sceneSoundTag').textContent = `🎵 特色音效：${scene.soundLabel}${landing.passedGo ? ' · 经过起点 +¥2,000' : ''}`;
+
+        if (landing.seq > lastLandingSeq) {
+          lastLandingSeq = landing.seq;
+          sceneCard.classList.remove('pop');
+          void sceneCard.offsetWidth;
+          sceneCard.classList.add('pop');
+          if (window.RichmanSound) {
+            if (landing.passedGo && tile && tile.type !== 'go') {
+              window.RichmanSound.playEventSound('go');
+              setTimeout(() => {
+                if (scene.soundKind === 'city') window.RichmanSound.playCityTheme(scene.soundTheme);
+                else window.RichmanSound.playEventSound(scene.soundTheme);
+              }, 380);
+            } else {
+              if (scene.soundKind === 'city') window.RichmanSound.playCityTheme(scene.soundTheme);
+              else window.RichmanSound.playEventSound(scene.soundTheme);
+            }
+            if (landing.outcome === 'paid_rent') {
+              setTimeout(() => window.RichmanSound.playEventSound('rent'), 620);
+            }
+          }
+        }
+      }
+    }
+
+    // Play settlement / decision event sounds (buy, upgrade, bankrupt, victory)
+    if (snapshot.lastEvent && snapshot.lastEvent.seq > lastEventSeq) {
+      lastEventSeq = snapshot.lastEvent.seq;
+      if (window.RichmanSound) window.RichmanSound.playEventSound(snapshot.lastEvent.type);
+    }
+
     $('spotText').textContent = inLobby
       ? (snapshot.players.length < 2 ? '继续扫码加入（至少 2 人开局）' : '等待房主在手机遥控端点击开局…')
       : snapshot.phase === 'finished'
         ? '🎉 恭喜冠军诞生！'
         : `当前行动：${cur ? `${cur.avatar} ${cur.name}` : '-'}`;
+
+    // Highlight landed tile
+    $('boardGrid').querySelectorAll('.tile.landed').forEach((n) => n.classList.remove('landed'));
+    if (snapshot.phase === 'playing' && landing) {
+      const landedEl = $('boardGrid').querySelector(`.tile[data-id="${landing.tileId}"]`);
+      if (landedEl) landedEl.classList.add('landed');
+    }
 
     tiles.forEach((t) => {
       if (t.type !== 'city' && t.type !== 'station' && t.type !== 'utility') return;

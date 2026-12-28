@@ -284,6 +284,12 @@ async function startServer(options = {}) {
     if (urlPath === '/tv-shell-bridge.js') {
       return serveFile(res, path.join(BIG_SCREEN_DIR, 'tv-shell-bridge.js'), 'application/javascript; charset=utf-8');
     }
+    if (urlPath === '/city-scenes.js') {
+      return serveFile(res, path.join(BIG_SCREEN_DIR, 'city-scenes.js'), 'application/javascript; charset=utf-8');
+    }
+    if (urlPath === '/sound-engine.js') {
+      return serveFile(res, path.join(BIG_SCREEN_DIR, 'sound-engine.js'), 'application/javascript; charset=utf-8');
+    }
     if (urlPath === '/game-core/engine.js') {
       return serveFile(res, path.join(GAME_CORE_DIR, 'engine.js'), 'application/javascript; charset=utf-8');
     }
