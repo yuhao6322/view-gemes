@@ -67,20 +67,17 @@
     <span id="connPill" class="pill">未登录</span>
   </div>
 
-  <!-- 1. Auth View -->
+  <!-- 1. Guest Quick-Join View (No Registration Required) -->
   <section id="authView" class="card">
-    <div id="qrRoomBanner" class="hidden" style="background:#fff4d8;border:1.5px solid #e2bc63;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:12.5px;font-weight:700;color:#7a4f04;">
-      已扫码识别房间：<strong id="qrRoomText" style="color:var(--accent);letter-spacing:2px;"></strong>，登录后将自动加入
+    <div id="qrRoomBanner" class="hidden" style="background:#fff4d8;border:1.5px solid #e2bc63;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px;font-weight:700;color:#7a4f04;">
+      已扫码识别房间：<strong id="qrRoomText" style="color:var(--accent);letter-spacing:2px;"></strong>，选好昵称和棋子直接进房
     </div>
-    <div style="font-weight:800;font-size:16px;margin-bottom:10px;">账号登录（服务端校验）</div>
-    <div class="field"><label>用户名</label><input id="uInput" type="text" autocomplete="username" placeholder="输入账号" /></div>
-    <div class="field"><label>密码</label><input id="pInput" type="password" autocomplete="current-password" placeholder="输入密码" /></div>
-    <div id="regFields" class="hidden">
-      <div class="field"><label>邀请码</label><input id="invInput" type="text" placeholder="输入房主提供的邀请码" /></div>
-      <div class="field"><label>昵称</label><input id="regNickInput" type="text" maxlength="12" placeholder="可选，默认同用户名" /></div>
-    </div>
-    <button id="loginBtn" class="btn btn-primary">登录并连接</button>
-    <button id="toggleRegBtn" class="btn btn-ghost" style="margin-top:8px;font-size:13px;padding:9px;">没有账号？使用邀请码注册</button>
+    <div style="font-weight:900;font-size:17px;margin-bottom:4px;">免注册快速加入</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">无需账号密码，设置好棋子外观即可开玩</div>
+    <div class="field"><label>你的昵称（留空随机生成）</label><input id="guestNickInput" type="text" maxlength="12" placeholder="例如：阿明 / 小红" /></div>
+    <div class="field"><label>选择棋子头像</label><div id="guestAvRow" class="swatches"></div></div>
+    <div class="field"><label>选择棋子颜色</label><div id="guestColRow" class="swatches"></div></div>
+    <button id="guestJoinBtn" class="btn btn-primary" style="margin-top:6px;padding:14px;font-size:16px;">🚀 进入游戏大厅</button>
   </section>
 
   <!-- 2. Profile Card (after login) -->
@@ -160,7 +157,7 @@
   const fmt = (n) => '¥' + Math.round(n).toLocaleString('zh-CN');
 
   let token = null, me = null, ws = null, tiles = [], groups = {}, snapshot = null;
-  let isReg = false, pickAv = '🚗', pickCol = '#e15241';
+  let pickAv = AVATARS[Math.floor(Math.random() * 6)], pickCol = COLORS[Math.floor(Math.random() * COLORS.length)];
 
   function toast(m) {
     const t = $('toast'); t.textContent = m; t.style.display = 'block';
@@ -170,17 +167,28 @@
   function loadTok() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } }
 
   function renderSwatches() {
-    $('avRow').innerHTML = AVATARS.map((a) => `<button type="button" class="av-btn${a === pickAv ? ' sel' : ''}" data-av="${a}">${a}</button>`).join('');
-    $('colRow').innerHTML = COLORS.map((c) => `<button type="button" class="col-btn${c === pickCol ? ' sel' : ''}" data-col="${c}" style="background:${c};"></button>`).join('');
-    $('avRow').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickAv = b.dataset.av; renderSwatches(); }));
-    $('colRow').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickCol = b.dataset.col; renderSwatches(); }));
+    const avHtml = AVATARS.map((a) => `<button type="button" class="av-btn${a === pickAv ? ' sel' : ''}" data-av="${a}">${a}</button>`).join('');
+    const colHtml = COLORS.map((c) => `<button type="button" class="col-btn${c === pickCol ? ' sel' : ''}" data-col="${c}" style="background:${c};"></button>`).join('');
+    ['avRow', 'guestAvRow'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.innerHTML = avHtml;
+      el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickAv = b.dataset.av; renderSwatches(); }));
+    });
+    ['colRow', 'guestColRow'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.innerHTML = colHtml;
+      el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickCol = b.dataset.col; renderSwatches(); }));
+    });
   }
+  renderSwatches();
 
   function showProfile() {
     $('myAvatarShow').textContent = me.avatar;
     $('myAvatarShow').style.background = me.color;
     $('myNickShow').textContent = me.nickname;
-    $('myUserShow').textContent = '@' + me.username;
+    $('myUserShow').textContent = me.username === 'guest' ? '免注册玩家' : ('@' + me.username);
     $('profNick').value = me.nickname;
     pickAv = me.avatar; pickCol = me.color;
     renderSwatches();
@@ -194,6 +202,7 @@
     $('qrRoomText').textContent = pendingRoomCode;
     $('qrRoomBanner').classList.remove('hidden');
     $('codeInput').value = pendingRoomCode;
+    $('guestJoinBtn').textContent = `🚀 一键进入房间 ${pendingRoomCode}`;
   }
 
   function connectWS() {
@@ -273,15 +282,28 @@
   }
   window._act = (type) => send({ type });
 
-  async function doAuth() {
-    const endpoint = isReg ? '/api/auth/register' : '/api/auth/login';
-    const payload = { username: $('uInput').value.trim(), password: $('pInput').value };
-    if (isReg) { payload.inviteCode = $('invInput').value.trim(); payload.nickname = $('regNickInput').value.trim(); }
-    const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    const data = await res.json();
-    if (!res.ok) return toast(data.error || '认证失败');
-    saveTok(data.token); me = data.user;
-    enterAuthed();
+  async function doGuestJoin() {
+    $('guestJoinBtn').disabled = true;
+    try {
+      const res = await fetch('/api/auth/guest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nickname: $('guestNickInput').value.trim(),
+          avatar: pickAv,
+          color: pickCol
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || '进入失败');
+      saveTok(data.token);
+      me = data.user;
+      enterAuthed();
+    } catch {
+      toast('网络异常，请重试');
+    } finally {
+      $('guestJoinBtn').disabled = false;
+    }
   }
 
   function enterAuthed() {
@@ -292,13 +314,8 @@
     connectWS();
   }
 
-  $('toggleRegBtn').addEventListener('click', () => {
-    isReg = !isReg;
-    $('regFields').classList.toggle('hidden', !isReg);
-    $('loginBtn').textContent = isReg ? '注册并登录' : '登录并连接';
-    $('toggleRegBtn').textContent = isReg ? '已有账号？返回登录' : '没有账号？使用邀请码注册';
-  });
-  $('loginBtn').addEventListener('click', doAuth);
+  $('guestJoinBtn').addEventListener('click', doGuestJoin);
+  $('guestNickInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') doGuestJoin(); });
   $('editProfBtn').addEventListener('click', () => $('editProfBox').classList.toggle('hidden'));
   $('saveProfBtn').addEventListener('click', async () => {
     const res = await fetch('/api/me', {

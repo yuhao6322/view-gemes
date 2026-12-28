@@ -86,6 +86,15 @@ if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'REPLACE_WITH_
 }
 
 /* ==================== USER STORE & CRYPTO AUTH ==================== */
+const guestUsers = new Map();
+
+function findUserById(uid) {
+  if (!uid) return null;
+  if (guestUsers.has(uid)) return guestUsers.get(uid);
+  const store = ensureUsersStore();
+  return store.users.find((u) => u.id === uid && !u.disabled) || null;
+}
+
 function ensureUsersStore() {
   const dir = path.dirname(USERS_FILE);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -148,9 +157,7 @@ function verifyToken(token) {
   let data;
   try { data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); } catch { return null; }
   if (!data || !data.uid || data.exp < Date.now()) return null;
-  const store = ensureUsersStore();
-  const user = store.users.find((u) => u.id === data.uid && !u.disabled);
-  return user || null;
+  return findUserById(data.uid);
 }
 
 function extractBearer(req) {
@@ -719,6 +726,29 @@ const remoteServer = http.createServer(async (req, res) => {
 
   if (urlPath === '/health') return jsonResp(res, 200, { ok: true, role: 'remote', rooms: rooms.size, inviteRequired: Boolean(INVITE_CODE) });
 
+  // REST Guest Quick-Join (no registration / password required)
+  if (req.method === 'POST' && urlPath === '/api/auth/guest') {
+    try {
+      const body = await readJsonBody(req);
+      const fallbackName = `玩家${Math.floor(100 + Math.random() * 900)}`;
+      const idx = guestUsers.size;
+      const guest = {
+        id: 'g_' + crypto.randomBytes(6).toString('hex'),
+        username: 'guest',
+        nickname: sanitizeNickname(body.nickname, fallbackName),
+        avatar: ALLOWED_AVATARS.includes(body.avatar) ? body.avatar : ALLOWED_AVATARS[idx % ALLOWED_AVATARS.length],
+        color: ALLOWED_COLORS.includes(body.color) ? body.color : ALLOWED_COLORS[idx % ALLOWED_COLORS.length],
+        isGuest: true,
+        createdAt: new Date().toISOString()
+      };
+      guestUsers.set(guest.id, guest);
+      const token = signToken(guest.id);
+      return jsonResp(res, 201, { token, user: publicProfile(guest) });
+    } catch {
+      return jsonResp(res, 400, { error: '请求格式错误' });
+    }
+  }
+
   // REST Auth & Profile API
   if (req.method === 'POST' && urlPath === '/api/auth/login') {
     try {
@@ -788,6 +818,14 @@ const remoteServer = http.createServer(async (req, res) => {
     if (!user) return jsonResp(res, 401, { error: '未登录或会话已过期' });
     try {
       const body = await readJsonBody(req);
+      if (guestUsers.has(user.id)) {
+        const guest = guestUsers.get(user.id);
+        if (body.nickname !== undefined) guest.nickname = sanitizeNickname(body.nickname, guest.nickname);
+        if (body.avatar !== undefined && ALLOWED_AVATARS.includes(body.avatar)) guest.avatar = body.avatar;
+        if (body.color !== undefined && ALLOWED_COLORS.includes(body.color)) guest.color = body.color;
+        syncUserProfileToRooms(guest);
+        return jsonResp(res, 200, { user: publicProfile(guest) });
+      }
       const store = ensureUsersStore();
       const target = store.users.find((u) => u.id === user.id);
       if (!target) return jsonResp(res, 404, { error: '用户不存在' });
@@ -863,8 +901,7 @@ remoteWss.on('connection', (ws) => {
     try { msg = JSON.parse(String(raw)); } catch { return sendJson(ws, { type: 'error', message: '消息格式错误' }); }
 
     // Refresh authoritative user profile from store on mutations
-    const store = ensureUsersStore();
-    const freshUser = store.users.find((u) => u.id === ws.user.id && !u.disabled);
+    const freshUser = findUserById(ws.user.id);
     if (!freshUser) {
       sendJson(ws, { type: 'error', message: '账号已失效，请重新登录' });
       ws.close();

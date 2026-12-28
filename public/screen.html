@@ -18,112 +18,132 @@
     background: radial-gradient(circle at 20% 15%, #f7f0e3, var(--bg) 60%, var(--bg2));
   }
   .screen-shell {
-    height: 100vh; padding: 12px 16px;
-    display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: center;
+    height: 100vh;
+    padding: clamp(12px, 1.8vh, 22px) clamp(16px, 2vw, 28px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 500px);
+    gap: clamp(14px, 1.6vw, 24px);
+    align-items: stretch;
   }
   .board-wrap {
-    height: 100%; display: flex; align-items: center; justify-content: center; min-width: 0;
+    height: 100%; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0;
   }
   .board-stage {
-    position: relative; width: min(calc(100vh - 28px), calc(100vw - 380px));
-    height: min(calc(100vh - 28px), calc(100vw - 380px));
-    background: var(--card); border: 3px solid var(--border); border-radius: 18px;
-    padding: 7px; box-shadow: var(--shadow);
+    position: relative;
+    height: calc(100vh - clamp(24px, 3.6vh, 44px));
+    width: min(calc((100vh - clamp(24px, 3.6vh, 44px)) * 1.18), 100%);
+    max-height: 100%;
+    background: var(--card); border: 3px solid var(--border); border-radius: clamp(14px, 1.8vmin, 22px);
+    padding: clamp(6px, 0.9vmin, 11px); box-shadow: var(--shadow);
   }
   .board-grid {
     width: 100%; height: 100%; display: grid;
-    grid-template-columns: 1.38fr repeat(9, 1fr) 1.38fr;
-    grid-template-rows: 1.38fr repeat(9, 1fr) 1.38fr; gap: 3px;
+    grid-template-columns: 1.32fr repeat(9, 1fr) 1.32fr;
+    grid-template-rows: 1.32fr repeat(9, 1fr) 1.32fr; gap: clamp(2.5px, 0.4vmin, 5px);
   }
   .tile {
-    background: #fffefb; border: 1.5px solid var(--tile-b); border-radius: 6px;
+    background: #fffefb; border: 1.5px solid var(--tile-b); border-radius: clamp(5px, 0.7vmin, 9px);
     display: flex; flex-direction: column; overflow: hidden; position: relative; text-align: center;
   }
-  .tile-strip { height: 22%; min-height: 9px; color: #fff; font-size: 8.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .tile-strip { height: 22%; min-height: 10px; color: #fff; font-size: clamp(8px, 0.9vmin, 12px); font-weight: 800; display: flex; align-items: center; justify-content: center; }
   .tile-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1px 2px; gap: 1px; }
-  .tile-name { font-size: clamp(9px, 0.95vw, 12px); font-weight: 800; line-height: 1.1; }
-  .tile-price { font-size: clamp(8px, 0.8vw, 10px); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .tile-lv { position: absolute; bottom: 1px; right: 2px; font-size: 9.5px; }
-  .tile-dot { position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #fff; }
+  .tile-name { font-size: clamp(10px, 1.35vmin, 16px); font-weight: 800; line-height: 1.12; }
+  .tile-price { font-size: clamp(8.5px, 1.05vmin, 13px); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tile-lv { position: absolute; bottom: 2px; right: 3px; font-size: clamp(9px, 1.15vmin, 14px); }
+  .tile-dot { position: absolute; top: 3px; right: 3px; width: clamp(7px, 0.95vmin, 11px); height: clamp(7px, 0.95vmin, 11px); border-radius: 50%; border: 1.5px solid #fff; }
   .board-center {
     grid-column: 2 / 11; grid-row: 2 / 11;
     background: radial-gradient(circle at 50% 30%, #fffdf8, var(--center) 72%, #f1e6d2);
-    border: 1.5px solid #dfd1b8; border-radius: 14px; padding: clamp(10px, 2vmin, 22px);
+    border: 1.5px solid #dfd1b8; border-radius: clamp(12px, 1.6vmin, 20px); padding: clamp(12px, 2.2vmin, 28px);
     display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
-    min-width: 0; min-height: 0; overflow: hidden; gap: 6px;
+    min-width: 0; min-height: 0; overflow: hidden; gap: clamp(6px, 1.2vmin, 14px);
   }
-  .tv-title { font-size: clamp(16px, 2.3vw, 32px); font-weight: 900; letter-spacing: 1.5px; margin: 0; }
+  .tv-title { font-size: clamp(20px, 3.6vmin, 44px); font-weight: 900; letter-spacing: 2px; margin: 0; }
   .tv-badge {
-    display: inline-block; padding: 3px 10px; border-radius: 999px;
-    background: #fff2d1; border: 1px solid #e6c675; color: #9c6509; font-size: 11px; font-weight: 800;
+    display: inline-block; padding: clamp(3px, 0.5vmin, 6px) clamp(10px, 1.4vmin, 16px); border-radius: 999px;
+    background: #fff2d1; border: 1px solid #e6c675; color: #9c6509; font-size: clamp(11px, 1.3vmin, 15px); font-weight: 800;
   }
   .room-banner {
-    background: #fffdf8; border: 2px dashed #cbb794; border-radius: 14px; padding: clamp(8px, 1.4vmin, 14px) clamp(10px, 1.8vmin, 20px);
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(8px, 1.6vmin, 16px);
-    max-width: 100%; min-width: 0;
+    background: #fffdf8; border: 2px dashed #cbb794; border-radius: clamp(12px, 1.8vmin, 20px);
+    padding: clamp(10px, 1.8vmin, 22px) clamp(14px, 2.4vmin, 30px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(12px, 2.2vmin, 28px);
+    max-width: 96%; min-width: 0;
   }
   .qr-frame {
-    width: clamp(92px, 14vmin, 168px); height: clamp(92px, 14vmin, 168px);
-    padding: 5px; background: #fff; border: 1.5px solid #e0d4c0; border-radius: 10px;
+    width: clamp(130px, 21vh, 230px); height: clamp(130px, 21vh, 230px);
+    padding: clamp(5px, 0.8vmin, 10px); background: #fff; border: 2px solid #e0d4c0; border-radius: 14px;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(45,32,16,0.08);
   }
-  .qr-frame img { width: 100%; height: 100%; display: block; border-radius: 5px; }
-  .room-info { text-align: center; min-width: 0; max-width: 100%; }
-  .room-code { font-size: clamp(20px, 2.8vw, 38px); font-weight: 900; letter-spacing: clamp(2px, 0.5vw, 5px); color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1; margin: 3px 0; }
-  .join-url { font-size: clamp(9.5px, 1vw, 11px); color: var(--muted); word-break: break-all; margin-top: 3px; max-width: 240px; }
+  .qr-frame img { width: 100%; height: 100%; display: block; border-radius: 6px; }
+  .room-info { text-align: left; min-width: 0; max-width: 340px; }
+  .room-code { font-size: clamp(28px, 5vmin, 56px); font-weight: 900; letter-spacing: clamp(3px, 0.7vmin, 8px); color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.08; margin: clamp(3px, 0.6vmin, 8px) 0; }
+  .join-url { font-size: clamp(10px, 1.25vmin, 14px); color: var(--muted); word-break: break-all; margin-top: 4px; }
+  .lobby-players-center {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px;
+  }
+  .player-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    background: #fffdf8; border: 2px solid var(--pc, #cabaa1);
+    font-size: clamp(12px, 1.5vmin, 16px); font-weight: 800;
+    box-shadow: 0 2px 6px rgba(45,32,16,0.08);
+  }
   .side-qr {
-    margin-top: 8px; padding-top: 8px; border-top: 1px dashed #dfd1b8;
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; gap: 12px;
   }
-  .side-qr img { width: 66px; height: 66px; border-radius: 6px; border: 1px solid #dfd1b8; background: #fff; padding: 2px; flex-shrink: 0; }
+  .side-qr img { width: clamp(68px, 9vmin, 96px); height: clamp(68px, 9vmin, 96px); border-radius: 8px; border: 1.5px solid #dfd1b8; background: #fff; padding: 3px; flex-shrink: 0; }
   .btn-new-room {
-    margin-top: 7px; width: 100%; border: 1.5px solid var(--border); border-radius: 9px;
-    background: #fff; color: var(--ink); padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    margin-top: 10px; width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+    background: #fff; color: var(--ink); padding: clamp(7px, 1vmin, 10px) 12px; font-size: clamp(12px, 1.4vmin, 15px); font-weight: 800; cursor: pointer;
   }
   .btn-new-room:hover { background: #f8f3e9; }
   .hidden { display: none !important; }
-  .dice-row { display: flex; gap: 18px; justify-content: center; margin: 8px 0; }
+  .dice-row { display: flex; gap: clamp(14px, 2vmin, 26px); justify-content: center; margin: 8px 0; }
   .die {
-    width: 64px; height: 64px; border-radius: 14px; background: #fff; border: 2px solid #cfc1aa;
-    display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900;
+    width: clamp(54px, 8vmin, 88px); height: clamp(54px, 8vmin, 88px); border-radius: clamp(12px, 1.8vmin, 18px); background: #fff; border: 2px solid #cfc1aa;
+    display: flex; align-items: center; justify-content: center; font-size: clamp(26px, 4vmin, 46px); font-weight: 900;
     box-shadow: 0 5px 0 #cbbea7;
   }
-  .spot-banner { font-size: clamp(14px, 1.35vw, 18px); font-weight: 800; color: var(--ink); }
+  .spot-banner { font-size: clamp(15px, 2.2vmin, 26px); font-weight: 900; color: var(--ink); }
   .tokens-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
   .token {
-    position: absolute; width: 26px; height: 26px; border-radius: 50%;
+    position: absolute; width: clamp(24px, 3.4vmin, 38px); height: clamp(24px, 3.4vmin, 38px); border-radius: 50%;
     border: 2.5px solid #fff; color: #fff; display: flex; align-items: center; justify-content: center;
-    font-size: 13px; transform: translate(-50%, -50%); transition: left 0.25s ease, top 0.25s ease;
+    font-size: clamp(12px, 1.8vmin, 20px); transform: translate(-50%, -50%); transition: left 0.25s ease, top 0.25s ease;
     box-shadow: 0 3px 8px rgba(0,0,0,0.34);
   }
   .token.active { box-shadow: 0 0 0 4px rgba(255, 212, 82, 0.95), 0 5px 12px rgba(0,0,0,0.38); z-index: 20; }
 
-  /* Right Sidebar */
-  .sidebar { height: calc(100vh - 24px); display: flex; flex-direction: column; gap: 10px; }
+  /* Right Sidebar (TV Info Column) */
+  .sidebar { height: 100%; display: flex; flex-direction: column; gap: clamp(10px, 1.4vh, 16px); min-height: 0; }
   .panel {
-    background: rgba(255,253,248,0.95); border: 1.5px solid var(--border); border-radius: 14px;
-    padding: 12px 14px; box-shadow: 0 2px 8px rgba(45,32,16,0.08);
+    background: rgba(255,253,248,0.95); border: 1.5px solid var(--border); border-radius: clamp(12px, 1.6vmin, 18px);
+    padding: clamp(12px, 1.6vmin, 18px) clamp(14px, 1.8vmin, 20px); box-shadow: 0 2px 10px rgba(45,32,16,0.08);
   }
-  .watch-row { display: flex; gap: 7px; }
+  .panel-title { font-size: clamp(13px, 1.6vmin, 17px); font-weight: 900; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .watch-row { display: flex; gap: 6px; }
   .watch-row input {
-    flex: 1; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 9px;
-    font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+    flex: 1; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; min-width: 0;
   }
   .watch-row button {
-    border: none; border-radius: 9px; background: var(--accent); color: #fff;
-    padding: 0 14px; font-weight: 800; cursor: pointer;
+    border: none; border-radius: 8px; background: var(--accent); color: #fff;
+    padding: 0 12px; font-size: 13px; font-weight: 800; cursor: pointer; flex-shrink: 0;
   }
   .rank-card {
-    background: #f8f3e9; border-radius: 10px; padding: 8px 10px; margin-bottom: 7px;
+    background: #f8f3e9; border-radius: 12px; padding: clamp(8px, 1.2vmin, 13px) clamp(10px, 1.4vmin, 14px); margin-bottom: 8px;
     border-left: 5px solid var(--pc, #888); display: flex; justify-content: space-between; align-items: center;
+    font-size: clamp(13px, 1.6vmin, 17px);
   }
   .rank-card.active { background: #fff3d1; box-shadow: 0 3px 10px rgba(201,138,30,0.18); }
-  .log-panel { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
-  .log-list { flex: 1; overflow-y: auto; font-size: 12.5px; line-height: 1.45; }
-  .log-item { display: flex; gap: 6px; margin-bottom: 5px; }
-  .log-dot { width: 6.5px; height: 6.5px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
-  .status-pill { font-size: 11px; font-weight: 700; color: var(--muted); }
-  .readonly-note { font-size: 11px; color: var(--muted); text-align: center; }
+  .log-panel { flex: 1; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  .log-list { flex: 1; overflow-y: auto; font-size: clamp(12.5px, 1.5vmin, 16px); line-height: 1.55; }
+  .log-item { display: flex; gap: 8px; margin-bottom: 6px; }
+  .log-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+  .status-pill { font-size: clamp(11px, 1.25vmin, 13px); font-weight: 700; color: var(--muted); }
+  .readonly-note { font-size: clamp(11px, 1.3vmin, 14px); color: var(--muted); text-align: center; }
+  .sync-footer { padding: clamp(8px, 1.2vmin, 12px) clamp(12px, 1.5vmin, 16px); }
 </style>
 </head>
 <body>
@@ -139,10 +159,11 @@
           <div id="lobbyQrBox" class="room-banner">
             <div class="qr-frame"><img id="centerQr" alt="扫码加入房间" /></div>
             <div class="room-info">
-              <div style="font-size:12px;color:var(--muted);font-weight:700;">手机微信 / 相机扫码直连进房</div>
+              <div style="font-size:clamp(12px,1.5vmin,16px);color:var(--muted);font-weight:800;">微信 / 手机相机扫码免注册直接进房</div>
               <div id="tvRoomCode" class="room-code">------</div>
-              <div id="tvRound" style="font-size:12.5px;color:var(--ink);font-weight:700;">正在自动创建房间…</div>
+              <div id="tvRound" style="font-size:clamp(12.5px,1.6vmin,17px);color:var(--ink);font-weight:800;">正在自动创建房间…</div>
               <div id="tvJoinUrl" class="join-url"></div>
+              <div id="lobbyPlayersCenter" class="lobby-players-center"></div>
             </div>
           </div>
           <div id="gameStatusBox">
@@ -152,7 +173,7 @@
             </div>
             <div id="spotText" class="spot-banner">正在连接大屏服务…</div>
           </div>
-          <div class="readonly-note">此屏幕仅负责展示实时战况，所有掷骰/买地操作均须在已登录的手机遥控端完成</div>
+          <div class="readonly-note">客厅电视大屏展示端 · 手机扫码免注册即可开玩</div>
         </div>
       </div>
       <div id="tokensLayer" class="tokens-layer"></div>
@@ -161,32 +182,35 @@
 
   <aside class="sidebar">
     <div class="panel">
-      <div style="font-size:12px;font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between;">
-        <span>连接房间</span>
+      <div class="panel-title">
+        <span>📱 扫码房间</span>
         <span id="wsStatus" class="status-pill">连接中…</span>
       </div>
-      <div class="watch-row">
-        <input id="watchInput" type="text" maxlength="6" placeholder="房间号" />
-        <button id="watchBtn">同步</button>
-      </div>
-      <button id="newRoomBtn" class="btn-new-room">＋ 新建扫码房间</button>
       <div id="sideQrBox" class="side-qr hidden">
         <img id="sideQr" alt="房间二维码" />
-        <div style="min-width:0;font-size:11px;color:var(--muted);line-height:1.4;">
-          <div>房间号：<strong id="sideRoomCode" style="color:var(--accent);letter-spacing:1px;"></strong></div>
-          <div id="sideJoinUrl" style="word-break:break-all;margin-top:2px;"></div>
+        <div style="min-width:0;font-size:clamp(12px,1.35vmin,14px);color:var(--muted);line-height:1.45;">
+          <div>房间号：<strong id="sideRoomCode" style="color:var(--accent);font-size:clamp(15px,1.8vmin,20px);letter-spacing:2px;"></strong></div>
+          <div id="sideJoinUrl" style="word-break:break-all;margin-top:3px;font-size:clamp(10.5px,1.15vmin,12.5px);"></div>
         </div>
       </div>
+      <button id="newRoomBtn" class="btn-new-room">＋ 新建扫码房间</button>
     </div>
 
     <div class="panel">
-      <div style="font-size:12px;font-weight:800;margin-bottom:8px;">🏆 实时总资产排行</div>
-      <div id="rankList" style="font-size:12.5px;color:var(--muted);">暂无玩家</div>
+      <div class="panel-title">🏆 实时总资产排行</div>
+      <div id="rankList" style="font-size:clamp(12.5px,1.5vmin,15px);color:var(--muted);">暂无玩家</div>
     </div>
 
     <div class="panel log-panel">
-      <div style="font-size:12px;font-weight:800;margin-bottom:6px;">📜 实时行程记录</div>
+      <div class="panel-title">📜 实时行程记录</div>
       <div id="logList" class="log-list"></div>
+    </div>
+
+    <div class="panel sync-footer">
+      <div class="watch-row">
+        <input id="watchInput" type="text" maxlength="6" placeholder="切换房间号" />
+        <button id="watchBtn">同步</button>
+      </div>
     </div>
   </aside>
 </div>
@@ -336,12 +360,18 @@
     });
 
     const ranked = snapshot.players.slice().sort((a, b) => (a.bankrupt - b.bankrupt) || (b.netWorth - a.netWorth));
-    $('rankList').innerHTML = ranked.map((p, i) => `
-      <div class="rank-card${p.id === (cur && cur.id) && snapshot.phase === 'playing' ? ' active' : ''}" style="--pc:${p.color};">
-        <div><strong>#${i + 1} ${p.avatar} ${p.name}</strong><div style="font-size:11px;color:var(--muted);">现金 ${fmt(p.cash)}${p.bankrupt ? ' · 已破产' : (!p.connected ? ' · 离线' : '')}</div></div>
-        <strong class="tabular" style="font-size:13.5px;">${fmt(p.netWorth)}</strong>
-      </div>
+    $('lobbyPlayersCenter').innerHTML = snapshot.players.map((p) => `
+      <span class="player-pill" style="--pc:${p.color};">
+        <span>${p.avatar} ${p.name}${p.userId === snapshot.hostUserId ? ' 👑' : ''}</span>
+        <span style="font-size:0.85em;color:${p.ready ? '#12704a' : '#9c6509'};">${p.ready ? '已准备' : '等待中'}</span>
+      </span>
     `).join('');
+    $('rankList').innerHTML = ranked.length ? ranked.map((p, i) => `
+      <div class="rank-card${p.id === (cur && cur.id) && snapshot.phase === 'playing' ? ' active' : ''}" style="--pc:${p.color};">
+        <div><strong>#${i + 1} ${p.avatar} ${p.name}</strong><div style="font-size:0.82em;color:var(--muted);">现金 ${fmt(p.cash)}${p.bankrupt ? ' · 已破产' : (!p.connected ? ' · 离线' : '')}</div></div>
+        <strong class="tabular" style="font-size:1.05em;">${fmt(p.netWorth)}</strong>
+      </div>
+    `).join('') : '<div style="color:var(--muted);">等待玩家扫码加入…</div>';
 
     $('logList').innerHTML = (snapshot.logs || []).map((l) => `<div class="log-item"><span class="log-dot" style="background:${l.color};"></span><span>${l.text}</span></div>`).join('');
     requestAnimationFrame(renderTokens);
