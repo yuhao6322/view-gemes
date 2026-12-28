@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>大富翁手机遥控器 · 登录与操作端</title>
+<style>
+  :root {
+    --bg: #f4ecde; --card: #fffdf8; --border: #d0c0a7; --ink: #2b241c;
+    --muted: #6c6052; --accent: #d94f3d; --blue: #2f6fed; --green: #169a68;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--ink); min-height: 100vh; padding: 12px;
+  }
+  .phone-wrap { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 16px; box-shadow: 0 6px 18px rgba(45,32,16,0.08);
+  }
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .title { font-size: 17px; font-weight: 900; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eef5fc; color: #294661; }
+  .pill.ok { background: #e6f7ef; color: #12704a; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 14px; font-family: inherit; background: #fff;
+  }
+  .btn {
+    width: 100%; border: none; border-radius: 999px; padding: 12px 16px;
+    font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(180deg,#e75c4a,#cc402e); color: #fff; box-shadow: 0 3px 0 #a32e20; }
+  .btn-blue { background: linear-gradient(180deg,#4080ff,#255ed1); color: #fff; box-shadow: 0 3px 0 #1b469e; }
+  .btn-ghost { background: #fffdf8; color: var(--ink); border: 1.5px solid var(--border); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .av-btn, .col-btn {
+    border: 2px solid transparent; border-radius: 10px; background: #f3ecdf;
+    cursor: pointer; padding: 5px 8px; font-size: 18px;
+  }
+  .col-btn { width: 28px; height: 28px; padding: 0; border-radius: 50%; }
+  .av-btn.sel, .col-btn.sel { border-color: var(--ink); transform: scale(1.08); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  .stat { background: #f8f3e9; border-radius: 10px; padding: 9px 10px; }
+  .stat-lbl { font-size: 11px; color: var(--muted); }
+  .stat-val { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .prop-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .prop-chip { font-size: 11px; font-weight: 700; color: #fff; padding: 3px 7px; border-radius: 6px; }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #2b241c; color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 13px; display: none; z-index: 99;
+  }
+  .decision-box { background: #fff4d8; border: 1.5px solid #e2bc63; border-radius: 12px; padding: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="phone-wrap">
+  <div class="card header">
+    <div class="title">📱 大富翁遥控器</div>
+    <span id="connPill" class="pill">未登录</span>
+  </div>
+
+  <!-- 1. Auth View -->
+  <section id="authView" class="card">
+    <div style="font-weight:800;font-size:16px;margin-bottom:10px;">账号登录（服务端校验）</div>
+    <div class="field"><label>用户名</label><input id="uInput" type="text" autocomplete="username" placeholder="输入账号" /></div>
+    <div class="field"><label>密码</label><input id="pInput" type="password" autocomplete="current-password" placeholder="输入密码" /></div>
+    <div id="regFields" class="hidden">
+      <div class="field"><label>邀请码</label><input id="invInput" type="text" placeholder="输入房主提供的邀请码" /></div>
+      <div class="field"><label>昵称</label><input id="regNickInput" type="text" maxlength="12" placeholder="可选，默认同用户名" /></div>
+    </div>
+    <button id="loginBtn" class="btn btn-primary">登录并连接</button>
+    <button id="toggleRegBtn" class="btn btn-ghost" style="margin-top:8px;font-size:13px;padding:9px;">没有账号？使用邀请码注册</button>
+  </section>
+
+  <!-- 2. Profile Card (after login) -->
+  <section id="profileCard" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="myAvatarShow" style="width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:17px;">🚗</span>
+        <div>
+          <div id="myNickShow" style="font-weight:800;">-</div>
+          <div id="myUserShow" style="font-size:11px;color:var(--muted);">@-</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="editProfBtn" class="btn-ghost" style="border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer;">编辑资料</button>
+        <button id="logoutBtn" class="btn-ghost" style="border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer;">退出</button>
+      </div>
+    </div>
+    <div id="editProfBox" class="hidden" style="margin-top:12px;border-top:1px dashed #dacbb2;padding-top:10px;">
+      <div class="field"><label>昵称（实时同步至大屏）</label><input id="profNick" type="text" maxlength="12" /></div>
+      <div class="field"><label>头像图标</label><div id="avRow" class="swatches"></div></div>
+      <div class="field"><label>棋子颜色</label><div id="colRow" class="swatches"></div></div>
+      <button id="saveProfBtn" class="btn btn-blue" style="padding:9px;font-size:13.5px;">保存资料并同步</button>
+    </div>
+  </section>
+
+  <!-- 3. Room Entry -->
+  <section id="roomEntry" class="card hidden">
+    <div style="font-weight:800;margin-bottom:10px;">进入联机房间</div>
+    <div class="field"><label>创建模式</label><select id="modeSel"><option value="elimination">破产淘汰制</option><option value="rounds15">15 回合总资产结算</option></select></div>
+    <button id="createBtn" class="btn btn-primary" style="margin-bottom:10px;">创建房间（生成 6 位码）</button>
+    <div style="display:flex;gap:8px;">
+      <input id="codeInput" type="text" maxlength="6" placeholder="输入房间号" style="flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;text-transform:uppercase;letter-spacing:2px;" />
+      <button id="joinBtn" class="btn btn-blue" style="width:auto;padding:0 20px;">加入</button>
+    </div>
+  </section>
+
+  <!-- 4. Lobby Control -->
+  <section id="lobbyBox" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div><div style="font-size:11px;color:var(--muted);">房间号（同步到大屏）</div><div id="lobbyCode" style="font-size:26px;font-weight:900;letter-spacing:3px;color:var(--accent);">------</div></div>
+      <span id="lobbyCount" class="pill ok">1/4</span>
+    </div>
+    <div id="lobbyPlayers" style="margin-bottom:12px;font-size:13.5px;"></div>
+    <div class="row2">
+      <button id="readyBtn" class="btn btn-blue">准备 / 取消</button>
+      <button id="startBtn" class="btn btn-primary">房主开局</button>
+    </div>
+  </section>
+
+  <!-- 5. Active Controller -->
+  <section id="ctrlBox" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong id="ctrlStatus" style="font-size:15px;">等待回合…</strong>
+      <span id="ctrlRound" class="pill">第 1 回合</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-lbl">我的现金</div><div id="myCash" class="stat-val">¥15,000</div></div>
+      <div class="stat"><div class="stat-lbl">我的总资产</div><div id="myWorth" class="stat-val">¥15,000</div></div>
+    </div>
+    <button id="rollBtn" class="btn btn-primary" style="font-size:17px;padding:15px;">🎲 掷骰子</button>
+    <div id="decisionBox" class="decision-box hidden"></div>
+    <button id="restartBtn" class="btn btn-ghost hidden" style="margin-top:8px;">返回大厅重开</button>
+    <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--muted);">我的房产</div>
+    <div id="myProps" class="prop-list"></div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const AVATARS = ['🚗','🚀','⛵','✈️','🐼','🦊','🐱','🐶','🦄','👑','🎯','💎'];
+  const COLORS = ['#e15241','#2f6fed','#169a68','#7c4dff','#d99b26','#c85c8e','#3ba3a8','#4c5c6e'];
+  const TOKEN_KEY = 'richman_auth_token_v2';
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => '¥' + Math.round(n).toLocaleString('zh-CN');
+
+  let token = null, me = null, ws = null, tiles = [], groups = {}, snapshot = null;
+  let isReg = false, pickAv = '🚗', pickCol = '#e15241';
+
+  function toast(m) {
+    const t = $('toast'); t.textContent = m; t.style.display = 'block';
+    clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, 2400);
+  }
+  function saveTok(v) { token = v; try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch {} }
+  function loadTok() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } }
+
+  function renderSwatches() {
+    $('avRow').innerHTML = AVATARS.map((a) => `<button type="button" class="av-btn${a === pickAv ? ' sel' : ''}" data-av="${a}">${a}</button>`).join('');
+    $('colRow').innerHTML = COLORS.map((c) => `<button type="button" class="col-btn${c === pickCol ? ' sel' : ''}" data-col="${c}" style="background:${c};"></button>`).join('');
+    $('avRow').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickAv = b.dataset.av; renderSwatches(); }));
+    $('colRow').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickCol = b.dataset.col; renderSwatches(); }));
+  }
+
+  function showProfile() {
+    $('myAvatarShow').textContent = me.avatar;
+    $('myAvatarShow').style.background = me.color;
+    $('myNickShow').textContent = me.nickname;
+    $('myUserShow').textContent = '@' + me.username;
+    $('profNick').value = me.nickname;
+    pickAv = me.avatar; pickCol = me.color;
+    renderSwatches();
+  }
+
+  function connectWS() {
+    if (!token) return;
+    if (ws) try { ws.close(); } catch {}
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    ws = new WebSocket(`${proto}//${location.host}/ws?token=${encodeURIComponent(token)}`);
+    ws.addEventListener('open', () => { $('connPill').textContent = '已连线'; $('connPill').className = 'pill ok'; });
+    ws.addEventListener('close', () => { $('connPill').textContent = '已断开'; $('connPill').className = 'pill'; });
+    ws.addEventListener('message', (ev) => {
+      let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+      if (msg.type === 'meta') { tiles = msg.tiles; groups = msg.groups; }
+      else if (msg.type === 'error') toast(msg.message);
+      else if (msg.type === 'state_snapshot') { snapshot = msg; renderGame(); }
+    });
+  }
+
+  function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); else toast('尚未连接服务器'); }
+
+  function renderGame() {
+    if (!snapshot) return;
+    $('roomEntry').classList.add('hidden');
+    if (snapshot.phase === 'lobby') {
+      $('lobbyBox').classList.remove('hidden');
+      $('ctrlBox').classList.add('hidden');
+      $('lobbyCode').textContent = snapshot.roomCode;
+      $('lobbyCount').textContent = `${snapshot.players.length}/4`;
+      $('lobbyPlayers').innerHTML = snapshot.players.map((p) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e2d5bf;"><span>${p.avatar} ${p.name}${p.userId === snapshot.hostUserId ? ' 👑' : ''}</span><span>${p.ready ? '✅ 已准备' : '⏳ 未准备'}</span></div>`).join('');
+      $('readyBtn').classList.toggle('hidden', me.id === snapshot.hostUserId);
+      $('startBtn').classList.toggle('hidden', me.id !== snapshot.hostUserId);
+      return;
+    }
+
+    $('lobbyBox').classList.add('hidden');
+    $('ctrlBox').classList.remove('hidden');
+    const mine = snapshot.players.find((p) => p.userId === me.id);
+    const cur = snapshot.players[snapshot.currentIdx];
+    const myTurn = snapshot.phase === 'playing' && cur && mine && cur.id === mine.id && !mine.bankrupt;
+
+    $('ctrlRound').textContent = snapshot.mode === 'rounds15' ? `第 ${Math.min(snapshot.round, snapshot.maxRounds)}/${snapshot.maxRounds} 回合` : `第 ${snapshot.round} 回合`;
+    $('ctrlStatus').textContent = snapshot.phase === 'finished' ? '🏆 对局结束' : (myTurn ? '轮到你行动啦！' : `等待 ${cur ? cur.name : '-'}…`);
+    if (mine) {
+      $('myCash').textContent = fmt(mine.cash);
+      $('myWorth').textContent = fmt(mine.netWorth);
+      const owned = Object.entries(snapshot.ownership).filter(([, o]) => o.ownerId === mine.id).map(([id, o]) => ({ t: tiles[Number(id)], o }));
+      $('myProps').innerHTML = owned.length
+        ? owned.map(({ t, o }) => `<span class="prop-chip" style="background:${(groups[t.group] || {}).color || '#555'};">${t.name}${o.level ? ' L' + o.level : ''}</span>`).join('')
+        : '<span style="font-size:12px;color:var(--muted);">暂无房产</span>';
+    }
+
+    $('rollBtn').disabled = !myTurn || Boolean(snapshot.pendingAction);
+    $('rollBtn').textContent = myTurn && mine.skipTurns > 0 ? '☕ 跳过休整' : '🎲 掷骰子';
+    $('restartBtn').classList.toggle('hidden', snapshot.phase !== 'finished' || me.id !== snapshot.hostUserId);
+
+    const pa = snapshot.pendingAction;
+    const dbox = $('decisionBox');
+    if (pa && mine && pa.playerId === mine.id && snapshot.phase === 'playing') {
+      const t = tiles[pa.tileId];
+      dbox.classList.remove('hidden');
+      if (pa.type === 'buy') {
+        dbox.innerHTML = `<div style="margin-bottom:8px;font-weight:700;">购入 <strong>${t.name}</strong>（${fmt(pa.cost)}）？</div><div class="row2"><button class="btn btn-primary" ${pa.canAfford ? '' : 'disabled'} onclick="window._act('buy_property')">购买</button><button class="btn btn-ghost" onclick="window._act('skip_buy')">放弃</button></div>`;
+      } else {
+        dbox.innerHTML = `<div style="margin-bottom:8px;font-weight:700;">升级 <strong>${t.name}</strong> → Lv${pa.nextLevel}（${fmt(pa.cost)}，租金 ${fmt(pa.oldRent)}→${fmt(pa.newRent)}）</div><div class="row2"><button class="btn btn-primary" ${pa.canAfford ? '' : 'disabled'} onclick="window._act('upgrade_property')">升级</button><button class="btn btn-ghost" onclick="window._act('skip_upgrade')">跳过</button></div>`;
+      }
+    } else {
+      dbox.classList.add('hidden');
+    }
+  }
+  window._act = (type) => send({ type });
+
+  async function doAuth() {
+    const endpoint = isReg ? '/api/auth/register' : '/api/auth/login';
+    const payload = { username: $('uInput').value.trim(), password: $('pInput').value };
+    if (isReg) { payload.inviteCode = $('invInput').value.trim(); payload.nickname = $('regNickInput').value.trim(); }
+    const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) return toast(data.error || '认证失败');
+    saveTok(data.token); me = data.user;
+    enterAuthed();
+  }
+
+  function enterAuthed() {
+    $('authView').classList.add('hidden');
+    $('profileCard').classList.remove('hidden');
+    $('roomEntry').classList.remove('hidden');
+    showProfile();
+    connectWS();
+  }
+
+  $('toggleRegBtn').addEventListener('click', () => {
+    isReg = !isReg;
+    $('regFields').classList.toggle('hidden', !isReg);
+    $('loginBtn').textContent = isReg ? '注册并登录' : '登录并连接';
+    $('toggleRegBtn').textContent = isReg ? '已有账号？返回登录' : '没有账号？使用邀请码注册';
+  });
+  $('loginBtn').addEventListener('click', doAuth);
+  $('editProfBtn').addEventListener('click', () => $('editProfBox').classList.toggle('hidden'));
+  $('saveProfBtn').addEventListener('click', async () => {
+    const res = await fetch('/api/me', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ nickname: $('profNick').value.trim(), avatar: pickAv, color: pickCol })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.error || '保存失败');
+    me = data.user; showProfile(); $('editProfBox').classList.add('hidden');
+    toast('资料已保存并实时同步至大屏');
+  });
+  $('logoutBtn').addEventListener('click', () => { saveTok(null); location.reload(); });
+  $('createBtn').addEventListener('click', () => send({ type: 'create_room', mode: $('modeSel').value }));
+  $('joinBtn').addEventListener('click', () => { const c = $('codeInput').value.trim().toUpperCase(); if (!c) return toast('请输入房间号'); send({ type: 'join_room', roomCode: c }); });
+  $('readyBtn').addEventListener('click', () => send({ type: 'toggle_ready' }));
+  $('startBtn').addEventListener('click', () => send({ type: 'start_game' }));
+  $('rollBtn').addEventListener('click', () => send({ type: 'roll_dice' }));
+  $('restartBtn').addEventListener('click', () => send({ type: 'restart_game' }));
+
+  // Auto-restore session
+  (async () => {
+    const saved = loadTok();
+    if (!saved) return;
+    const res = await fetch('/api/me', { headers: { Authorization: `Bearer ${saved}` } });
+    if (res.ok) {
+      const data = await res.json();
+      token = saved; me = data.user; enterAuthed();
+    } else saveTok(null);
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "users": [
+    {
+      "id": "u_example_001",
+      "username": "example_player",
+      "passwordSalt": "REPLACE_VIA_MANAGE_USERS_SCRIPT",
+      "passwordHash": "REPLACE_VIA_MANAGE_USERS_SCRIPT",
+      "nickname": "示例玩家",
+      "avatar": "🚗",
+      "color": "#e15241",
+      "disabled": true,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ]
+}

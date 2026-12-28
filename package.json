@@ -1,0 +1,16 @@
+{
+  "name": "richman-online",
+  "version": "2.0.0",
+  "description": "经典大富翁：城市环游（40格双端联动：大屏 + 手机遥控器 + 服务端鉴权）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "manage-users": "node scripts/manage-users.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
