@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const USERS_FILE = path.resolve(process.env.USERS_FILE || path.join(__dirname, '..', 'data', 'users.json'));
+const USERS_FILE = path.resolve(process.env.USERS_FILE || path.join(__dirname, '..', '..', '..', 'data', 'users.json'));
 
 function ensureStore() {
   const dir = path.dirname(USERS_FILE);

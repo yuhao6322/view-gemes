@@ -1,0 +1,7 @@
+{
+  "name": "entry",
+  "version": "2.1.0",
+  "description": "大富翁大屏端 ArkWeb 容器与本地局域网网关",
+  "main": "",
+  "dependencies": {}
+}

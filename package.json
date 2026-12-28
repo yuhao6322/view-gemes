@@ -1,17 +1,27 @@
 {
   "name": "richman-online",
-  "version": "2.0.0",
-  "description": "经典大富翁：城市环游（40格双端联动：大屏 + 手机遥控器 + 服务端鉴权）",
-  "main": "server.js",
+  "version": "2.1.0",
+  "description": "经典大富翁：城市环游（单一纯 JS 引擎 + 四端内置本地服务：Web / Mac / Windows / Android TV / HarmonyOS）",
+  "main": "packages/server/index.js",
   "scripts": {
-    "start": "node server.js",
-    "manage-users": "node scripts/manage-users.js"
+    "start": "node packages/server/index.js",
+    "manage-users": "node packages/server/scripts/manage-users.js",
+    "test": "node --test packages/game-core/engine.test.js",
+    "sync:android": "node shells/android-tv/scripts/sync-web.js",
+    "sync:harmony": "node shells/harmonyos/scripts/sync-web.js",
+    "sync:shells": "npm run sync:android && npm run sync:harmony",
+    "desktop:install": "npm --prefix shells/desktop install",
+    "desktop:dev": "npm --prefix shells/desktop start",
+    "desktop:build:mac": "npm --prefix shells/desktop run dist:mac",
+    "desktop:build:win": "npm --prefix shells/desktop run dist:win",
+    "android:sync": "npm run sync:android && npx --prefix shells/android-tv cap sync android"
   },
   "engines": {
     "node": ">=18.0.0"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
+    "qrcode-generator": "^2.0.4",
     "ws": "^8.18.0"
   }
 }

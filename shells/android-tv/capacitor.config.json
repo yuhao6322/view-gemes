@@ -1,0 +1,14 @@
+{
+  "appId": "com.richman.bigscreen.tv",
+  "appName": "大富翁大屏端",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#efe5d4"
+  }
+}

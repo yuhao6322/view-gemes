@@ -1,59 +1,26 @@
-# 经典大富翁：城市环游（40格双端联动联机版 v2.0）
+# 经典大富翁：城市环游（40格多端联动版 v2.1）
 
-采用类似 Jackbox 的 **「TV / 投影大屏 + 手机遥控器」** 双端口架构，并内置 **服务端用户鉴权**（加盐 `scrypt` 密码哈希 + HMAC-SHA256 签名会话令牌）。
+采用 **「单一纯 JS 游戏引擎 + 四端全部内置本地服务」** 架构：无需域名或自备服务器，打开大屏即自动建房并展示二维码，手机连同一 Wi-Fi 扫码**免注册直接开玩**。
 
-## 架构说明
+## 支持平台
+- **Web / Docker**：`npm start` 同时启动大屏端（`3000/screen`）与手机遥控端（`3001/remote`）。
+- **macOS & Windows**：Electron 桌面客户端（`.dmg` / `.exe`），内置本地服务，启动即全屏沉浸、防息屏休眠。
+- **Android TV**：Capacitor + 内置纯 Java 局域网网关（`.apk`），支持电视桌面 `LEANBACK_LAUNCHER`、Banner、强制横屏常亮与遥控器按键防误退。
+- **HarmonyOS**：兼容鸿蒙 4.x 及以下直接安装 APK；同时提供 HarmonyOS NEXT（ArkTS + ArkWeb + `LocalLanServer.ets`）工程模板打包 `.hap`。
 
-- **大屏端（默认 `SCREEN_PORT=3000`，路径 `/` 或 `/screen`）**：只读显示 40 格（11×11）棋盘、房间号、动态骰子、实时棋子移动、玩家资产排行与行程记录；不接受任何玩家操作指令。
-- **手机遥控器端（默认 `REMOTE_PORT=3001`，路径 `/` 或 `/remote`）**：每位玩家在手机浏览器登录、修改个人资料（昵称/头像/棋子颜色），输入 6 位房间号加入，查看私人资产并远程掷骰、买地、升级。
-- **WebSocket 握手鉴权**：遥控器 `/ws?token=...` 会在升级前验证签名令牌；未登录客户端无法加入房间、冒充席位或代掷骰子。
+完整开发、四端打包、签名与电视/鸿蒙安装步骤请参阅 **[BUILD_GUIDE.md](./BUILD_GUIDE.md)**。
 
-## 部署步骤（Linux / VPS）
-
-### 1. 安装依赖与配置环境变量
-
-```bash
-cd richman-online
-npm install --omit=dev
-cp .env.example .env
-```
-
-编辑 `.env`，务必设置一个强随机 `SESSION_SECRET`（可通过 `openssl rand -hex 32` 生成）。如需开放好友凭邀请码注册，再设置 `INVITE_CODE`。
-
-### 2. 创建玩家账号（CLI 工具）
-
-所有密码均使用随机盐 + Node 内置 `crypto.scryptSync` 哈希存储到 `./data/users.json`：
+## 快速开始（本地 Web 试玩）
 
 ```bash
-node scripts/manage-users.js add alice "你的强密码" "阿丽" "🚗" "#e15241"
-node scripts/manage-users.js add bob "你的强密码" "小波" "🚀" "#2f6fed"
-node scripts/manage-users.js list
-node scripts/manage-users.js disable bob
-node scripts/manage-users.js enable bob
+npm install
+npm test      # 运行核心引擎单元测试
+npm start     # 启动大屏端 (:3000) 与手机遥控端 (:3001)
 ```
 
-### 3. 启动服务
+启动后打开 `http://localhost:3000/screen`，用手机（同一 Wi-Fi）扫描大屏中央二维码即可免注册进房开玩。
 
-```bash
-npm start
-# 或使用 Docker
-docker build -t richman-online .
-docker run -d --name richman-online \
-  --env-file .env \
-  -v $(pwd)/data:/app/data \
-  -p 3000:3000 -p 3001:3001 \
-  --restart unless-stopped \
-  richman-online
-```
-
-启动后：
-- 大屏端访问：`http://你的服务器地址:3000/screen`
-- 手机遥控器访问：`http://你的服务器地址:3001/remote`
-
-生产环境建议配合 `nginx.conf.example` 与 HTTPS 证书使用（前端会自动适配 `wss://`）。
-
-## 安全提示
-
-- 仓库与示例文件不包含任何硬编码 IP 或明文密码。
-- 如未配置 `SESSION_SECRET`，服务启动时会生成临时随机密钥（重启后旧令牌失效）。
-- 所有游戏状态保存在内存中，服务重启后会清空当前对局房间。
+## 可选进阶配置
+- 复制 `.env.example` 为 `.env` 可调整端口、邀请码或公网域名（`PUBLIC_REMOTE_URL`）。
+- 可通过 `npm run manage-users` 管理持久化账号（默认游客免注册直玩无需配置）。
+- 推送 `v*` 标签会自动触发 `.github/workflows/release.yml` 构建并发布 macOS / Windows / Android TV 安装包。

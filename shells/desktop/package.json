@@ -1,0 +1,80 @@
+{
+  "name": "richman-desktop",
+  "version": "2.1.0",
+  "private": true,
+  "description": "经典大富翁：城市环游 大屏桌面端（Electron，内置本地服务端，支持 macOS & Windows）",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:win": "electron-builder --win nsis",
+    "dist:all": "electron-builder --mac dmg --win nsis"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.richman.bigscreen",
+    "productName": "大富翁大屏端",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "build/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../../packages",
+        "to": "packages",
+        "filter": [
+          "**/*",
+          "!**/engine.test.js"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.board-games",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "RichmanBigScreen-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "大富翁大屏端 ${version}"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "RichmanBigScreen-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}

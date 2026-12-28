@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.richman.bigscreen.hm",
+    "vendor": "richman",
+    "versionCode": 20100,
+    "versionName": "2.1.0",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

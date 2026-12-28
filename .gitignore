@@ -3,3 +3,28 @@ node_modules/
 data/
 .DS_Store
 *.log
+
+# Build outputs & installers
+dist/
+out/
+release/
+*.dmg
+*.exe
+*.blockmap
+*.apk
+*.aab
+*.hap
+*.app
+
+# Synced shell web assets
+shells/android-tv/www/
+shells/android-tv/android/app/src/main/assets/mobile-h5/
+shells/android-tv/android/app/build/
+shells/android-tv/android/build/
+shells/android-tv/android/.gradle/
+shells/android-tv/android/local.properties
+shells/harmonyos/entry/src/main/resources/rawfile/
+shells/harmonyos/.hvigor/
+shells/harmonyos/build/
+shells/harmonyos/entry/build/
+shells/harmonyos/oh_modules/

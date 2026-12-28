@@ -1,0 +1,7 @@
+{
+  "name": "@richman-online/server",
+  "version": "2.1.0",
+  "private": true,
+  "description": "大富翁：城市环游 权威服务端（复用 packages/game-core 纯 JS 引擎，可独立运行或嵌入 Electron）",
+  "main": "index.js"
+}

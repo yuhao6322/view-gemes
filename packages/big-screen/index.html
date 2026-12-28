@@ -2,20 +2,25 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>大富翁大屏端 · 城市环游（40格只读大屏）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>大富翁大屏端 · 城市环游（40格多端版）</title>
 <style>
   :root {
     --bg: #efe5d4; --bg2: #dfd0b6; --card: #fffdf8; --border: #cabaa1;
     --center: #faf4e8; --tile-b: #d8ccb8; --ink: #2b241c; --muted: #6c6052;
     --accent: #d94f3d; --shadow: 0 10px 30px rgba(45, 32, 16, 0.14);
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  input, textarea { user-select: text; -webkit-user-select: text; }
   html, body {
     margin: 0; height: 100%; overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
     color: var(--ink);
     background: radial-gradient(circle at 20% 15%, #f7f0e3, var(--bg) 60%, var(--bg2));
+  }
+  button:focus-visible, input:focus-visible, .tv-focusable:focus-visible {
+    outline: 3.5px solid #2f6fed;
+    outline-offset: 2px;
   }
   .screen-shell {
     height: 100vh;
@@ -75,12 +80,12 @@
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     box-shadow: 0 4px 14px rgba(45,32,16,0.08);
   }
-  .qr-frame img { width: 100%; height: 100%; display: block; border-radius: 6px; }
+  .qr-frame img { width: 100%; height: 100%; display: block; border-radius: 6px; image-rendering: pixelated; }
   .room-info { text-align: left; min-width: 0; max-width: 340px; }
   .room-code { font-size: clamp(28px, 5vmin, 56px); font-weight: 900; letter-spacing: clamp(3px, 0.7vmin, 8px); color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.08; margin: clamp(3px, 0.6vmin, 8px) 0; }
   .join-url { font-size: clamp(10px, 1.25vmin, 14px); color: var(--muted); word-break: break-all; margin-top: 4px; }
   .lobby-players-center {
-    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin-top: 8px;
   }
   .player-pill {
     display: inline-flex; align-items: center; gap: 6px;
@@ -89,15 +94,19 @@
     font-size: clamp(12px, 1.5vmin, 16px); font-weight: 800;
     box-shadow: 0 2px 6px rgba(45,32,16,0.08);
   }
-  .side-qr {
-    display: flex; align-items: center; gap: 12px;
-  }
-  .side-qr img { width: clamp(68px, 9vmin, 96px); height: clamp(68px, 9vmin, 96px); border-radius: 8px; border: 1.5px solid #dfd1b8; background: #fff; padding: 3px; flex-shrink: 0; }
+  .side-qr { display: flex; align-items: center; gap: 12px; }
+  .side-qr img { width: clamp(68px, 9vmin, 96px); height: clamp(68px, 9vmin, 96px); border-radius: 8px; border: 1.5px solid #dfd1b8; background: #fff; padding: 3px; flex-shrink: 0; image-rendering: pixelated; }
+  .btn-row-2 { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
   .btn-new-room {
-    margin-top: 10px; width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+    width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
     background: #fff; color: var(--ink); padding: clamp(7px, 1vmin, 10px) 12px; font-size: clamp(12px, 1.4vmin, 15px); font-weight: 800; cursor: pointer;
   }
   .btn-new-room:hover { background: #f8f3e9; }
+  .btn-gear {
+    border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink);
+    padding: clamp(7px, 1vmin, 10px) 12px; font-size: clamp(12px, 1.4vmin, 15px); font-weight: 800; cursor: pointer;
+  }
+  .btn-gear:hover { background: #f8f3e9; }
   .hidden { display: none !important; }
   .dice-row { display: flex; gap: clamp(14px, 2vmin, 26px); justify-content: center; margin: 8px 0; }
   .die {
@@ -121,7 +130,7 @@
     background: rgba(255,253,248,0.95); border: 1.5px solid var(--border); border-radius: clamp(12px, 1.6vmin, 18px);
     padding: clamp(12px, 1.6vmin, 18px) clamp(14px, 1.8vmin, 20px); box-shadow: 0 2px 10px rgba(45,32,16,0.08);
   }
-  .panel-title { font-size: clamp(13px, 1.6vmin, 17px); font-weight: 900; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .panel-title { font-size: clamp(13px, 1.6vmin, 17px); font-weight: 900; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .watch-row { display: flex; gap: 6px; }
   .watch-row input {
     flex: 1; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 8px;
@@ -141,9 +150,28 @@
   .log-list { flex: 1; overflow-y: auto; font-size: clamp(12.5px, 1.5vmin, 16px); line-height: 1.55; }
   .log-item { display: flex; gap: 8px; margin-bottom: 6px; }
   .log-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
-  .status-pill { font-size: clamp(11px, 1.25vmin, 13px); font-weight: 700; color: var(--muted); }
+  .status-pill { font-size: clamp(11px, 1.25vmin, 13px); font-weight: 700; color: var(--muted); white-space: nowrap; }
   .readonly-note { font-size: clamp(11px, 1.3vmin, 14px); color: var(--muted); text-align: center; }
   .sync-footer { padding: clamp(8px, 1.2vmin, 12px) clamp(12px, 1.5vmin, 16px); }
+
+  /* Settings Modal (TV Remote Friendly) */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(25, 19, 12, 0.56);
+    display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+  }
+  .modal-card {
+    width: min(520px, 100%); background: var(--card); border: 2px solid var(--border);
+    border-radius: 20px; padding: 22px 24px; box-shadow: 0 18px 48px rgba(0,0,0,0.3);
+  }
+  .modal-title { font-size: 20px; font-weight: 900; margin: 0 0 8px; }
+  .modal-desc { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+  .modal-input {
+    width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 14.5px; margin-bottom: 14px;
+  }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .btn-primary { border: none; border-radius: 10px; background: var(--accent); color: #fff; padding: 10px 18px; font-weight: 800; cursor: pointer; }
+  .btn-secondary { border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink); padding: 10px 16px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -153,7 +181,7 @@
       <div id="boardGrid" class="board-grid">
         <div class="board-center">
           <div>
-            <span class="tv-badge">📺 大屏只读观战模式</span>
+            <span id="platformBadge" class="tv-badge">📺 大屏只读观战模式</span>
             <h1 class="tv-title" style="margin-top:8px;">经典大富翁：城市环游</h1>
           </div>
           <div id="lobbyQrBox" class="room-banner">
@@ -173,7 +201,7 @@
             </div>
             <div id="spotText" class="spot-banner">正在连接大屏服务…</div>
           </div>
-          <div class="readonly-note">客厅电视大屏展示端 · 手机扫码免注册即可开玩</div>
+          <div class="readonly-note">客厅电视大屏展示端 · 手机扫码免注册即可开玩（内置本地服务，开箱即用）</div>
         </div>
       </div>
       <div id="tokensLayer" class="tokens-layer"></div>
@@ -193,7 +221,10 @@
           <div id="sideJoinUrl" style="word-break:break-all;margin-top:3px;font-size:clamp(10.5px,1.15vmin,12.5px);"></div>
         </div>
       </div>
-      <button id="newRoomBtn" class="btn-new-room">＋ 新建扫码房间</button>
+      <div class="btn-row-2">
+        <button id="newRoomBtn" class="btn-new-room tv-focusable">＋ 新建扫码房间</button>
+        <button id="settingsBtn" class="btn-gear tv-focusable" title="服务设置">⚙️</button>
+      </div>
     </div>
 
     <div class="panel">
@@ -208,35 +239,62 @@
 
     <div class="panel sync-footer">
       <div class="watch-row">
-        <input id="watchInput" type="text" maxlength="6" placeholder="切换房间号" />
-        <button id="watchBtn">同步</button>
+        <input id="watchInput" class="tv-focusable" type="text" maxlength="6" placeholder="切换房间号" />
+        <button id="watchBtn" class="tv-focusable">同步</button>
       </div>
     </div>
   </aside>
 </div>
 
+<!-- Optional Server Settings Modal (Default: built-in local server) -->
+<div id="serverSettingsModal" class="modal-mask hidden">
+  <div class="modal-card">
+    <h2 class="modal-title">⚙️ 服务连接设置</h2>
+    <p class="modal-desc">
+      默认使用<strong>内置本地服务</strong>，无需域名或外网，手机连同一 Wi-Fi 扫码即玩。<br />
+      如需改连外部/云端服务器，请在下方填入大屏服务地址（例如 <code>http://192.168.1.100:3000</code>）；留空即恢复默认内置服务。
+    </p>
+    <input id="customServerInput" class="modal-input" type="text" placeholder="留空使用默认内置本地服务" />
+    <div class="modal-actions">
+      <button id="resetServerBtn" class="btn-secondary">恢复内置服务</button>
+      <button id="cancelServerBtn" class="btn-secondary">取消</button>
+      <button id="saveServerBtn" class="btn-primary">保存并重连</button>
+    </div>
+  </div>
+</div>
+
+<script src="./vendor/qrcode.js"></script>
+<script src="./game-core/engine.js"></script>
+<script src="./tv-shell-bridge.js"></script>
 <script>
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => '¥' + Math.round(n).toLocaleString('zh-CN');
-  let ws = null, tiles = [], groups = {}, snapshot = null, lastQrCode = '', remoteJoinBaseUrl = '';
+  let transport = null, tiles = [], groups = {}, snapshot = null, lastQrCode = '', lastQrUrl = '', remoteJoinBaseUrl = '';
+
+  $('platformBadge').textContent = `📺 ${window.RichmanBridge.getPlatformLabel()} · 只读大屏`;
 
   function updateQr(roomCode, joinUrl) {
     if (!roomCode) return;
-    const src = `/api/qr?room=${encodeURIComponent(roomCode)}`;
-    if (lastQrCode !== roomCode) {
+    const textUrl = joinUrl
+      || (remoteJoinBaseUrl ? `${remoteJoinBaseUrl}?room=${roomCode}` : '')
+      || (transport && transport.buildFallbackUrl ? transport.buildFallbackUrl(roomCode) : '');
+    if (lastQrCode !== roomCode || lastQrUrl !== textUrl) {
       lastQrCode = roomCode;
+      lastQrUrl = textUrl;
+      const src = transport ? transport.getQrSrc(roomCode, textUrl) : `/api/qr?room=${encodeURIComponent(roomCode)}`;
       $('centerQr').src = src;
       $('sideQr').src = src;
       $('watchInput').value = roomCode;
-      const u = new URL(location.href);
-      if (u.searchParams.get('room') !== roomCode) {
-        u.searchParams.set('room', roomCode);
-        history.replaceState(null, '', u.pathname + u.search);
-      }
+      try {
+        const u = new URL(location.href);
+        if (u.protocol.startsWith('http') && u.searchParams.get('room') !== roomCode) {
+          u.searchParams.set('room', roomCode);
+          history.replaceState(null, '', u.pathname + u.search);
+        }
+      } catch {}
     }
-    const textUrl = joinUrl || (remoteJoinBaseUrl ? `${remoteJoinBaseUrl}?room=${roomCode}` : '');
     $('tvJoinUrl').textContent = textUrl;
     $('sideRoomCode').textContent = roomCode;
     $('sideJoinUrl').textContent = textUrl;
@@ -244,36 +302,27 @@
   }
 
   function connect() {
-    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    ws = new WebSocket(`${proto}//${location.host}/ws-screen`);
-    ws.addEventListener('open', () => {
-      $('wsStatus').textContent = '已连接大屏服务';
-      const urlCode = (new URLSearchParams(location.search).get('room') || '').trim().toUpperCase();
-      if (urlCode) {
-        $('watchInput').value = urlCode;
-        ws.send(JSON.stringify({ type: 'watch_room', roomCode: urlCode }));
-      } else {
-        ws.send(JSON.stringify({ type: 'create_screen_room' }));
-      }
-    });
-    ws.addEventListener('close', () => {
-      $('wsStatus').textContent = '已断开，重连中…';
-      setTimeout(connect, 2000);
-    });
-    ws.addEventListener('message', (ev) => {
-      let msg; try { msg = JSON.parse(ev.data); } catch { return; }
-      if (msg.type === 'meta') {
-        tiles = msg.tiles; groups = msg.groups; remoteJoinBaseUrl = msg.remoteJoinBaseUrl || '';
-        buildBoard();
-      } else if (msg.type === 'error') {
-        $('spotText').textContent = msg.message;
-        if (msg.message && msg.message.includes('未找到房间') && !snapshot) {
-          ws.send(JSON.stringify({ type: 'create_screen_room' }));
+    transport = window.RichmanBridge.connect(
+      (msg) => {
+        if (msg.type === 'meta') {
+          tiles = msg.tiles;
+          groups = msg.groups;
+          remoteJoinBaseUrl = msg.remoteJoinBaseUrl || '';
+          buildBoard();
+        } else if (msg.type === 'error') {
+          $('spotText').textContent = msg.message;
+          if (msg.message && msg.message.includes('未找到房间') && !snapshot && transport) {
+            transport.send({ type: 'create_screen_room' });
+          }
+        } else if (msg.type === 'state_snapshot') {
+          snapshot = msg;
+          render();
         }
-      } else if (msg.type === 'state_snapshot') {
-        snapshot = msg; render();
+      },
+      (statusText) => {
+        $('wsStatus').textContent = statusText;
       }
-    });
+    );
   }
 
   function buildBoard() {
@@ -287,9 +336,9 @@
       el.style.gridColumn = String(t.col);
       if (t.type === 'city' || t.type === 'station' || t.type === 'utility') {
         const g = groups[t.group] || { color: '#555' };
-        el.innerHTML = `<div class="tile-strip" style="background:${g.color};"></div><div class="tile-body">${t.icon ? `<div style="font-size:12px;">${t.icon}</div>` : ''}<div class="tile-name">${t.name}</div><div class="tile-price">${fmt(t.price)}</div></div><div class="tile-lv"></div><div class="tile-dot" style="display:none;"></div>`;
+        el.innerHTML = `<div class="tile-strip" style="background:${g.color};"></div><div class="tile-body">${t.icon ? `<div style="font-size:clamp(11px,1.4vmin,16px);">${t.icon}</div>` : ''}<div class="tile-name">${t.name}</div><div class="tile-price">${fmt(t.price)}</div></div><div class="tile-lv"></div><div class="tile-dot" style="display:none;"></div>`;
       } else {
-        el.innerHTML = `<div class="tile-body"><div style="font-size:14px;">${t.icon || ''}</div><div class="tile-name">${t.name}</div><div class="tile-price">${t.sub || ''}</div></div>`;
+        el.innerHTML = `<div class="tile-body"><div style="font-size:clamp(13px,1.8vmin,20px);">${t.icon || ''}</div><div class="tile-name">${t.name}</div><div class="tile-price">${t.sub || ''}</div></div>`;
       }
       grid.appendChild(el);
     });
@@ -305,7 +354,7 @@
       const tileEl = $('boardGrid').querySelector(`.tile[data-id="${p.pos}"]`);
       if (!tileEl) return;
       const r = tileEl.getBoundingClientRect();
-      const offsets = [[0,0],[-8,-7],[8,-7],[-8,8]];
+      const offsets = [[0, 0], [-10, -8], [10, -8], [-10, 9]];
       const [dx, dy] = offsets[idx % 4];
       const tok = document.createElement('div');
       tok.className = 'token' + (idx === snapshot.currentIdx && snapshot.phase === 'playing' ? ' active' : '');
@@ -379,14 +428,29 @@
 
   $('watchBtn').addEventListener('click', () => {
     const code = $('watchInput').value.trim().toUpperCase();
-    if (code && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'watch_room', roomCode: code }));
+    if (code && transport && transport.isOpen()) transport.send({ type: 'watch_room', roomCode: code });
   });
   $('newRoomBtn').addEventListener('click', () => {
-    if (ws && ws.readyState === 1) {
+    if (transport && transport.isOpen()) {
       lastQrCode = '';
-      ws.send(JSON.stringify({ type: 'create_screen_room' }));
+      lastQrUrl = '';
+      transport.send({ type: 'create_screen_room' });
     }
   });
+  $('settingsBtn').addEventListener('click', () => {
+    $('customServerInput').value = window.RichmanBridge.getSavedServerUrl();
+    $('serverSettingsModal').classList.remove('hidden');
+  });
+  $('cancelServerBtn').addEventListener('click', () => $('serverSettingsModal').classList.add('hidden'));
+  $('resetServerBtn').addEventListener('click', () => {
+    window.RichmanBridge.saveServerUrl('');
+    location.reload();
+  });
+  $('saveServerBtn').addEventListener('click', () => {
+    window.RichmanBridge.saveServerUrl($('customServerInput').value.trim());
+    location.reload();
+  });
+
   window.addEventListener('resize', renderTokens);
   connect();
 })();

@@ -2,12 +2,10 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install --omit=dev
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 
-COPY server.js ./
-COPY scripts ./scripts
-COPY public ./public
+COPY packages ./packages
 
 RUN mkdir -p /app/data
 
@@ -18,4 +16,4 @@ ENV USERS_FILE=/app/data/users.json
 
 EXPOSE 3000 3001
 
-CMD ["node", "server.js"]
+CMD ["node", "packages/server/index.js"]
