@@ -52,6 +52,31 @@ docker run -d --name richman-online \
 
 生产环境建议配合 `nginx.conf.example` 与 HTTPS 证书使用（前端会自动适配 `wss://`）。
 
+### 4. 配置域名 DNS 与 Nginx 反向代理（以 `game.touming.xin` 为例）
+
+在 Cloudflare（托管 `touming.xin`）添加以下 DNS 记录：
+
+| 类型 | 名称 | 内容 | TTL | 代理状态建议 |
+| --- | --- | --- | --- | --- |
+| `A` | `game`（即 `game.touming.xin`） | `<你的服务器公网IP>` | `Auto` | 仅 DNS（灰云） |
+
+> 说明：
+> - Cloudflare 免费版 Universal SSL 仅覆盖一级子域名 `*.touming.xin`，**不覆盖**二级子域名（如 `*.game.touming.xin`），因此推荐使用单域名按路径分流。
+> - 对于中国大陆服务器，选择**仅 DNS（灰云）**直连源站延迟更低、WebSocket 更稳定（需在源站配置 HTTPS 证书）；若开启**已代理（小黄云）**，请确保开启 WebSockets 且 SSL/TLS 模式与源站证书匹配。
+
+在服务器上部署 Nginx 反向代理并签发 HTTPS 证书：
+
+```bash
+sudo cp nginx.conf.example /etc/nginx/sites-available/game.touming.xin
+sudo ln -s /etc/nginx/sites-available/game.touming.xin /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d game.touming.xin
+```
+
+配置完成后访问：
+- 大屏端：`https://game.touming.xin/screen`
+- 手机遥控器：`https://game.touming.xin/remote`（或直接访问 `https://game.touming.xin/`）
+
 ## 安全提示
 
 - 仓库与示例文件不包含任何硬编码 IP 或明文密码。
