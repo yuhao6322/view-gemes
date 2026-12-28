@@ -173,32 +173,103 @@
     display: inline-flex; align-items: center; gap: 5px;
     font-size: clamp(10px, 1.15vmin, 12.5px); font-weight: 700; color: #7a4f04; margin-top: 2px;
   }
-  @keyframes dieShake {
-    0%   { transform: rotate(0deg) scale(1); }
-    18%  { transform: rotate(-18deg) translateY(-10px) scale(1.08); }
-    38%  { transform: rotate(16deg) translateY(-16px) scale(1.12); }
-    58%  { transform: rotate(-14deg) translateY(-8px) scale(1.06); }
-    78%  { transform: rotate(9deg) translateY(-4px) scale(1.03); }
-    100% { transform: rotate(0deg) translateY(0) scale(1); }
+  /* True 3D Six-Sided Cube Dice */
+  .dice-stage-row {
+    display: flex; align-items: center; justify-content: center; gap: clamp(16px, 2.8vmin, 34px);
+    width: min(94%, 640px); padding: clamp(4px, 0.8vmin, 10px) clamp(10px, 1.8vmin, 20px);
+    border-radius: 16px;
+    background: rgba(255, 253, 248, 0.72);
+    border: 1.5px solid rgba(203, 185, 155, 0.65);
+    box-shadow: inset 0 2px 10px rgba(130, 100, 60, 0.08);
   }
-  .die {
-    width: clamp(58px, 8.6vmin, 92px); height: clamp(58px, 8.6vmin, 92px);
-    border-radius: clamp(13px, 1.9vmin, 20px);
-    background: linear-gradient(155deg, #ffffff 0%, #f7efe0 100%);
-    border: 2px solid #cbb99b;
-    padding: clamp(7px, 1vmin, 12px);
+  .dice-row {
+    --die-size: clamp(48px, 7.2vmin, 72px);
+    --die-half: calc(var(--die-size) / 2);
+    display: flex; align-items: center; gap: clamp(14px, 2.2vmin, 26px);
+    justify-content: center; flex-shrink: 0; padding: 6px 4px 10px;
+  }
+  .die-scene {
+    position: relative; width: var(--die-size); height: var(--die-size);
+    perspective: 720px;
+  }
+  .die-shadow {
+    position: absolute; left: 50%; bottom: -8px; width: 88%; height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(45, 32, 16, 0.32), transparent 72%);
+    transform: translateX(-50%) scale(1);
+    pointer-events: none;
+  }
+  .die-bounce {
+    width: 100%; height: 100%; transform-style: preserve-3d;
+  }
+  @keyframes dieArcBounce {
+    0%   { transform: translateY(0) scale(1); }
+    24%  { transform: translateY(-44px) scale(1.07); }
+    52%  { transform: translateY(0) scale(1.05, 0.94); }
+    69%  { transform: translateY(-18px) scale(1.02); }
+    84%  { transform: translateY(0) scale(1.02, 0.97); }
+    93%  { transform: translateY(-6px) scale(1); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @keyframes dieShadowPulse {
+    0%   { transform: translateX(-50%) scale(1); opacity: 0.95; }
+    24%  { transform: translateX(-50%) scale(0.56); opacity: 0.38; }
+    52%  { transform: translateX(-50%) scale(1.08); opacity: 1; }
+    69%  { transform: translateX(-50%) scale(0.76); opacity: 0.6; }
+    84%  { transform: translateX(-50%) scale(1.03); opacity: 0.96; }
+    93%  { transform: translateX(-50%) scale(0.9); opacity: 0.8; }
+    100% { transform: translateX(-50%) scale(1); opacity: 0.95; }
+  }
+  .die-bounce.rolling { animation: dieArcBounce 1.25s cubic-bezier(0.28, 0.72, 0.34, 1); }
+  .die-shadow.rolling { animation: dieShadowPulse 1.25s cubic-bezier(0.28, 0.72, 0.34, 1); }
+  .die-cube {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 1.28s cubic-bezier(0.16, 0.88, 0.24, 1);
+  }
+  .die-face {
+    position: absolute; width: var(--die-size); height: var(--die-size);
+    border-radius: calc(var(--die-size) * 0.19);
+    background: linear-gradient(155deg, #fffdf9 0%, #f1e6d2 100%);
+    border: 1.5px solid #c5b190;
+    padding: calc(var(--die-size) * 0.13);
     display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
     align-items: center; justify-items: center;
-    box-shadow: 0 6px 0 #c6b394, 0 10px 22px rgba(45, 32, 16, 0.16), inset 0 2px 0 rgba(255,255,255,0.9);
+    backface-visibility: hidden;
+    box-shadow: inset 0 2px 5px rgba(255,255,255,0.92), inset 0 -2px 5px rgba(155,130,90,0.22);
   }
-  .die.shake { animation: dieShake 0.92s cubic-bezier(0.28, 0.84, 0.42, 1); }
+  .die-face.f1 { transform: translateZ(var(--die-half)); }
+  .die-face.f6 { transform: rotateY(180deg) translateZ(var(--die-half)); }
+  .die-face.f2 { transform: rotateY(90deg) translateZ(var(--die-half)); }
+  .die-face.f5 { transform: rotateY(-90deg) translateZ(var(--die-half)); }
+  .die-face.f3 { transform: rotateX(90deg) translateZ(var(--die-half)); }
+  .die-face.f4 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
   .die-pip {
-    width: clamp(8px, 1.35vmin, 15px); height: clamp(8px, 1.35vmin, 15px);
-    border-radius: 50%; background: #2b241c;
-    box-shadow: inset 0 1.5px 2px rgba(0,0,0,0.45);
+    width: calc(var(--die-size) * 0.19); height: calc(var(--die-size) * 0.19);
+    border-radius: 50%; background: radial-gradient(circle at 35% 32%, #4a4035, #1e1913);
+    box-shadow: inset 0 1.5px 2px rgba(0,0,0,0.55);
   }
-  .die-pip.red { background: #d94f3d; box-shadow: inset 0 1.5px 2px rgba(120, 20, 10, 0.4); }
+  .die-pip.red {
+    background: radial-gradient(circle at 35% 32%, #f06552, #b82c1d);
+    box-shadow: inset 0 1.5px 2px rgba(90,15,5,0.45);
+  }
   .die-pip.off { opacity: 0; }
+  .action-panel {
+    flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 4px;
+    border-left: 1.5px dashed #d5c3a6; padding-left: clamp(10px, 1.6vmin, 18px);
+  }
+  .action-headline {
+    font-size: clamp(13px, 1.8vmin, 20px); font-weight: 900; color: var(--ink); line-height: 1.2;
+  }
+  .action-feed {
+    display: flex; flex-direction: column; gap: 2px;
+    font-size: clamp(10.5px, 1.2vmin, 13px); color: var(--muted); line-height: 1.3;
+  }
+  .action-feed-item {
+    display: flex; align-items: center; gap: 5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .action-feed-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
   .tile.step-trail {
     z-index: 6; border-color: #f0b429 !important;
     box-shadow: 0 0 0 2.5px rgba(240, 180, 41, 0.7), 0 0 14px rgba(240, 180, 41, 0.42);
@@ -332,7 +403,6 @@
   }
   .btn-gear:hover { background: #f8f3e9; }
   .hidden { display: none !important; }
-  .dice-row { display: flex; gap: clamp(14px, 2vmin, 26px); justify-content: center; margin: 8px 0; }
   .spot-banner { font-size: clamp(15px, 2.2vmin, 26px); font-weight: 900; color: var(--ink); }
   .tokens-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
   .token {
@@ -434,11 +504,26 @@
                 <div id="sceneSoundTag" class="scene-sound"></div>
               </div>
             </div>
-            <div class="dice-row">
-              <div id="d1" class="die">1</div>
-              <div id="d2" class="die">6</div>
+            <div class="dice-stage-row">
+              <div class="dice-row">
+                <div class="die-scene">
+                  <div id="d1Shadow" class="die-shadow"></div>
+                  <div id="d1Bounce" class="die-bounce">
+                    <div id="d1" class="die-cube"></div>
+                  </div>
+                </div>
+                <div class="die-scene">
+                  <div id="d2Shadow" class="die-shadow"></div>
+                  <div id="d2Bounce" class="die-bounce">
+                    <div id="d2" class="die-cube"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="action-panel">
+                <div id="spotText" class="action-headline">正在连接大屏服务…</div>
+                <div id="centerActionFeed" class="action-feed"></div>
+              </div>
             </div>
-            <div id="spotText" class="spot-banner">正在连接大屏服务…</div>
           </div>
           <div class="readonly-note">客厅电视大屏展示端 · 手机扫码免注册即可开玩（内置本地服务，开箱即用）</div>
         </div>
@@ -531,23 +616,63 @@
     6: [0, 2, 3, 5, 6, 8]
   };
 
-  function renderDieFace(el, val) {
-    if (!el) return;
-    const v = Math.max(1, Math.min(6, Number(val) || 1));
-    const active = DIE_PIPS[v] || DIE_PIPS[1];
-    const isRed = v === 1 || v === 4;
+  // Exact face orientations for rotateX(rx) rotateY(ry) CSS transform order
+  const DIE_FACE_ROT = {
+    1: { x: 0, y: 0 },
+    6: { x: 0, y: 180 },
+    2: { x: 0, y: -90 },
+    5: { x: 0, y: 90 },
+    3: { x: -90, y: 0 },
+    4: { x: 90, y: 0 }
+  };
+  const dieSpinState = {
+    d1: { baseX: 0, baseY: 0, val: 1 },
+    d2: { baseX: 0, baseY: 0, val: 6 }
+  };
+
+  function buildPipGrid(val) {
+    const active = DIE_PIPS[val] || DIE_PIPS[1];
+    const isRed = val === 1 || val === 4;
     let html = '';
     for (let i = 0; i < 9; i++) {
-      if (active.includes(i)) {
-        html += `<span class="die-pip${isRed ? ' red' : ''}"></span>`;
-      } else {
-        html += '<span class="die-pip off"></span>';
-      }
+      html += active.includes(i)
+        ? `<span class="die-pip${isRed ? ' red' : ''}"></span>`
+        : '<span class="die-pip off"></span>';
     }
-    el.innerHTML = html;
+    return html;
+  }
+
+  function initDieCube(el) {
+    if (!el) return;
+    el.innerHTML = [1, 2, 3, 4, 5, 6]
+      .map((f) => `<div class="die-face f${f}" data-face="${f}">${buildPipGrid(f)}</div>`)
+      .join('');
+  }
+  initDieCube($('d1'));
+  initDieCube($('d2'));
+
+  function renderDieFace(el, val) {
+    if (!el) return;
+    const key = el.id === 'd2' ? 'd2' : 'd1';
+    const v = Math.max(1, Math.min(6, Number(val) || 1));
+    const st = dieSpinState[key];
+    const target = DIE_FACE_ROT[v];
+    st.val = v;
+    const prevTransition = el.style.transition;
+    el.style.transition = 'none';
+    el.style.transform = `rotateX(${st.baseX + target.x}deg) rotateY(${st.baseY + target.y}deg)`;
+    void el.offsetWidth;
+    el.style.transition = prevTransition || '';
   }
   renderDieFace($('d1'), 1);
   renderDieFace($('d2'), 6);
+
+  function renderCenterFeed(logs) {
+    const feed = $('centerActionFeed');
+    if (!feed) return;
+    const items = (logs || []).slice(0, 2);
+    feed.innerHTML = items.map((l) => `<div class="action-feed-item"><span class="action-feed-dot" style="background:${l.color || '#8b7d6b'};"></span><span>${l.text}</span></div>`).join('');
+  }
 
   function spawnCityFx(fxType) {
     const layer = $('sceneFxLayer');
@@ -644,35 +769,38 @@
 
   function animateDiceRoll(finalD1, finalD2, myRunId) {
     return new Promise((resolve) => {
-      if (diceAnimTimer) { clearInterval(diceAnimTimer); diceAnimTimer = null; }
-      const d1El = $('d1'), d2El = $('d2');
-      d1El.classList.remove('shake');
-      d2El.classList.remove('shake');
-      void d1El.offsetWidth;
-      d1El.classList.add('shake');
-      d2El.classList.add('shake');
+      if (diceAnimTimer) { clearTimeout(diceAnimTimer); diceAnimTimer = null; }
       if (window.RichmanSound) window.RichmanSound.playDiceRoll();
 
-      let ticks = 0;
-      diceAnimTimer = setInterval(() => {
-        if (myRunId !== animRunId) {
-          clearInterval(diceAnimTimer);
-          diceAnimTimer = null;
-          return resolve(false);
-        }
-        ticks++;
-        if (ticks >= 10) {
-          clearInterval(diceAnimTimer);
-          diceAnimTimer = null;
-          renderDieFace(d1El, finalD1);
-          renderDieFace(d2El, finalD2);
-          showFloatPop(`🎲 ${finalD1} + ${finalD2} = ${finalD1 + finalD2} 点！`, 'linear-gradient(135deg,#2b241c,#5e4b36)');
-          setTimeout(() => resolve(myRunId === animRunId), 260);
-        } else {
-          renderDieFace(d1El, 1 + Math.floor(Math.random() * 6));
-          renderDieFace(d2El, 1 + Math.floor(Math.random() * 6));
-        }
-      }, 90);
+      const spinDie = (key, val, extraTurnsX, extraTurnsY) => {
+        const cube = $(key);
+        const bounce = $(`${key}Bounce`);
+        const shadow = $(`${key}Shadow`);
+        const st = dieSpinState[key];
+        const v = Math.max(1, Math.min(6, Number(val) || 1));
+        const target = DIE_FACE_ROT[v];
+        st.baseX += extraTurnsX * 360;
+        st.baseY += extraTurnsY * 360;
+        st.val = v;
+
+        bounce.classList.remove('rolling');
+        shadow.classList.remove('rolling');
+        void bounce.offsetWidth;
+        bounce.classList.add('rolling');
+        shadow.classList.add('rolling');
+
+        cube.style.transform = `rotateX(${st.baseX + target.x}deg) rotateY(${st.baseY + target.y}deg)`;
+      };
+
+      spinDie('d1', finalD1, 2, 3);
+      spinDie('d2', finalD2, 3, 2);
+
+      diceAnimTimer = setTimeout(() => {
+        diceAnimTimer = null;
+        if (myRunId !== animRunId) return resolve(false);
+        showFloatPop(`🎲 ${finalD1} + ${finalD2} = ${finalD1 + finalD2} 点！`, 'linear-gradient(135deg,#2b241c,#5e4b36)');
+        setTimeout(() => resolve(myRunId === animRunId), 260);
+      }, 1300);
     });
   }
 
@@ -787,13 +915,31 @@
 
   function updateSoundBtn() {
     if (!window.RichmanSound) return;
-    const on = window.RichmanSound.isEnabled();
-    $('soundToggleBtn').textContent = on ? '🔊' : '🔇';
-    $('soundToggleBtn').title = on ? '音效已开启（点击静音）' : '已静音（点击开启音效）';
+    const st = window.RichmanSound.getState ? window.RichmanSound.getState() : (window.RichmanSound.isEnabled() ? 'running' : 'muted');
+    if (st === 'muted') {
+      $('soundToggleBtn').textContent = '🔇';
+      $('soundToggleBtn').title = '已静音（点击开启音效）';
+    } else if (st === 'suspended') {
+      $('soundToggleBtn').textContent = '🔈';
+      $('soundToggleBtn').title = '点击任意处或此按钮解锁声音';
+    } else {
+      $('soundToggleBtn').textContent = '🔊';
+      $('soundToggleBtn').title = '音效已开启（点击静音）';
+    }
   }
   updateSoundBtn();
+  if (window.RichmanSound && window.RichmanSound.onStateChange) {
+    window.RichmanSound.onStateChange(updateSoundBtn);
+  }
   $('soundToggleBtn').addEventListener('click', () => {
-    if (window.RichmanSound) {
+    if (!window.RichmanSound) return;
+    const st = window.RichmanSound.getState();
+    if (st === 'suspended') {
+      window.RichmanSound.unlock().then(() => {
+        window.RichmanSound.playEventSound('chime');
+        updateSoundBtn();
+      });
+    } else {
       window.RichmanSound.toggle();
       updateSoundBtn();
     }
@@ -1023,6 +1169,7 @@
     `).join('') : '<div style="color:var(--muted);">等待玩家扫码加入…</div>';
 
     $('logList').innerHTML = (snapshot.logs || []).map((l) => `<div class="log-item"><span class="log-dot" style="background:${l.color};"></span><span>${l.text}</span></div>`).join('');
+    renderCenterFeed(snapshot.logs);
     requestAnimationFrame(renderTokens);
   }
 
