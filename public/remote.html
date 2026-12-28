@@ -69,6 +69,9 @@
 
   <!-- 1. Auth View -->
   <section id="authView" class="card">
+    <div id="qrRoomBanner" class="hidden" style="background:#fff4d8;border:1.5px solid #e2bc63;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:12.5px;font-weight:700;color:#7a4f04;">
+      已扫码识别房间：<strong id="qrRoomText" style="color:var(--accent);letter-spacing:2px;"></strong>，登录后将自动加入
+    </div>
     <div style="font-weight:800;font-size:16px;margin-bottom:10px;">账号登录（服务端校验）</div>
     <div class="field"><label>用户名</label><input id="uInput" type="text" autocomplete="username" placeholder="输入账号" /></div>
     <div class="field"><label>密码</label><input id="pInput" type="password" autocomplete="current-password" placeholder="输入密码" /></div>
@@ -183,12 +186,31 @@
     renderSwatches();
   }
 
+  let pendingRoomCode = (() => {
+    const raw = (new URLSearchParams(location.search).get('room') || '').trim().toUpperCase();
+    return /^[A-Z0-9]{4,8}$/.test(raw) ? raw : '';
+  })();
+  if (pendingRoomCode) {
+    $('qrRoomText').textContent = pendingRoomCode;
+    $('qrRoomBanner').classList.remove('hidden');
+    $('codeInput').value = pendingRoomCode;
+  }
+
   function connectWS() {
     if (!token) return;
     if (ws) try { ws.close(); } catch {}
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     ws = new WebSocket(`${proto}//${location.host}/ws?token=${encodeURIComponent(token)}`);
-    ws.addEventListener('open', () => { $('connPill').textContent = '已连线'; $('connPill').className = 'pill ok'; });
+    ws.addEventListener('open', () => {
+      $('connPill').textContent = '已连线';
+      $('connPill').className = 'pill ok';
+      if (pendingRoomCode) {
+        const code = pendingRoomCode;
+        pendingRoomCode = '';
+        toast(`正在自动加入房间 ${code}…`);
+        send({ type: 'join_room', roomCode: code });
+      }
+    });
     ws.addEventListener('close', () => { $('connPill').textContent = '已断开'; $('connPill').className = 'pill'; });
     ws.addEventListener('message', (ev) => {
       let msg; try { msg = JSON.parse(ev.data); } catch { return; }

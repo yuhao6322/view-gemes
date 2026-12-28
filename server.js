@@ -2,10 +2,12 @@
 
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { URL } = require('url');
 const { WebSocketServer } = require('ws');
+const QRCode = require('qrcode');
 
 /* ==================== LIGHTWEIGHT .env LOADER ==================== */
 function loadDotEnv() {
@@ -32,8 +34,48 @@ const SCREEN_PORT = Number(process.env.SCREEN_PORT || 3000);
 const REMOTE_PORT = Number(process.env.REMOTE_PORT || 3001);
 const ROOM_TTL_MS = Number(process.env.ROOM_TTL_MS || 2 * 60 * 60 * 1000);
 const INVITE_CODE = String(process.env.INVITE_CODE || '').trim();
+const PUBLIC_REMOTE_URL = String(process.env.PUBLIC_REMOTE_URL || '').trim().replace(/\/+$/, '');
 const USERS_FILE = path.resolve(process.env.USERS_FILE || path.join(__dirname, 'data', 'users.json'));
 const PUBLIC_DIR = path.join(__dirname, 'public');
+
+function getLanIp() {
+  const nets = os.networkInterfaces();
+  const candidates = [];
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family !== 'IPv4' || net.internal) continue;
+      const ip = net.address;
+      // Skip link-local and common TUN fake-ip ranges
+      if (ip.startsWith('169.254.') || ip.startsWith('198.18.')) continue;
+      if (ip.startsWith('192.168.')) candidates.unshift({ ip, prio: 1 });
+      else if (ip.startsWith('10.')) candidates.push({ ip, prio: 2 });
+      else if (/^172\.(1[6-9]|2\d|3[01])\./.test(ip)) candidates.push({ ip, prio: 3 });
+      else candidates.push({ ip, prio: 4 });
+    }
+  }
+  candidates.sort((a, b) => a.prio - b.prio);
+  return candidates.length ? candidates[0].ip : '127.0.0.1';
+}
+
+function buildRemoteJoinUrl(roomCode = '', reqHost = '') {
+  const code = String(roomCode || '').trim().toUpperCase();
+  if (PUBLIC_REMOTE_URL) {
+    try {
+      const u = new URL(PUBLIC_REMOTE_URL);
+      if (code) u.searchParams.set('room', code);
+      return u.toString();
+    } catch {
+      return code ? `${PUBLIC_REMOTE_URL}?room=${encodeURIComponent(code)}` : PUBLIC_REMOTE_URL;
+    }
+  }
+  let hostIp = getLanIp();
+  if (hostIp === '127.0.0.1' && reqHost) {
+    const bare = String(reqHost).split(':')[0].trim();
+    if (bare && bare !== 'localhost' && bare !== '127.0.0.1') hostIp = bare;
+  }
+  const base = `http://${hostIp}:${REMOTE_PORT}/remote`;
+  return code ? `${base}?room=${encodeURIComponent(code)}` : base;
+}
 
 const SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET !== 'REPLACE_WITH_LONG_RANDOM_SECRET'
   ? process.env.SESSION_SECRET
@@ -340,6 +382,7 @@ function buildSnapshot(room) {
   return {
     type: 'state_snapshot',
     roomCode: room.code,
+    remoteJoinUrl: buildRemoteJoinUrl(room.code),
     phase: room.phase,
     mode: room.mode,
     hostUserId: room.hostUserId,
@@ -589,9 +632,28 @@ function executeCard(room, player, card) {
 }
 
 /* ==================== SERVER 1: BIG SCREEN (READ-ONLY) ==================== */
-const screenServer = http.createServer((req, res) => {
-  const urlPath = (req.url || '/').split('?')[0];
+const screenServer = http.createServer(async (req, res) => {
+  const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+  const urlPath = url.pathname;
   if (urlPath === '/health') return jsonResp(res, 200, { ok: true, role: 'screen', rooms: rooms.size });
+  if (urlPath === '/api/qr') {
+    const rawRoom = String(url.searchParams.get('room') || '').trim().toUpperCase();
+    if (rawRoom && !/^[A-Z0-9]{4,8}$/.test(rawRoom)) {
+      return jsonResp(res, 400, { error: '无效的房间号格式' });
+    }
+    try {
+      const joinUrl = buildRemoteJoinUrl(rawRoom, req.headers.host);
+      const png = await QRCode.toBuffer(joinUrl, { type: 'png', width: 360, margin: 1 });
+      res.writeHead(200, {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'no-store'
+      });
+      res.end(png);
+    } catch (err) {
+      return jsonResp(res, 500, { error: '二维码生成失败' });
+    }
+    return;
+  }
   if (urlPath === '/' || urlPath === '/screen') {
     const htmlPath = path.join(PUBLIC_DIR, 'screen.html');
     fs.readFile(htmlPath, (err, data) => {
@@ -606,11 +668,28 @@ const screenServer = http.createServer((req, res) => {
 });
 
 const screenWss = new WebSocketServer({ server: screenServer, path: '/ws-screen' });
-screenWss.on('connection', (ws) => {
-  sendJson(ws, { type: 'meta', tiles: TILES, groups: GROUP_META, remotePort: REMOTE_PORT });
+screenWss.on('connection', (ws, req) => {
+  sendJson(ws, {
+    type: 'meta',
+    tiles: TILES,
+    groups: GROUP_META,
+    remotePort: REMOTE_PORT,
+    remoteJoinBaseUrl: buildRemoteJoinUrl('', req.headers.host)
+  });
   ws.on('message', (raw) => {
     let msg;
     try { msg = JSON.parse(String(raw)); } catch { return; }
+    if (msg.type === 'create_screen_room') {
+      const room = createRoom(msg.mode);
+      if (ws.watchedRoom && rooms.has(ws.watchedRoom)) {
+        rooms.get(ws.watchedRoom).screenWatchers.delete(ws);
+      }
+      ws.watchedRoom = room.code;
+      room.screenWatchers.add(ws);
+      addLog(room, `大屏已创建房间 ${room.code}，等待手机扫码加入。`);
+      sendJson(ws, buildSnapshot(room));
+      return;
+    }
     if (msg.type === 'watch_room') {
       const code = String(msg.roomCode || '').trim().toUpperCase();
       const room = rooms.get(code);
@@ -833,14 +912,16 @@ remoteWss.on('connection', (ws) => {
       if (room.players.length >= MAX_PLAYERS) return sendJson(ws, { type: 'error', message: '房间已满（最多 4 人）' });
 
       const id = room.players.length;
+      const isFirstHost = room.players.length === 0 || !room.hostUserId;
+      if (isFirstHost) room.hostUserId = ws.user.id;
       const player = {
         id, userId: ws.user.id, name: ws.user.nickname, avatar: ws.user.avatar, color: ws.user.color,
-        ready: false, ws, cash: STARTING_CASH, pos: 0, skipTurns: 0, bankrupt: false
+        ready: isFirstHost, ws, cash: STARTING_CASH, pos: 0, skipTurns: 0, bankrupt: false
       };
       room.players.push(player);
       ws.roomCode = room.code;
       ws.playerId = player.id;
-      addLog(room, `${player.name} 加入了房间。`, player);
+      addLog(room, isFirstHost ? `${player.name} 扫码加入了房间并成为房主。` : `${player.name} 加入了房间。`, player);
       sendJson(ws, { type: 'joined', roomCode: room.code, playerId: player.id });
       broadcastRoom(room);
       return;
