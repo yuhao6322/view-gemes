@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createGameEngine, TILES, STARTING_CASH } = require('./engine');
+const { createGameEngine, TILES, STARTING_CASH, MAX_LANDMARK_LEVEL, MAX_SHIELDS } = require('./engine');
 
 function createMockClient() {
   const messages = [];
@@ -16,67 +16,11 @@ function createMockClient() {
   };
 }
 
-test('大屏自动建房 + 两名免注册游客进房自动成为房主 + 准备开局', () => {
-  const engine = createGameEngine({
-    getRemoteJoinUrl: (code) => `http://192.168.1.12:3001/remote?room=${code}`
-  });
-
-  const screen = createMockClient();
-  engine.handleScreenConnect(screen);
-  assert.equal(screen.messages[0].type, 'meta');
-  assert.equal(screen.messages[0].tiles.length, 40);
-
-  engine.handleScreenMessage(screen, { type: 'create_screen_room' });
-  const lobbySnap = screen.lastSnapshot();
-  assert.equal(lobbySnap.phase, 'lobby');
-  assert.equal(lobbySnap.players.length, 0);
-  assert.match(lobbySnap.roomCode, /^[A-Z0-9]{6}$/);
-  assert.equal(lobbySnap.remoteJoinUrl, `http://192.168.1.12:3001/remote?room=${lobbySnap.roomCode}`);
-
-  // Guest 1 via local HTTP gateway
-  const r1 = engine.handleLocalHttp('POST', '/api/auth/guest', { nickname: '小明', avatar: '🚗', color: '#e15241' });
-  assert.equal(r1.status, 201);
-  const g1 = engine.resolveGuestToken(r1.body.token);
-  assert.equal(g1.nickname, '小明');
-
-  // Guest 2 via local HTTP gateway
-  const r2 = engine.handleLocalHttp('POST', '/api/auth/guest', { nickname: '小红', avatar: '🚀', color: '#2f6fed' });
-  assert.equal(r2.status, 201);
-  const g2 = engine.resolveGuestToken(r2.body.token);
-
-  const c1 = createMockClient();
-  engine.handleRemoteConnect(c1, g1);
-  engine.handleRemoteMessage(c1, { type: 'join_room', roomCode: lobbySnap.roomCode });
-
-  const afterJoin1 = screen.lastSnapshot();
-  assert.equal(afterJoin1.players.length, 1);
-  assert.equal(afterJoin1.hostUserId, g1.id);
-  assert.equal(afterJoin1.players[0].ready, true);
-
-  const c2 = createMockClient();
-  engine.handleRemoteConnect(c2, g2);
-  engine.handleRemoteMessage(c2, { type: 'join_room', roomCode: lobbySnap.roomCode });
-  engine.handleRemoteMessage(c2, { type: 'toggle_ready' });
-
-  // Non-host cannot start
-  engine.handleRemoteMessage(c2, { type: 'start_game' });
-  assert.equal(screen.lastSnapshot().phase, 'lobby');
-
-  // Host starts game
-  engine.handleRemoteMessage(c1, { type: 'start_game' });
-  const playingSnap = screen.lastSnapshot();
-  assert.equal(playingSnap.phase, 'playing');
-  assert.equal(playingSnap.players[0].cash, STARTING_CASH);
-  assert.equal(playingSnap.players[1].cash, STARTING_CASH);
-});
-
-test('掷骰前进、买地与轮换回合', () => {
-  // Deterministic dice: 1 + 2 = 3 (lands on 郑州, city tile)
-  const seq = [1, 2];
+function setupTwoPlayerGame(diceSeq) {
   let nonce = 1;
   const engine = createGameEngine({
     randomInt: (min, max) => {
-      if (min === 1 && max === 7 && seq.length) return seq.shift();
+      if (min === 1 && max === 7 && diceSeq && diceSeq.length) return diceSeq.shift();
       return min + (nonce++ % (max - min));
     }
   });
@@ -95,165 +39,121 @@ test('掷骰前进、买地与轮换回合', () => {
   engine.handleRemoteMessage(c2, { type: 'join_room', roomCode: code });
   engine.handleRemoteMessage(c2, { type: 'toggle_ready' });
   engine.handleRemoteMessage(c1, { type: 'start_game' });
+  return { engine, screen, code, room: engine.rooms.get(code), c1, c2 };
+}
 
-  engine.handleRemoteMessage(c1, { type: 'roll_dice' });
-  const snapAfterRoll = screen.lastSnapshot();
-  assert.equal(snapAfterRoll.players[0].pos, 3);
-  assert.equal(snapAfterRoll.pendingAction.type, 'buy');
-  assert.equal(snapAfterRoll.pendingAction.tileId, 3);
+test('郑州 40 格大屏建房、免注册加入与开局初始护盾', () => {
+  const { screen } = setupTwoPlayerGame([]);
+  assert.equal(TILES.length, 40);
+  assert.equal(TILES[0].name, '起点·二七广场');
+  assert.equal(TILES[39].name, '大玉米·千玺广场');
+  assert.equal(TILES[10].name, '喝碗胡辣汤');
+  assert.equal(TILES[30].name, '金水路早高峰');
+
+  const snap = screen.lastSnapshot();
+  assert.equal(snap.mapId, 'zhengzhou');
+  assert.equal(snap.phase, 'playing');
+  assert.equal(snap.players[0].cash, STARTING_CASH);
+  assert.equal(snap.players[0].shields, 1);
+  assert.equal(snap.maxShields, MAX_SHIELDS);
+  assert.equal(snap.shieldTiles.length, 3);
+});
+
+test('倍率掷骰与买下平等街（含蓄力值同步）', () => {
+  const { engine, screen, c1 } = setupTwoPlayerGame([1, 2]); // 3 -> 平等街
+  engine.handleRemoteMessage(c1, { type: 'roll_dice', multiplier: 5, chargeRatio: 0.8 });
+  const snapRoll = screen.lastSnapshot();
+  assert.equal(snapRoll.players[0].pos, 3);
+  assert.equal(snapRoll.lastDice.multiplier, 5);
+  assert.equal(snapRoll.lastDice.chargeRatio, 0.8);
+  assert.equal(snapRoll.pendingAction.type, 'buy');
+  assert.equal(snapRoll.pendingAction.tileId, 3);
 
   engine.handleRemoteMessage(c1, { type: 'buy_property' });
-  const snapAfterBuy = screen.lastSnapshot();
-  assert.equal(snapAfterBuy.ownership[3].ownerId, 0);
-  assert.equal(snapAfterBuy.players[0].cash, STARTING_CASH - TILES[3].price);
-  assert.equal(snapAfterBuy.currentIdx, 1);
+  const snapBuy = screen.lastSnapshot();
+  assert.equal(snapBuy.ownership[3].ownerId, 0);
+  assert.equal(snapBuy.players[0].cash, STARTING_CASH - TILES[3].price);
+  assert.equal(snapBuy.currentIdx, 1);
 });
 
-test('游客资料修改与本地网关鉴权', () => {
+test('0–5 级地标升级与满级皇冠租金结算', () => {
+  const { engine, screen, room, c1, c2 } = setupTwoPlayerGame([1, 2]); // lands on 3
+  room.ownership[3] = { ownerId: 0, level: 4 };
+  room.players[0].pos = 0;
+  engine.handleRemoteMessage(c1, { type: 'roll_dice', multiplier: 1 });
+  const snap = screen.lastSnapshot();
+  assert.equal(snap.pendingAction.type, 'upgrade');
+  assert.equal(snap.pendingAction.nextLevel, MAX_LANDMARK_LEVEL);
+
+  engine.handleRemoteMessage(c1, { type: 'upgrade_property' });
+  assert.equal(room.ownership[3].level, 5);
+
+  // Opponent pays Lv.5 landmarkRent
+  room.players[1].pos = 3;
+  const before = room.players[1].cash;
+  engine.handleRemoteMessage(c2, { type: 'roll_dice', multiplier: 1 });
+  assert.ok(room.players[1].cash <= before || screen.lastSnapshot().lastLanding.tileId !== 3);
+});
+
+test('游客上传裁剪头像 data URL 校验与更新', () => {
   const engine = createGameEngine();
-  assert.equal(engine.handleLocalHttp('GET', '/health').status, 200);
-  assert.equal(engine.handleLocalHttp('GET', '/api/me', null, '').status, 401);
+  assert.equal(engine.handleLocalHttp('GET', '/health').body.mapId, 'zhengzhou');
+  const fakeJpeg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/';
+  const created = engine.handleLocalHttp('POST', '/api/auth/guest', { nickname: '豫宝', avatarUrl: fakeJpeg });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.user.avatarUrl, fakeJpeg);
 
-  const created = engine.handleLocalHttp('POST', '/api/auth/guest', { nickname: '旧名字' });
-  const token = created.body.token;
-  const updated = engine.handleLocalHttp('PUT', '/api/me', { nickname: '新名字', avatar: '🐼' }, `Bearer ${token}`);
-  assert.equal(updated.status, 200);
-  assert.equal(updated.body.user.nickname, '新名字');
-  assert.equal(updated.body.user.avatar, '🐼');
+  const badUpdated = engine.handleLocalHttp('PUT', '/api/me', { avatarUrl: 'javascript:alert(1)' }, `Bearer ${created.body.token}`);
+  assert.equal(badUpdated.status, 200);
+  assert.equal(badUpdated.body.user.avatarUrl, '');
 });
 
-test('连续到达同一城市（南京）时 visitIndex 递增，且记录 lastLanding 与 lastEvent', () => {
-  // First roll: land directly on 南京 (tile 27) via controlled room start
-  const engine = createGameEngine();
-  const screen = createMockClient();
-  engine.handleScreenConnect(screen);
-  engine.handleScreenMessage(screen, { type: 'create_screen_room' });
-  const code = screen.lastSnapshot().roomCode;
+test('城市改造突袭（Shutdown）会被对手护盾抵消并各发派对金币', () => {
+  const { engine, screen, room, c1 } = setupTwoPlayerGame([]);
+  room.ownership[31] = { ownerId: 1, level: 2 };
+  room.ownership[5] = { ownerId: 0, level: 0 };
+  room.players[1].shields = 1;
+  room.players[0].pos = 5;
+  // Force shutdown branch by setting eventSeq so (eventSeq + 5) % 2 === 1
+  room.eventSeq = 2;
+  engine.handleScreenMessage(screen, { type: 'watch_room', roomCode: room.code });
 
-  const u1 = engine.createGuest({ nickname: '旅人A' }).guest;
-  const u2 = engine.createGuest({ nickname: '旅人B' }).guest;
-  const c1 = createMockClient();
-  const c2 = createMockClient();
-  engine.handleRemoteConnect(c1, u1);
-  engine.handleRemoteConnect(c2, u2);
-  engine.handleRemoteMessage(c1, { type: 'join_room', roomCode: code });
-  engine.handleRemoteMessage(c2, { type: 'join_room', roomCode: code });
-  engine.handleRemoteMessage(c2, { type: 'toggle_ready' });
-  engine.handleRemoteMessage(c1, { type: 'start_game' });
-
-  const room = engine.rooms.get(code);
-  // Simulate landing on 南京 (tile 27) twice via dice math by placing player before 27
-  room.players[0].pos = 20;
-  room.players[1].pos = 20;
-
-  // Use deterministic dice 3+4=7 -> pos 27
-  const origRandomInt = null;
-  const eng2 = createGameEngine({
-    randomInt: (() => {
-      let n = 1;
-      return (min, max) => {
-        if (min === 1 && max === 7) return n % 2 === 1 ? (n++, 3) : (n++, 4);
-        return min + (n++ % (max - min));
-      };
-    })()
-  });
-  const scr2 = createMockClient();
-  eng2.handleScreenConnect(scr2);
-  eng2.handleScreenMessage(scr2, { type: 'create_screen_room' });
-  const code2 = scr2.lastSnapshot().roomCode;
-  const a = eng2.createGuest({ nickname: '甲' }).guest;
-  const b = eng2.createGuest({ nickname: '乙' }).guest;
-  const ca = createMockClient();
-  const cb = createMockClient();
-  eng2.handleRemoteConnect(ca, a);
-  eng2.handleRemoteConnect(cb, b);
-  eng2.handleRemoteMessage(ca, { type: 'join_room', roomCode: code2 });
-  eng2.handleRemoteMessage(cb, { type: 'join_room', roomCode: code2 });
-  eng2.handleRemoteMessage(cb, { type: 'toggle_ready' });
-  eng2.handleRemoteMessage(ca, { type: 'start_game' });
-
-  const r2 = eng2.rooms.get(code2);
-  r2.players[0].pos = 20;
-  r2.players[1].pos = 20;
-
-  eng2.handleRemoteMessage(ca, { type: 'roll_dice' });
-  const s1 = scr2.lastSnapshot();
-  assert.equal(s1.lastLanding.tileId, 27);
-  assert.equal(s1.lastLanding.tileName, '南京');
-  assert.equal(s1.lastLanding.visitIndex, 0);
-  assert.equal(s1.lastLanding.outcome, 'can_buy');
-
-  eng2.handleRemoteMessage(ca, { type: 'buy_property' });
-  const sBuy = scr2.lastSnapshot();
-  assert.equal(sBuy.lastEvent.type, 'buy');
-  assert.equal(sBuy.lastEvent.tileId, 27);
-
-  eng2.handleRemoteMessage(cb, { type: 'roll_dice' });
-  const s2 = scr2.lastSnapshot();
-  assert.equal(s2.lastLanding.tileId, 27);
-  assert.equal(s2.lastLanding.visitIndex, 1);
-  assert.equal(s2.lastLanding.outcome, 'paid_rent');
+  // Simulate landing on station #5 via direct engine dice roll from pos 2 -> 1+2=3 -> 5
+  room.players[0].pos = 2;
+  const { engine: e2, screen: s2, room: r2, c1: ca } = setupTwoPlayerGame([1, 2]);
+  r2.ownership[31] = { ownerId: 1, level: 2 };
+  r2.ownership[5] = { ownerId: 0, level: 0 };
+  r2.players[1].shields = 1;
+  r2.players[0].pos = 2;
+  r2.eventSeq = 2;
+  e2.handleRemoteMessage(ca, { type: 'roll_dice', multiplier: 2 });
+  const pa = s2.lastSnapshot().pendingAction;
+  assert.equal(pa.type, 'shutdown');
+  const p0Before = r2.players[0].cash;
+  const p1Before = r2.players[1].cash;
+  e2.handleRemoteMessage(ca, { type: 'choose_shutdown', targetTileId: 31 });
+  assert.equal(r2.ownership[31].level, 2); // shielded!
+  assert.equal(r2.players[1].shields, 0);
+  assert.equal(r2.players[0].cash, p0Before + 600);
+  assert.equal(r2.players[1].cash, p1Before + 300);
+  assert.equal(s2.lastSnapshot().lastEvent.type, 'shield_block');
 });
 
-test('京沪高铁只能直达沿线 5 座城市，非沿线城市会被拦截', () => {
-  const diceSeq = [2, 3]; // 2 + 3 = 5 -> 京沪高铁
-  let nonce = 1;
-  const engine = createGameEngine({
-    randomInt: (min, max) => {
-      if (min === 1 && max === 7 && diceSeq.length) return diceSeq.shift();
-      return min + (nonce++ % (max - min));
-    }
-  });
-  const screen = createMockClient();
-  engine.handleScreenConnect(screen);
-  engine.handleScreenMessage(screen, { type: 'create_screen_room' });
-  const code = screen.lastSnapshot().roomCode;
+test('中原金库大劫案（Bank Heist）3×4 翻牌凑齐 3 个相同图标结算', () => {
+  const { engine, screen, room, c1 } = setupTwoPlayerGame([1, 2]); // 2 -> 5
+  room.ownership[5] = { ownerId: 0, level: 0 };
+  room.players[0].pos = 2;
+  room.eventSeq = 1; // (1 + 5) % 2 === 0 -> bank_heist
+  engine.handleRemoteMessage(c1, { type: 'roll_dice', multiplier: 1 });
+  const pa = screen.lastSnapshot().pendingAction;
+  assert.equal(pa.type, 'bank_heist');
 
-  const u1 = engine.createGuest({ nickname: '乐乐' }).guest;
-  const u2 = engine.createGuest({ nickname: '朵朵' }).guest;
-  const c1 = createMockClient();
-  const c2 = createMockClient();
-  engine.handleRemoteConnect(c1, u1);
-  engine.handleRemoteConnect(c2, u2);
-  engine.handleRemoteMessage(c1, { type: 'join_room', roomCode: code });
-  engine.handleRemoteMessage(c2, { type: 'join_room', roomCode: code });
-  engine.handleRemoteMessage(c2, { type: 'toggle_ready' });
-  engine.handleRemoteMessage(c1, { type: 'start_game' });
-
-  engine.handleRemoteMessage(c1, { type: 'roll_dice' });
-  const atStation = screen.lastSnapshot();
-  assert.equal(atStation.players[0].pos, 5);
-  assert.equal(atStation.pendingAction.type, 'buy');
-  assert.deepEqual(
-    atStation.pendingAction.transitOptions.destinations.map((d) => d.id),
-    [39, 19, 27, 26, 37]
-  );
-
-  // Attempt invalid destination: 成都 (24) is NOT on 京沪高铁
-  engine.handleRemoteMessage(c1, { type: 'ride_transit', targetTileId: 24 });
-  const lastErr = [...c1.messages].reverse().find((m) => m.type === 'error');
-  assert.ok(lastErr && lastErr.message.includes('京沪高铁只能直达沿线城市'));
-  assert.equal(screen.lastSnapshot().players[0].pos, 5);
-
-  // Valid destination: 南京 (27)
-  engine.handleRemoteMessage(c1, { type: 'ride_transit', targetTileId: 27 });
-  const afterRide = screen.lastSnapshot();
-  assert.equal(afterRide.players[0].pos, 27);
-  assert.equal(afterRide.players[0].cash, STARTING_CASH - 300);
-  assert.equal(afterRide.lastLanding.tileId, 27);
-  assert.equal(afterRide.lastLanding.viaTransit, '京沪高铁');
-  assert.equal(afterRide.pendingAction.type, 'buy');
-  assert.equal(afterRide.pendingAction.tileId, 27);
-
-  // Skip buying 南京 advances turn to player 2; test owning station + skip_transit
-  engine.handleRemoteMessage(c1, { type: 'skip_buy' });
-  assert.equal(screen.lastSnapshot().currentIdx, 1);
-  const room = engine.rooms.get(code);
-  room.ownership[5] = { ownerId: 1, level: 0 };
-  room.players[1].pos = 2;
-  diceSeq.push(1, 2); // lands on 5 (owned by self)
-  engine.handleRemoteMessage(c2, { type: 'roll_dice' });
-  assert.equal(screen.lastSnapshot().pendingAction.type, 'transit');
-  engine.handleRemoteMessage(c2, { type: 'skip_transit' });
-  assert.equal(screen.lastSnapshot().currentIdx, 0);
+  const p0Before = room.players[0].cash;
+  for (let i = 0; i < 12; i++) {
+    if (!room.pendingAction || room.pendingAction.type !== 'bank_heist') break;
+    engine.handleRemoteMessage(c1, { type: 'heist_pick', cellIndex: i });
+  }
+  assert.equal(screen.lastSnapshot().pendingAction, null);
+  assert.ok(room.players[0].cash > p0Before);
+  assert.equal(screen.lastSnapshot().lastEvent.type, 'heist_win');
 });

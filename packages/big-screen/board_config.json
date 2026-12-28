@@ -1,0 +1,784 @@
+{
+  "gameId": "zhengzhou-monopoly-go",
+  "title": "《大富翁：郑州环游》（40格专版）",
+  "currency": "¥",
+  "boardSize": 40,
+  "startingCash": 15000,
+  "passStartBonus": 2000,
+  "palette": {
+    "emerald": "#18B46B",
+    "gold": "#F7B500",
+    "coralRed": "#EE3A3A",
+    "cream": "#FFF7E6",
+    "ink": "#1E293B",
+    "shadow": "rgba(15, 23, 42, 0.25)"
+  },
+  "mechanics": {
+    "diceMultipliers": [
+      1,
+      2,
+      5,
+      10
+    ],
+    "landmarkMaxLevel": 5,
+    "maxShields": 3,
+    "hubEvents": [
+      "shutdown",
+      "bank_heist"
+    ]
+  },
+  "uiMockups": {
+    "bigScreen16x9": "assets/ui_mockups/big_screen_16x9_mockup.jpg",
+    "mobileRemote9x16": "assets/ui_mockups/mobile_remote_9x16_mockup.jpg",
+    "boardMapConcept16x9": "assets/ui_mockups/board_map_concept_16x9.jpg"
+  },
+  "tileCounts": {
+    "corner": 4,
+    "property": 22,
+    "hub": 4,
+    "utility": 2,
+    "chance": 3,
+    "fate": 3,
+    "tax": 2
+  },
+  "colorGroups": {
+    "old_town": {
+      "id": "old_town",
+      "name": "老城烟火",
+      "hex": "#8B4F2B",
+      "accentHex": "#B97343",
+      "size": 2,
+      "upgradeCost": 500
+    },
+    "trendy_street": {
+      "id": "trendy_street",
+      "name": "潮玩街区",
+      "hex": "#3CC5F0",
+      "accentHex": "#89E1FB",
+      "size": 3,
+      "upgradeCost": 500
+    },
+    "shang_culture": {
+      "id": "shang_culture",
+      "name": "商都文博",
+      "hex": "#E84B93",
+      "accentHex": "#F58CBD",
+      "size": 3,
+      "upgradeCost": 1000
+    },
+    "yellow_river": {
+      "id": "yellow_river",
+      "name": "黄河风光",
+      "hex": "#F7941D",
+      "accentHex": "#FFBE5C",
+      "size": 3,
+      "upgradeCost": 1000
+    },
+    "zhongmu_tourism": {
+      "id": "zhongmu_tourism",
+      "name": "中牟文旅",
+      "hex": "#EE3A3A",
+      "accentHex": "#FF7A7A",
+      "size": 3,
+      "upgradeCost": 1500
+    },
+    "songshan_temples": {
+      "id": "songshan_temples",
+      "name": "嵩山古刹",
+      "hex": "#F7D21E",
+      "accentHex": "#FFE866",
+      "size": 3,
+      "upgradeCost": 1500
+    },
+    "core_landmarks": {
+      "id": "core_landmarks",
+      "name": "核心地标",
+      "hex": "#18B46B",
+      "accentHex": "#4FE09B",
+      "size": 3,
+      "upgradeCost": 2000
+    },
+    "east_crown": {
+      "id": "east_crown",
+      "name": "东区皇冠",
+      "hex": "#1E5BF0",
+      "accentHex": "#5C8CFF",
+      "size": 2,
+      "upgradeCost": 2000
+    }
+  },
+  "tiles": [
+    {
+      "index": 0,
+      "type": "corner",
+      "subtype": "start",
+      "name": "起点·二七广场",
+      "shortName": "二七起点",
+      "colorGroup": null,
+      "hex": "#18B46B",
+      "price": 0,
+      "baseRent": 0,
+      "houseCost": 0,
+      "passBonus": 2000,
+      "assetPath": "assets/corners/00_start_erqi_square.png"
+    },
+    {
+      "index": 1,
+      "type": "property",
+      "name": "德化街",
+      "colorGroup": "old_town",
+      "hex": "#8B4F2B",
+      "price": 600,
+      "baseRent": 20,
+      "landmarkRents": [
+        20,
+        100,
+        300,
+        900,
+        1600,
+        2500
+      ],
+      "houseCost": 500,
+      "assetPath": "assets/properties/p01_dehua_street.jpg"
+    },
+    {
+      "index": 2,
+      "type": "event",
+      "subtype": "fate",
+      "name": "命运宝箱",
+      "colorGroup": null,
+      "hex": "#F7B500",
+      "price": 0,
+      "baseRent": 0,
+      "houseCost": 0,
+      "assetPath": "assets/events/event_fate_chest.jpg"
+    },
+    {
+      "index": 3,
+      "type": "property",
+      "name": "平等街",
+      "colorGroup": "old_town",
+      "hex": "#8B4F2B",
+      "price": 600,
+      "baseRent": 40,
+      "landmarkRents": [
+        40,
+        200,
+        600,
+        1800,
+        3200,
+        4500
+      ],
+      "houseCost": 500,
+      "assetPath": "assets/properties/p02_pingdeng_street.jpg"
+    },
+    {
+      "index": 4,
+      "type": "event",
+      "subtype": "tax",
+      "name": "城市建设税",
+      "colorGroup": null,
+      "hex": "#E04F4F",
+      "price": 0,
+      "baseRent": 0,
+      "taxAmount": 2000,
+      "houseCost": 0,
+      "assetPath": "assets/events/event_city_tax.jpg"
+    },
+    {
+      "index": 5,
+      "type": "hub",
+      "name": "郑州站",
+      "colorGroup": "hub",
+      "hex": "#2F3640",
+      "price": 2000,
+      "baseRent": 250,
+      "hubRents": [
+        250,
+        500,
+        1000,
+        2000
+      ],
+      "houseCost": 0,
+      "hubEvent": "shutdown_or_heist",
+      "assetPath": "assets/hubs/hub_zhengzhou_station.jpg"
+    },
+    {
+      "index": 6,
+      "type": "property",
+      "name": "油化厂创意园",
+      "colorGroup": "trendy_street",
+      "hex": "#3CC5F0",
+      "price": 1000,
+      "baseRent": 60,
+      "landmarkRents": [
+        60,
+        300,
+        900,
+        2700,
+        4000,
+        5500
+      ],
+      "houseCost": 500,
+      "assetPath": "assets/properties/p03_youhuachang_park.jpg"
+    },
+    {
+      "index": 7,
+      "type": "event",
+      "subtype": "chance",
+      "name": "机会时刻",
+      "colorGroup": null,
+      "hex": "#FF6B4A",
+      "price": 0,
+      "baseRent": 0,
+      "houseCost": 0,
+      "assetPath": "assets/events/event_chance.jpg"
+    },
+    {
+      "index": 8,
+      "type": "property",
+      "name": "健康路夜市",
+      "colorGroup": "trendy_street",
+      "hex": "#3CC5F0",
+      "price": 1000,
+      "baseRent": 60,
+      "landmarkRents": [
+        60,
+        300,
+        900,
+        2700,
+        4000,
+        5500
+      ],
+      "houseCost": 500,
+      "assetPath": "assets/properties/p04_jiankang_night_market.jpg"
+    },
+    {
+      "index": 9,
+      "type": "property",
+      "name": "花园路商圈",
+      "colorGroup": "trendy_street",
+      "hex": "#3CC5F0",
+      "price": 1200,
+      "baseRent": 80,
+      "landmarkRents": [
+        80,
+        400,
+        1000,
+        3000,
+        4500,
+        6000
+      ],
+      "houseCost": 500,
+      "assetPath": "assets/properties/p05_huayuan_shopping.jpg"
+    },
+    {
+      "index": 10,
+      "type": "corner",
+      "subtype": "rest",
+      "name": "喝碗胡辣汤",
+      "shortName": "休整",
+      "colorGroup": null,
+      "hex": "#F7941D",
+      "price": 0,
+      "baseRent": 0,
+      "houseCost": 0,
+      "assetPath": "assets/corners/10_rest_hulatang.jpg"
+    },
+    {
+      "index": 11,
+      "type": "property",
+      "name": "管城古城墙",
+      "colorGroup": "shang_culture",
+      "hex": "#E84B93",
+      "price": 1400,
+      "baseRent": 100,
+      "landmarkRents": [
+        100,
+        500,
+        1500,
+        4500,
+        6250,
+        7500
+      ],
+      "houseCost": 1000,
+      "assetPath": "assets/properties/p06_guancheng_wall.jpg"
+    },
+    {
+      "index": 12,
+      "type": "utility",
+      "name": "郑州热力",
+      "colorGroup": "utility",
+      "hex": "#7D8B99",
+      "price": 1500,
+      "baseRent": 0,
+      "utilityMultiplier": [
+        40,
+        100
+      ],
+      "houseCost": 0,
+      "assetPath": "assets/utilities/util_zhengzhou_heating.jpg"
+    },
+    {
+      "index": 13,
+      "type": "property",
+      "name": "商都遗址博物院",
+      "colorGroup": "shang_culture",
+      "hex": "#E84B93",
+      "price": 1400,
+      "baseRent": 100,
+      "landmarkRents": [
+        100,
+        500,
+        1500,
+        4500,
+        6250,
+        7500
+      ],
+      "houseCost": 1000,
+      "assetPath": "assets/properties/p07_shangdu_museum.jpg"
+    },
+    {
+      "index": 14,
+      "type": "property",
+      "name": "郑州博物馆新馆",
+      "colorGroup": "shang_culture",
+      "hex": "#E84B93",
+      "price": 1600,
+      "baseRent": 120,
+      "landmarkRents": [
+        120,
+        600,
+        1800,
+        5000,
+        7000,
+        9000
+      ],
+      "houseCost": 1000,
+      "assetPath": "assets/properties/p08_zhengzhou_museum_new.jpg"
+    },
+    {
+      "index": 15,
+      "type": "hub",
+      "name": "二七广场地铁站",
+      "colorGroup": "hub",
+      "hex": "#2F3640",
+      "price": 2000,
+      "baseRent": 250,
+      "hubRents": [
+        250,
+        500,
+        1000,
+        2000
+      ],
+      "houseCost": 0,
+      "hubEvent": "shutdown_or_heist",
+      "assetPath": "assets/hubs/hub_erqi_metro.jpg"
+    },
+    {
+      "index": 16,
+      "type": "property",
+      "name": "紫荆山公园",
+      "colorGroup": "yellow_river",
+      "hex": "#F7941D",
+      "price": 1800,
+      "baseRent": 140,
+      "landmarkRents": [
+        140,
+        700,
+        2000,
+        5500,
+        7500,
+        9500
+      ],
+      "houseCost": 1000,
+      "assetPath": "assets/properties/p09_zijingshan_park.jpg"
+    },
+    {
+      "index": 17,
+      "type": "event",
+      "subtype": "fate",
+      "name": "命运宝箱",
+      "colorGroup": null,
+      "hex": "#F7B500",
+      "price": 0,
+      "baseRent": 0,
+      "houseCost": 0,
+      "assetPath": "assets/events/event_fate_chest.jpg"
+    },
+    {
+      "index": 18,
+      "type": "property",
+      "name": "黄河文化公园",
+      "colorGroup": "yellow_river",
+      "hex": "#F7941D",
+      "price": 1800,
+      "baseRent": 140,
+      "landmarkRents": [
+        140,
+        700,
+        2000,
+        5500,
+        7500,
+        9500
+      ],
+      "houseCost": 1000,
+      "assetPath": "assets/properties/p10_yellow_river_park.jpg"
+    },
+    {
+      "index": 19,
+      "type": "property",
+      "name": "炎黄二帝巨塑",
+      "colorGroup": "yellow_river",
+      "hex": "#F7941D",
+      "price": 2000,
+      "baseRent": 160,
+      "landmarkRents": [
+        160,
+        800,
+        2200,
+        6000,
+        8000,
+        10000
+      ],
+      "houseCost": 1000,
+      "assetPath": "assets/properties/p11_yanhuang_statues.jpg"
+    },
+    {
+      "index": 20,
+      "type": "corner",
+      "subtype": "free_parking",
+      "name": "CBD中心公园",
+      "shortName": "自由停",
+      "colorGroup": null,
+      "hex": "#18B46B",
+      "price": 0,
+      "baseRent": 0,
+      "houseCost": 0,
+      "assetPath": "assets/corners/20_cbd_central_park.jpg"
+    },
+    {
+      "index": 21,
+      "type": "property",
+      "name": "郑州绿博园",
+      "colorGroup": "zhongmu_tourism",
+      "hex": "#EE3A3A",
+      "price": 2200,
+      "baseRent": 180,
+      "landmarkRents": [
+        180,
+        900,
+        2500,
+        7000,
+        8750,
+        10500
+      ],
+      "houseCost": 1500,
+      "assetPath": "assets/properties/p12_green_expo_park.jpg"
+    },
+    {
+      "index": 22,
+      "type": "event",
+      "subtype": "chance",
+      "name": "机会时刻",
+      "colorGroup": null,
+      "hex": "#FF6B4A",
+      "price": 0,
+      "baseRent": 0,
+      "houseCost": 0,
+      "assetPath": "assets/events/event_chance.jpg"
+    },
+    {
+      "index": 23,
+      "type": "property",
+      "name": "建业电影小镇",
+      "colorGroup": "zhongmu_tourism",
+      "hex": "#EE3A3A",
+      "price": 2200,
+      "baseRent": 180,
+      "landmarkRents": [
+        180,
+        900,
+        2500,
+        7000,
+        8750,
+        10500
+      ],
+      "houseCost": 1500,
+      "assetPath": "assets/properties/p13_jianye_film_town.jpg"
+    },
+    {
+      "index": 24,
+      "type": "property",
+      "name": "只有河南·戏剧幻城",
+      "colorGroup": "zhongmu_tourism",
+      "hex": "#EE3A3A",
+      "price": 2400,
+      "baseRent": 200,
+      "landmarkRents": [
+        200,
+        1000,
+        3000,
+        7500,
+        9250,
+        11000
+      ],
+      "houseCost": 1500,
+      "assetPath": "assets/properties/p14_only_henan.jpg"
+    },
+    {
+      "index": 25,
+      "type": "hub",
+      "name": "郑州东站",
+      "colorGroup": "hub",
+      "hex": "#2F3640",
+      "price": 2000,
+      "baseRent": 250,
+      "hubRents": [
+        250,
+        500,
+        1000,
+        2000
+      ],
+      "houseCost": 0,
+      "hubEvent": "shutdown_or_heist",
+      "assetPath": "assets/hubs/hub_zhengzhou_east.jpg"
+    },
+    {
+      "index": 26,
+      "type": "property",
+      "name": "嵩阳书院",
+      "colorGroup": "songshan_temples",
+      "hex": "#F7D21E",
+      "price": 2600,
+      "baseRent": 220,
+      "landmarkRents": [
+        220,
+        1100,
+        3300,
+        8000,
+        9750,
+        11500
+      ],
+      "houseCost": 1500,
+      "assetPath": "assets/properties/p15_songyang_academy.jpg"
+    },
+    {
+      "index": 27,
+      "type": "property",
+      "name": "中岳庙",
+      "colorGroup": "songshan_temples",
+      "hex": "#F7D21E",
+      "price": 2600,
+      "baseRent": 220,
+      "landmarkRents": [
+        220,
+        1100,
+        3300,
+        8000,
+        9750,
+        11500
+      ],
+      "houseCost": 1500,
+      "assetPath": "assets/properties/p16_zhongyue_temple.jpg"
+    },
+    {
+      "index": 28,
+      "type": "utility",
+      "name": "郑州水务",
+      "colorGroup": "utility",
+      "hex": "#7D8B99",
+      "price": 1500,
+      "baseRent": 0,
+      "utilityMultiplier": [
+        40,
+        100
+      ],
+      "houseCost": 0,
+      "assetPath": "assets/utilities/util_zhengzhou_water.jpg"
+    },
+    {
+      "index": 29,
+      "type": "property",
+      "name": "少林寺",
+      "colorGroup": "songshan_temples",
+      "hex": "#F7D21E",
+      "price": 2800,
+      "baseRent": 240,
+      "landmarkRents": [
+        240,
+        1200,
+        3600,
+        8500,
+        10250,
+        12000
+      ],
+      "houseCost": 1500,
+      "assetPath": "assets/properties/p17_shaolin_temple.jpg"
+    },
+    {
+      "index": 30,
+      "type": "corner",
+      "subtype": "go_to_rest",
+      "name": "金水路早高峰",
+      "shortName": "堵车休整",
+      "colorGroup": null,
+      "hex": "#EE3A3A",
+      "price": 0,
+      "baseRent": 0,
+      "houseCost": 0,
+      "redirectTo": 10,
+      "assetPath": "assets/corners/30_jinshui_rush_hour.png"
+    },
+    {
+      "index": 31,
+      "type": "property",
+      "name": "二七纪念塔",
+      "colorGroup": "core_landmarks",
+      "hex": "#18B46B",
+      "price": 3000,
+      "baseRent": 260,
+      "landmarkRents": [
+        260,
+        1300,
+        3900,
+        9000,
+        11000,
+        12750
+      ],
+      "houseCost": 2000,
+      "assetPath": "assets/properties/p18_erqi_tower.jpg"
+    },
+    {
+      "index": 32,
+      "type": "property",
+      "name": "河南博物院",
+      "colorGroup": "core_landmarks",
+      "hex": "#18B46B",
+      "price": 3000,
+      "baseRent": 260,
+      "landmarkRents": [
+        260,
+        1300,
+        3900,
+        9000,
+        11000,
+        12750
+      ],
+      "houseCost": 2000,
+      "assetPath": "assets/properties/p19_henan_museum.jpg"
+    },
+    {
+      "index": 33,
+      "type": "event",
+      "subtype": "fate",
+      "name": "命运宝箱",
+      "colorGroup": null,
+      "hex": "#F7B500",
+      "price": 0,
+      "baseRent": 0,
+      "houseCost": 0,
+      "assetPath": "assets/events/event_fate_chest.jpg"
+    },
+    {
+      "index": 34,
+      "type": "property",
+      "name": "如意湖",
+      "colorGroup": "core_landmarks",
+      "hex": "#18B46B",
+      "price": 3200,
+      "baseRent": 280,
+      "landmarkRents": [
+        280,
+        1500,
+        4500,
+        10000,
+        12000,
+        14000
+      ],
+      "houseCost": 2000,
+      "assetPath": "assets/properties/p20_ruyi_lake.jpg"
+    },
+    {
+      "index": 35,
+      "type": "hub",
+      "name": "新郑国际机场",
+      "colorGroup": "hub",
+      "hex": "#2F3640",
+      "price": 2000,
+      "baseRent": 250,
+      "hubRents": [
+        250,
+        500,
+        1000,
+        2000
+      ],
+      "houseCost": 0,
+      "hubEvent": "shutdown_or_heist",
+      "assetPath": "assets/hubs/hub_xinzheng_airport.jpg"
+    },
+    {
+      "index": 36,
+      "type": "event",
+      "subtype": "chance",
+      "name": "机会时刻",
+      "colorGroup": null,
+      "hex": "#FF6B4A",
+      "price": 0,
+      "baseRent": 0,
+      "houseCost": 0,
+      "assetPath": "assets/events/event_chance.jpg"
+    },
+    {
+      "index": 37,
+      "type": "property",
+      "name": "龙湖金融岛",
+      "colorGroup": "east_crown",
+      "hex": "#1E5BF0",
+      "price": 3500,
+      "baseRent": 350,
+      "landmarkRents": [
+        350,
+        1750,
+        5000,
+        11000,
+        13000,
+        15000
+      ],
+      "houseCost": 2000,
+      "assetPath": "assets/properties/p21_finance_island.jpg"
+    },
+    {
+      "index": 38,
+      "type": "event",
+      "subtype": "tax",
+      "name": "都市附加税",
+      "colorGroup": null,
+      "hex": "#E04F4F",
+      "price": 0,
+      "baseRent": 0,
+      "taxAmount": 1000,
+      "houseCost": 0,
+      "assetPath": "assets/events/event_city_tax.jpg"
+    },
+    {
+      "index": 39,
+      "type": "property",
+      "name": "大玉米·千玺广场",
+      "colorGroup": "east_crown",
+      "hex": "#1E5BF0",
+      "price": 4000,
+      "baseRent": 500,
+      "landmarkRents": [
+        500,
+        2000,
+        6000,
+        14000,
+        17000,
+        20000
+      ],
+      "houseCost": 2000,
+      "assetPath": "assets/properties/p22_big_corn_plaza.jpg"
+    }
+  ]
+}

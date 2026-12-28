@@ -299,6 +299,25 @@
             playToneOn(c, f, i * 0.12, i === 6 ? 1.1 : 0.28, 'triangle', 0.30);
           });
           break;
+        case 'shield':
+          playToneOn(c, 587.33, 0.0, 0.16, 'sine', 0.28);
+          playToneOn(c, 880.0, 0.08, 0.36, 'triangle', 0.30);
+          playToneOn(c, 1174.66, 0.18, 0.45, 'sine', 0.26);
+          break;
+        case 'shield_block':
+          playToneOn(c, 987.77, 0.0, 0.22, 'triangle', 0.34, 1320);
+          playToneOn(c, 493.88, 0.06, 0.38, 'sine', 0.28);
+          break;
+        case 'shutdown':
+          playToneOn(c, 320, 0.0, 0.16, 'sawtooth', 0.22, 120);
+          playNoiseOn(c, 0.02, 0.28, 600, 1.0, 0.26);
+          break;
+        case 'heist_start':
+          [440, 523.25, 659.25, 880].forEach((f, i) => playToneOn(c, f, i * 0.09, 0.28, 'triangle', 0.26));
+          break;
+        case 'heist_win':
+          [659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => playToneOn(c, f, i * 0.09, 0.5, 'sine', 0.32));
+          break;
         case 'chime':
           playToneOn(c, 659.25, 0.0, 0.22, 'sine', 0.26);
           playToneOn(c, 987.77, 0.1, 0.35, 'sine', 0.26);

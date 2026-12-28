@@ -2,145 +2,181 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>积木大富翁 · 手机小遥控</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>大富翁：郑州环游 · 手机遥控手柄</title>
 <style>
   :root {
-    --navy: #6b4423; --ink: #3f2b1b; --muted: #785d44;
-    --cream: #fffdf7; --coral: #ff6f6f; --coral-dark: #d14747;
-    --blue: #4a90e2; --blue-dark: #2c65ad; --mint: #45c28d; --mint-dark: #258e62;
-    --sunny: #ffd24d; --sunny-dark: #c99416;
+    --emerald: #18B46B; --emerald-dark: #0F844D;
+    --gold: #F7B500; --gold-dark: #C28A00;
+    --coral: #EE3A3A; --coral-dark: #B61F1F;
+    --cream: #FFF7E6; --ink: #1E293B; --muted: #52627A;
+    --blue: #1E5BF0; --blue-dark: #153FAA;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0;
-    font-family: "Fredoka", "Hiragino Maru Gothic ProN", "PingFang SC", "Microsoft YaHei Rounded", "Microsoft YaHei", sans-serif;
-    background:
-      repeating-linear-gradient(0deg, rgba(145, 97, 54, 0.06) 0px, rgba(145, 97, 54, 0.06) 3px, transparent 3px, transparent 30px),
-      linear-gradient(180deg, #f6e1c4 0%, #e7c294 100%);
-    color: var(--ink); min-height: 100vh; padding: 12px 12px 24px;
+    margin: 0; min-height: 100vh;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: linear-gradient(160deg, #109657 0%, #18B46B 55%, #0D854D 100%);
+    color: var(--ink);
   }
-  .phone-wrap { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .phone-wrap { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 11px; transition: transform 0.25s ease; }
+  body.pseudo-landscape .phone-wrap {
+    position: fixed; top: 50%; left: 50%;
+    width: calc(100vh - 20px); max-width: none; height: calc(100vw - 20px);
+    overflow-y: auto; transform: translate(-50%, -50%) rotate(90deg);
+  }
   .card {
-    background: var(--cream); border: 3px solid var(--navy); border-radius: 18px;
-    padding: 16px; box-shadow: 0 5px 0 rgba(107, 68, 35, 0.24), inset 0 2px 0 #fff;
+    background: var(--cream); border: 3px solid var(--ink); border-radius: 18px;
+    padding: 14px; box-shadow: 0 5px 0 rgba(15, 23, 42, 0.28);
   }
   .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .title { font-size: 18px; font-weight: 900; color: var(--navy); }
-  .pill {
-    font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px;
-    background: #eef6ff; color: var(--navy); border: 2px solid var(--navy);
-  }
-  .pill.ok { background: #dcfaed; color: var(--mint-dark); border-color: var(--mint-dark); }
+  .title { font-size: 17px; font-weight: 900; color: var(--ink); }
+  .pill { font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; background: #fff; color: var(--ink); border: 2px solid var(--ink); }
+  .pill.ok { background: #dafbe9; color: var(--emerald-dark); border-color: var(--emerald-dark); }
   .field { margin-bottom: 10px; }
-  .field label { display: block; font-size: 12.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+  .field label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
   .field input, .field select {
-    width: 100%; padding: 10px 12px; border: 2.5px solid var(--navy); border-radius: 12px;
+    width: 100%; padding: 10px 12px; border: 2.5px solid var(--ink); border-radius: 12px;
     font-size: 14.5px; font-family: inherit; background: #fff; font-weight: 700; color: var(--ink);
   }
+  .nick-row { display: flex; gap: 7px; }
   .btn {
-    width: 100%; border: 2.5px solid var(--navy); border-radius: 999px; padding: 11px 16px;
+    width: 100%; border: 2.5px solid var(--ink); border-radius: 999px; padding: 11px 16px;
     font-size: 15px; font-weight: 900; cursor: pointer; font-family: inherit;
     transition: transform 0.08s ease;
   }
   .btn:active:not(:disabled) { transform: translateY(2px); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: linear-gradient(180deg,#ff7672,#ff4b47); color: #fff; box-shadow: 0 4px 0 var(--coral-dark); }
-  .btn-blue { background: linear-gradient(180deg,#4ea8ff,#2f80ed); color: #fff; box-shadow: 0 4px 0 var(--blue-dark); }
-  .btn-sunny { background: linear-gradient(180deg,#ffe055,#ffcb2b); color: var(--navy); box-shadow: 0 4px 0 var(--sunny-dark); }
-  .btn-ghost { background: #fff; color: var(--navy); border: 2.5px solid var(--navy); box-shadow: 0 3px 0 rgba(43,52,82,0.18); }
+  .btn-primary { background: linear-gradient(180deg, #ff5d5d, var(--coral)); color: #fff; box-shadow: 0 4px 0 var(--coral-dark); }
+  .btn-emerald { background: linear-gradient(180deg, #27ce7f, var(--emerald)); color: #fff; box-shadow: 0 4px 0 var(--emerald-dark); }
+  .btn-blue { background: linear-gradient(180deg, #3b82f6, var(--blue)); color: #fff; box-shadow: 0 4px 0 var(--blue-dark); }
+  .btn-gold { background: linear-gradient(180deg, #ffd24d, var(--gold)); color: var(--ink); box-shadow: 0 4px 0 var(--gold-dark); }
+  .btn-ghost { background: #fff; color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 2.5px 0 rgba(15, 23, 42, 0.2); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-  .av-btn, .col-btn {
-    border: 2.5px solid rgba(107,68,35,0.22); border-radius: 12px; background: #fff;
-    cursor: pointer; padding: 5px 8px; font-size: 19px;
+
+  /* Avatar upload preview */
+  .av-upload-row { display: flex; align-items: center; gap: 10px; }
+  .av-preview {
+    width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--ink);
+    background: var(--emerald); color: #fff; font-size: 26px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
   }
-  .col-btn { width: 30px; height: 30px; padding: 0; border-radius: 50%; }
-  .av-btn.sel, .col-btn.sel { border-color: var(--navy); background: #fff5bf; transform: scale(1.1); box-shadow: 0 2px 0 rgba(107,68,35,0.25); }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-  .stat { background: #fff; border: 2px solid var(--navy); border-radius: 14px; padding: 9px 10px; box-shadow: 0 2px 0 rgba(107,68,35,0.16); }
-  .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 800; }
-  .stat-val { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--navy); }
-  .prop-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .prop-chip { font-size: 11.5px; font-weight: 900; color: #fff; padding: 3px 8px; border-radius: 999px; border: 2px solid var(--navy); }
+  .av-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .av-btn, .col-btn { border: 2px solid rgba(15, 23, 42, 0.22); border-radius: 10px; background: #fff; cursor: pointer; padding: 4px 7px; font-size: 18px; }
+  .col-btn { width: 28px; height: 28px; padding: 0; border-radius: 50%; }
+  .av-btn.sel, .col-btn.sel { border-color: var(--ink); background: #fff3b8; transform: scale(1.1); }
+
+  /* Multiplier Pills & Charge Roll Button */
+  .mult-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 10px; }
+  .mult-pill {
+    border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink);
+    padding: 7px 0; font-size: 14.5px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(15, 23, 42, 0.2);
+  }
+  .mult-pill.sel { background: var(--gold); color: var(--ink); box-shadow: 0 3px 0 var(--gold-dark); }
+  .charge-wrap { position: relative; border-radius: 999px; overflow: hidden; }
+  .charge-fill {
+    position: absolute; inset: 0 auto 0 0; width: 0%;
+    background: linear-gradient(90deg, rgba(255, 210, 77, 0.5), rgba(238, 58, 58, 0.55));
+    pointer-events: none; transition: width 0.04s linear;
+  }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr 0.72fr; gap: 7px; margin: 9px 0; }
+  .stat { background: #fff; border: 2px solid var(--ink); border-radius: 13px; padding: 8px 9px; }
+  .stat-lbl { font-size: 10.5px; color: var(--muted); font-weight: 800; }
+  .stat-val { font-size: 16.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .prop-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .prop-chip { font-size: 11px; font-weight: 900; color: #fff; padding: 3px 8px; border-radius: 999px; border: 1.5px solid var(--ink); }
+  .decision-box { background: #fff3c4; border: 2.5px solid var(--ink); border-radius: 16px; padding: 11px; margin-top: 10px; }
+  .heist-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .heist-btn {
+    height: 46px; border-radius: 10px; border: 2.5px solid var(--ink);
+    background: var(--gold); font-size: 20px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 var(--gold-dark);
+  }
+  .heist-btn.open { background: #fff; }
+  .shutdown-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .hidden { display: none !important; }
   .toast {
     position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-    background: var(--navy); color: #fff; padding: 9px 16px; border-radius: 999px;
-    font-size: 13px; font-weight: 800; display: none; z-index: 99; border: 2px solid #ffcb2b;
-    max-width: 92vw; text-align: center;
+    background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; display: none; z-index: 99; border: 2px solid var(--gold); max-width: 92vw; text-align: center;
   }
-  .decision-box {
-    background: #fff6c9; border: 2.5px solid var(--navy); border-radius: 16px;
-    padding: 12px; margin-top: 10px; box-shadow: 0 3px 0 rgba(107,68,35,0.2);
-  }
-  .transit-box {
-    margin-top: 10px; padding: 10px; border-radius: 14px;
-    background: linear-gradient(135deg, #e0f3ff, #f5fbff);
-    border: 2.5px solid var(--blue);
-  }
-  .transit-title { font-size: 13px; font-weight: 900; color: #1b5294; margin-bottom: 8px; }
-  .transit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-  .transit-btn {
-    border: 2px solid var(--navy); border-radius: 12px; background: #fff; color: var(--ink);
-    padding: 8px 10px; font-size: 13.5px; font-weight: 900; cursor: pointer;
-    box-shadow: 0 3px 0 rgba(107,68,35,0.22);
-  }
-  .transit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .transit-btn:active:not(:disabled) { transform: translateY(2px); }
 </style>
 </head>
 <body>
 <div class="phone-wrap">
   <div class="card header">
-    <div class="title">🧱 积木大富翁遥控器</div>
-    <span id="connPill" class="pill">未加入</span>
+    <div class="title">🏆 郑州环游遥控手柄</div>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button id="orientBtn" class="pill hidden" style="cursor:pointer;">⇄ 横屏</button>
+      <span id="connPill" class="pill">未加入</span>
+    </div>
   </div>
 
-  <!-- 1. Guest Quick-Join View -->
+  <!-- 1. Portrait Guest Quick-Join + Avatar Upload -->
   <section id="authView" class="card">
-    <div id="qrRoomBanner" class="hidden" style="background:#fff5c2;border:2px solid var(--navy);border-radius:12px;padding:9px 12px;margin-bottom:12px;font-size:13px;font-weight:800;color:var(--navy);">
-      已扫码识别房间：<strong id="qrRoomText" style="color:var(--coral);letter-spacing:2px;"></strong>，选好小棋子直接进房！
+    <div id="qrRoomBanner" class="hidden" style="background:#fff3c4;border:2px solid var(--ink);border-radius:12px;padding:8px 11px;margin-bottom:11px;font-size:12.5px;font-weight:800;">
+      已扫码识别房间：<strong id="qrRoomText" style="color:var(--coral);letter-spacing:2px;"></strong>
     </div>
-    <div style="font-weight:900;font-size:18px;margin-bottom:4px;color:var(--navy);">免注册快速出发</div>
-    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;font-weight:700;">不用账号密码，选个可爱棋子就能一起环游中国啦</div>
-    <div class="field"><label>你的昵称（留空随机生成）</label><input id="guestNickInput" type="text" maxlength="12" placeholder="例如：乐乐 / 朵朵" /></div>
-    <div class="field"><label>选择可爱棋子</label><div id="guestAvRow" class="swatches"></div></div>
-    <div class="field"><label>选择糖果颜色</label><div id="guestColRow" class="swatches"></div></div>
-    <button id="guestJoinBtn" class="btn btn-primary" style="margin-top:6px;padding:13px;font-size:16px;">🚀 进入游戏大厅</button>
+    <div style="font-weight:900;font-size:17px;margin-bottom:10px;">免注册创建棋子头像</div>
+    <div class="field">
+      <div class="av-upload-row">
+        <div id="uploadAvPreview" class="av-preview">🚗</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+          <label class="btn btn-gold" style="text-align:center;padding:7px 10px;font-size:12.5px;">
+            📷 上传圆形照片头像
+            <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" />
+          </label>
+          <button id="clearAvatarBtn" type="button" class="btn-ghost hidden" style="border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:900;">恢复 emoji 头像</button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>你的昵称（≤6汉字）</label>
+      <div class="nick-row">
+        <input id="guestNickInput" type="text" maxlength="12" placeholder="例如：郑州小将" />
+        <button id="randNickBtn" type="button" class="btn-ghost" style="border-radius:12px;padding:0 12px;font-size:13px;font-weight:900;flex-shrink:0;">🎲 随机</button>
+      </div>
+    </div>
+    <div class="field"><label>或选默认棋子</label><div id="guestAvRow" class="swatches"></div></div>
+    <div class="field"><label>选择棋子主题色</label><div id="guestColRow" class="swatches"></div></div>
+    <button id="guestJoinBtn" class="btn btn-primary" style="margin-top:4px;padding:13px;font-size:16px;">🚀 进入郑州环游大厅</button>
   </section>
 
   <!-- 2. Profile Card -->
   <section id="profileCard" class="card hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <div style="display:flex;align-items:center;gap:8px;">
-        <span id="myAvatarShow" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--navy);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:19px;">🚗</span>
+        <div id="myAvatarShow" class="av-preview" style="width:38px;height:38px;font-size:19px;">🚗</div>
         <div>
           <div id="myNickShow" style="font-weight:900;font-size:15px;">-</div>
-          <div id="myUserShow" style="font-size:11px;color:var(--muted);font-weight:700;">@-</div>
+          <div id="myUserShow" style="font-size:11px;color:var(--muted);font-weight:700;">免注册玩家</div>
         </div>
       </div>
       <div style="display:flex;gap:6px;">
-        <button id="editProfBtn" class="btn-ghost" style="border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-weight:900;">改棋子</button>
-        <button id="logoutBtn" class="btn-ghost" style="border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-weight:900;">退出</button>
+        <button id="editProfBtn" class="btn-ghost" style="border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:900;">改外观</button>
+        <button id="logoutBtn" class="btn-ghost" style="border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:900;">退出</button>
       </div>
     </div>
-    <div id="editProfBox" class="hidden" style="margin-top:12px;border-top:2px dashed #c8d2ea;padding-top:10px;">
-      <div class="field"><label>昵称（实时同步至大屏）</label><input id="profNick" type="text" maxlength="12" /></div>
-      <div class="field"><label>头像图标</label><div id="avRow" class="swatches"></div></div>
-      <div class="field"><label>棋子颜色</label><div id="colRow" class="swatches"></div></div>
-      <button id="saveProfBtn" class="btn btn-blue" style="padding:9px;font-size:13.5px;">保存并同步到大屏</button>
+    <div id="editProfBox" class="hidden" style="margin-top:10px;border-top:2px dashed #cbd5e1;padding-top:10px;">
+      <div class="field"><label>昵称</label><input id="profNick" type="text" maxlength="12" /></div>
+      <div class="field"><label>头像</label><div id="avRow" class="swatches"></div></div>
+      <div class="field"><label>颜色</label><div id="colRow" class="swatches"></div></div>
+      <button id="saveProfBtn" class="btn btn-emerald" style="padding:9px;font-size:13.5px;">保存并同步大屏</button>
     </div>
   </section>
 
   <!-- 3. Room Entry -->
   <section id="roomEntry" class="card hidden">
-    <div style="font-weight:900;margin-bottom:10px;font-size:16px;">进入联机房间</div>
-    <div class="field"><label>创建模式</label><select id="modeSel"><option value="elimination">破产淘汰制</option><option value="rounds15">15 回合总资产结算</option></select></div>
+    <div style="font-weight:900;margin-bottom:9px;font-size:15.5px;">进入联机房间</div>
+    <div class="field"><label>模式</label><select id="modeSel"><option value="elimination">破产淘汰制</option><option value="rounds15">15 回合总资产结算</option></select></div>
     <button id="createBtn" class="btn btn-primary" style="margin-bottom:10px;">创建房间（生成 6 位码）</button>
     <div style="display:flex;gap:8px;">
-      <input id="codeInput" type="text" maxlength="6" placeholder="输入房间号" style="flex:1;padding:10px 12px;border:2.5px solid var(--navy);border-radius:12px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:2px;background:#fff;" />
-      <button id="joinBtn" class="btn btn-blue" style="width:auto;padding:0 20px;">加入</button>
+      <input id="codeInput" type="text" maxlength="6" placeholder="输入房间号" style="flex:1;padding:10px 12px;border:2.5px solid var(--ink);border-radius:12px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:2px;background:#fff;" />
+      <button id="joinBtn" class="btn btn-blue" style="width:auto;padding:0 18px;">加入</button>
     </div>
   </section>
 
@@ -148,7 +184,7 @@
   <section id="lobbyBox" class="card hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <div>
-        <div style="font-size:11px;color:var(--muted);font-weight:800;">房间号（同步到大屏）</div>
+        <div style="font-size:11px;color:var(--muted);font-weight:800;">房间号</div>
         <div id="lobbyCode" style="font-size:28px;font-weight:900;letter-spacing:3px;color:var(--coral);">------</div>
       </div>
       <span id="lobbyCount" class="pill ok">1/4</span>
@@ -156,24 +192,38 @@
     <div id="lobbyPlayers" style="margin-bottom:12px;font-size:14px;font-weight:800;"></div>
     <div class="row2">
       <button id="readyBtn" class="btn btn-blue">准备 / 取消</button>
-      <button id="startBtn" class="btn btn-primary">房主开局</button>
+      <button id="startBtn" class="btn btn-emerald">房主开局</button>
     </div>
   </section>
 
-  <!-- 5. Active Controller -->
+  <!-- 5. Active Monopoly GO! Controller -->
   <section id="ctrlBox" class="card hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong id="ctrlStatus" style="font-size:16px;color:var(--navy);">等待回合…</strong>
+      <strong id="ctrlStatus" style="font-size:15.5px;">等待回合…</strong>
       <span id="ctrlRound" class="pill">第 1 回合</span>
     </div>
     <div class="stats">
-      <div class="stat"><div class="stat-lbl">我的零花钱</div><div id="myCash" class="stat-val">¥15,000</div></div>
-      <div class="stat"><div class="stat-lbl">我的总资产</div><div id="myWorth" class="stat-val">¥15,000</div></div>
+      <div class="stat"><div class="stat-lbl">我的现金</div><div id="myCash" class="stat-val">¥15,000</div></div>
+      <div class="stat"><div class="stat-lbl">总资产</div><div id="myWorth" class="stat-val">¥15,000</div></div>
+      <div class="stat"><div class="stat-lbl">护盾</div><div id="myShields" class="stat-val">🛡️ 1/3</div></div>
     </div>
-    <button id="rollBtn" class="btn btn-primary" style="font-size:18px;padding:15px;">🎲 掷骰子出发！</button>
+
+    <div style="font-size:11.5px;font-weight:900;color:var(--muted);">骰子倍率（过起点与奖励按倍率放大）</div>
+    <div id="multRow" class="mult-row">
+      <button type="button" class="mult-pill sel" data-m="1">x1</button>
+      <button type="button" class="mult-pill" data-m="2">x2</button>
+      <button type="button" class="mult-pill" data-m="5">x5</button>
+      <button type="button" class="mult-pill" data-m="10">x10</button>
+    </div>
+
+    <div class="charge-wrap">
+      <div id="chargeFill" class="charge-fill"></div>
+      <button id="rollBtn" class="btn btn-primary" style="font-size:17px;padding:15px;position:relative;background:transparent;">🎲 掷骰子（长按蓄力）</button>
+    </div>
+
     <div id="decisionBox" class="decision-box hidden"></div>
-    <button id="restartBtn" class="btn btn-sunny hidden" style="margin-top:8px;">返回大厅再来一局</button>
-    <div style="margin-top:12px;font-size:12.5px;font-weight:900;color:var(--muted);">我拥有的城市与枢纽</div>
+    <button id="restartBtn" class="btn btn-gold hidden" style="margin-top:8px;">返回大厅再来一局</button>
+    <div style="margin-top:11px;font-size:12px;font-weight:900;color:var(--muted);">我的郑州地标</div>
     <div id="myProps" class="prop-list"></div>
   </section>
 </div>
@@ -184,14 +234,17 @@
 (() => {
   'use strict';
   const AVATARS = ['🚗','🚀','⛵','✈️','🐼','🦊','🐱','🐶','🦄','👑','🎯','💎'];
-  const COLORS = ['#ff6f6f','#4a90e2','#45c28d','#9c7ce8','#ff9e4f','#f282a8','#39b8ab','#c58b67'];
+  const COLORS = ['#18B46B','#1E5BF0','#EE3A3A','#F7B500','#E84B93','#3CC5F0','#F7941D','#8B4F2B'];
+  const RAND_NICKS = ['二七小将','烩面达人','大玉米侠','少林福宝','胡辣汤王','绿博小鹿','金水酷宝','嵩山飞侠'];
+  const HEIST_ICONS = { gold: '🟨', silver: '🪙', piggy: '🐷' };
   const TOKEN_KEY = 'richman_auth_token_v2';
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => '¥' + Math.round(n).toLocaleString('zh-CN');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   let token = null, me = null, ws = null, tiles = [], groups = {}, snapshot = null;
-  let pickAv = AVATARS[Math.floor(Math.random() * 6)], pickCol = COLORS[Math.floor(Math.random() * COLORS.length)];
+  let pickAv = AVATARS[Math.floor(Math.random() * 6)], pickCol = COLORS[0], pickAvatarUrl = '';
+  let currentMult = 1;
 
   function toast(m) {
     const t = $('toast'); t.textContent = m; t.style.display = 'block';
@@ -200,29 +253,111 @@
   function saveTok(v) { token = v; try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch {} }
   function loadTok() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } }
 
+  function refreshUploadPreview() {
+    const prev = $('uploadAvPreview');
+    prev.style.background = pickCol;
+    prev.innerHTML = pickAvatarUrl ? `<img src="${esc(pickAvatarUrl)}" alt="" />` : esc(pickAv);
+    $('clearAvatarBtn').classList.toggle('hidden', !pickAvatarUrl);
+  }
+
   function renderSwatches() {
     const avHtml = AVATARS.map((a) => `<button type="button" class="av-btn${a === pickAv ? ' sel' : ''}" data-av="${a}">${a}</button>`).join('');
     const colHtml = COLORS.map((c) => `<button type="button" class="col-btn${c === pickCol ? ' sel' : ''}" data-col="${c}" style="background:${c};"></button>`).join('');
     ['avRow', 'guestAvRow'].forEach((id) => {
       const el = $(id); if (!el) return;
       el.innerHTML = avHtml;
-      el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickAv = b.dataset.av; renderSwatches(); }));
+      el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickAv = b.dataset.av; renderSwatches(); refreshUploadPreview(); }));
     });
     ['colRow', 'guestColRow'].forEach((id) => {
       const el = $(id); if (!el) return;
       el.innerHTML = colHtml;
-      el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickCol = b.dataset.col; renderSwatches(); }));
+      el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickCol = b.dataset.col; renderSwatches(); refreshUploadPreview(); }));
     });
+    refreshUploadPreview();
   }
   renderSwatches();
 
+  $('randNickBtn').addEventListener('click', () => {
+    $('guestNickInput').value = RAND_NICKS[Math.floor(Math.random() * RAND_NICKS.length)];
+  });
+
+  // Crop uploaded image to <= 200px circular JPEG data URL
+  $('avatarFileInput').addEventListener('change', (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const min = Math.min(img.width, img.height);
+        const sx = (img.width - min) / 2;
+        const sy = (img.height - min) / 2;
+        ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+        pickAvatarUrl = canvas.toDataURL('image/jpeg', 0.78);
+        refreshUploadPreview();
+        toast('头像已裁剪为圆形并压缩就绪');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  $('clearAvatarBtn').addEventListener('click', () => { pickAvatarUrl = ''; refreshUploadPreview(); });
+
+  // Multiplier Pills
+  $('multRow').querySelectorAll('button').forEach((b) => {
+    b.addEventListener('click', () => {
+      currentMult = Number(b.dataset.m) || 1;
+      $('multRow').querySelectorAll('button').forEach((x) => x.classList.toggle('sel', x === b));
+      if (navigator.vibrate) try { navigator.vibrate(15); } catch {}
+    });
+  });
+
+  // Hold-to-Charge Roll Button
+  let chargeStart = 0, chargeTimer = null, charging = false;
+  function finishChargeRoll() {
+    if (!charging) return;
+    charging = false;
+    clearInterval(chargeTimer); chargeTimer = null;
+    const elapsed = Date.now() - chargeStart;
+    const ratio = Math.min(1, Math.max(0.15, elapsed / 1100));
+    $('chargeFill').style.width = '0%';
+    if ($('rollBtn').disabled) return;
+    if (navigator.vibrate) try { navigator.vibrate([25, 20, 35]); } catch {}
+    send({ type: 'roll_dice', multiplier: currentMult, chargeRatio: Number(ratio.toFixed(2)) });
+  }
+  const rollBtn = $('rollBtn');
+  rollBtn.addEventListener('pointerdown', (e) => {
+    if (rollBtn.disabled) return;
+    e.preventDefault();
+    charging = true; chargeStart = Date.now();
+    chargeTimer = setInterval(() => {
+      const pct = Math.min(100, ((Date.now() - chargeStart) / 1100) * 100);
+      $('chargeFill').style.width = `${pct}%`;
+    }, 35);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => rollBtn.addEventListener(ev, finishChargeRoll));
+  rollBtn.addEventListener('click', (e) => {
+    if (rollBtn.disabled) return;
+    // Fallback for keyboard Enter click
+    if (e.detail === 0) send({ type: 'roll_dice', multiplier: currentMult, chargeRatio: 0.5 });
+  });
+
+  $('orientBtn').addEventListener('click', () => {
+    const on = document.body.classList.toggle('pseudo-landscape');
+    $('orientBtn').textContent = on ? '⇄ 竖屏' : '⇄ 横屏';
+  });
+
   function showProfile() {
-    $('myAvatarShow').textContent = me.avatar;
-    $('myAvatarShow').style.background = me.color;
+    const av = $('myAvatarShow');
+    av.style.background = me.color;
+    av.innerHTML = me.avatarUrl ? `<img src="${esc(me.avatarUrl)}" alt="" />` : esc(me.avatar);
     $('myNickShow').textContent = me.nickname;
-    $('myUserShow').textContent = me.username === 'guest' ? '免注册小旅人' : ('@' + me.username);
     $('profNick').value = me.nickname;
-    pickAv = me.avatar; pickCol = me.color;
+    pickAv = me.avatar; pickCol = me.color; pickAvatarUrl = me.avatarUrl || '';
     renderSwatches();
   }
 
@@ -247,7 +382,6 @@
       $('connPill').className = 'pill ok';
       if (pendingRoomCode) {
         const code = pendingRoomCode; pendingRoomCode = '';
-        toast(`正在自动加入房间 ${code}…`);
         send({ type: 'join_room', roomCode: code });
       }
     });
@@ -259,56 +393,43 @@
       else if (msg.type === 'state_snapshot') { snapshot = msg; renderGame(); }
     });
   }
-
   function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); else toast('尚未连接服务器'); }
-
-  function renderTransitBox(to) {
-    if (!to || !Array.isArray(to.destinations) || !to.destinations.length) return '';
-    const icon = to.stationName && to.stationName.includes('机场') ? '✈️' : '🚄';
-    const buttons = to.destinations.map((d) => {
-      const gColor = (groups[d.group] && groups[d.group].color) || '#0284c7';
-      return `<button class="transit-btn" style="border-color:${esc(gColor)};" ${to.canAfford ? '' : 'disabled'} onclick="window._act('ride_transit', { targetTileId: ${Number(d.id)} })">${icon} ${esc(d.name)}</button>`;
-    }).join('');
-    return `
-      <div class="transit-box">
-        <div class="transit-title">${icon} ${esc(to.routeLabel)} · 仅直达沿线 ${to.destinations.length} 城（票价 ${fmt(to.ticketFee)}）</div>
-        <div class="transit-grid">${buttons}</div>
-      </div>`;
-  }
+  window._act = (type, extra) => send(Object.assign({ type }, extra || {}));
 
   function renderGame() {
     if (!snapshot) return;
     $('roomEntry').classList.add('hidden');
+    $('orientBtn').classList.remove('hidden');
     if (snapshot.phase === 'lobby') {
-      $('lobbyBox').classList.remove('hidden');
-      $('ctrlBox').classList.add('hidden');
+      $('lobbyBox').classList.remove('hidden'); $('ctrlBox').classList.add('hidden');
       $('lobbyCode').textContent = snapshot.roomCode;
       $('lobbyCount').textContent = `${snapshot.players.length}/4`;
-      $('lobbyPlayers').innerHTML = snapshot.players.map((p) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px dashed #dbe4f5;"><span>${esc(p.avatar)} ${esc(p.name)}${p.userId === snapshot.hostUserId ? ' 👑' : ''}</span><span>${p.ready ? '✅ 已准备' : '⏳ 等待中'}</span></div>`).join('');
+      $('lobbyPlayers').innerHTML = snapshot.players.map((p) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px dashed #cbd5e1;"><span>${esc(p.avatar)} ${esc(p.name)}${p.userId === snapshot.hostUserId ? ' 👑' : ''}</span><span>${p.ready ? '✅ 已准备' : '⏳ 等待中'}</span></div>`).join('');
       $('readyBtn').classList.toggle('hidden', me.id === snapshot.hostUserId);
       $('startBtn').classList.toggle('hidden', me.id !== snapshot.hostUserId);
       return;
     }
 
-    $('lobbyBox').classList.add('hidden');
-    $('ctrlBox').classList.remove('hidden');
+    $('lobbyBox').classList.add('hidden'); $('ctrlBox').classList.remove('hidden');
     const mine = snapshot.players.find((p) => p.userId === me.id);
     const cur = snapshot.players[snapshot.currentIdx];
     const myTurn = snapshot.phase === 'playing' && cur && mine && cur.id === mine.id && !mine.bankrupt;
 
-    $('ctrlRound').textContent = snapshot.mode === 'rounds15' ? `第 ${Math.min(snapshot.round, snapshot.maxRounds)}/${snapshot.maxRounds} 回合` : `第 ${snapshot.round} 回合`;
-    $('ctrlStatus').textContent = snapshot.phase === 'finished' ? '🏆 对局圆满结束' : (myTurn ? '轮到你出发啦！' : `等待 ${cur ? cur.name : '-'}…`);
+    $('ctrlRound').textContent = `第 ${snapshot.round} 回合`;
+    $('ctrlStatus').textContent = snapshot.phase === 'finished' ? '🏆 对局结束' : (myTurn ? '轮到你行动啦！' : `等待 ${cur ? cur.name : '-'}…`);
     if (mine) {
       $('myCash').textContent = fmt(mine.cash);
       $('myWorth').textContent = fmt(mine.netWorth);
+      $('myShields').textContent = `🛡️ ${mine.shields || 0}/${snapshot.maxShields || 3}`;
       const owned = Object.entries(snapshot.ownership).filter(([, o]) => o.ownerId === mine.id).map(([id, o]) => ({ t: tiles[Number(id)], o }));
       $('myProps').innerHTML = owned.length
-        ? owned.map(({ t, o }) => `<span class="prop-chip" style="background:${esc((groups[t.group] || {}).color || '#3b82f6')};">${esc(t.name)}${o.level ? ' L' + o.level : ''}</span>`).join('')
-        : '<span style="font-size:12px;color:var(--muted);font-weight:700;">还没有买下城市哦</span>';
+        ? owned.map(({ t, o }) => `<span class="prop-chip" style="background:${esc(t.hex || (groups[t.group] || {}).color || '#18B46B')};">${esc(t.shortName || t.name)}${o.level ? ' ★' + o.level : ''}</span>`).join('')
+        : '<span style="font-size:12px;color:var(--muted);font-weight:700;">还没有买下郑州地标哦</span>';
     }
 
     $('rollBtn').disabled = !myTurn || Boolean(snapshot.pendingAction);
-    $('rollBtn').textContent = myTurn && mine.skipTurns > 0 ? '☕ 休息一回合' : '🎲 掷骰子出发！';
+    $('rollBtn').style.background = $('rollBtn').disabled ? '#94a3b8' : 'linear-gradient(180deg, #ff5d5d, #EE3A3A)';
+    $('rollBtn').textContent = myTurn && mine.skipTurns > 0 ? '🥣 胡辣汤休整 1 回合' : `🎲 掷骰子 ×${currentMult}（长按蓄力）`;
     $('restartBtn').classList.toggle('hidden', snapshot.phase !== 'finished' || me.id !== snapshot.hostUserId);
 
     const pa = snapshot.pendingAction;
@@ -317,27 +438,32 @@
       const t = tiles[pa.tileId];
       dbox.classList.remove('hidden');
       if (pa.type === 'buy') {
-        const transitHtml = pa.transitOptions ? renderTransitBox(pa.transitOptions) : '';
-        dbox.innerHTML = `<div style="margin-bottom:8px;font-weight:900;">买下 <strong>${esc(t.name)}</strong>（${fmt(pa.cost)}）吗？</div><div class="row2"><button class="btn btn-primary" ${pa.canAfford ? '' : 'disabled'} onclick="window._act('buy_property')">买下来！</button><button class="btn btn-ghost" onclick="window._act('skip_buy')">先不买</button></div>${transitHtml}`;
-      } else if (pa.type === 'transit') {
-        const transitHtml = renderTransitBox(pa.transitOptions);
-        dbox.innerHTML = `<div style="font-weight:900;margin-bottom:4px;">到达 <strong>${esc(t.name)}</strong>，要不要直接出发？</div>${transitHtml}<button class="btn btn-ghost" style="margin-top:8px;" onclick="window._act('skip_transit')">暂不乘车</button>`;
-      } else {
-        dbox.innerHTML = `<div style="margin-bottom:8px;font-weight:900;">升级 <strong>${esc(t.name)}</strong> → Lv${pa.nextLevel}（${fmt(pa.cost)}，租金 ${fmt(pa.oldRent)}→${fmt(pa.newRent)}）</div><div class="row2"><button class="btn btn-primary" ${pa.canAfford ? '' : 'disabled'} onclick="window._act('upgrade_property')">升级！</button><button class="btn btn-ghost" onclick="window._act('skip_upgrade')">跳过</button></div>`;
+        dbox.innerHTML = `<div style="margin-bottom:8px;font-weight:900;">购入 <strong>${esc(t.name)}</strong>（${fmt(pa.cost)}）？</div><div class="row2"><button class="btn btn-emerald" ${pa.canAfford ? '' : 'disabled'} onclick="window._act('buy_property')">买下来！</button><button class="btn btn-ghost" onclick="window._act('skip_buy')">跳过</button></div>`;
+      } else if (pa.type === 'upgrade') {
+        dbox.innerHTML = `<div style="margin-bottom:8px;font-weight:900;">升级 <strong>${esc(t.name)}</strong> → Lv.${pa.nextLevel}/5（${fmt(pa.cost)}，租金 ${fmt(pa.oldRent)}→${fmt(pa.newRent)}）</div><div class="row2"><button class="btn btn-gold" ${pa.canAfford ? '' : 'disabled'} onclick="window._act('upgrade_property')">升级地标！</button><button class="btn btn-ghost" onclick="window._act('skip_upgrade')">跳过</button></div>`;
+      } else if (pa.type === 'shutdown') {
+        const list = (pa.targets || []).map((tg) => `<button class="btn btn-primary" style="padding:8px 12px;font-size:13px;" onclick="window._act('choose_shutdown', { targetTileId: ${Number(tg.tileId)} })">突袭 ${esc(tg.ownerName)} · ${esc(tg.tileName)} Lv.${tg.level}${tg.ownerHasShield ? ' 🛡️' : ''}</button>`).join('');
+        dbox.innerHTML = `<div style="font-weight:900;">🏗️ 城市改造突袭！选择对手地标</div><div class="shutdown-list">${list}</div><button class="btn btn-ghost" style="margin-top:8px;" onclick="window._act('skip_event')">跳过事件</button>`;
+      } else if (pa.type === 'bank_heist') {
+        const revMap = new Map((pa.revealed || []).map((r) => [r.index, r.symbol]));
+        let grid = '';
+        for (let i = 0; i < 12; i++) {
+          const sym = revMap.get(i);
+          grid += `<button class="heist-btn${sym ? ' open' : ''}" ${sym ? 'disabled' : ''} onclick="window._act('heist_pick', { cellIndex: ${i} })">${sym ? HEIST_ICONS[sym] : '❓'}</button>`;
+        }
+        dbox.innerHTML = `<div style="font-weight:900;">🏦 中原金库大劫案（凑齐 3 个相同赢奖）</div><div class="heist-grid">${grid}</div>`;
       }
     } else {
       dbox.classList.add('hidden');
     }
   }
-  window._act = (type, extra) => send(Object.assign({ type }, extra || {}));
 
   async function doGuestJoin() {
     $('guestJoinBtn').disabled = true;
     try {
       const res = await fetch('/api/auth/guest', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nickname: $('guestNickInput').value.trim(), avatar: pickAv, color: pickCol })
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nickname: $('guestNickInput').value.trim(), avatar: pickAv, avatarUrl: pickAvatarUrl, color: pickCol })
       });
       const data = await res.json();
       if (!res.ok) return toast(data.error || '进入失败');
@@ -345,11 +471,8 @@
     } catch { toast('网络异常，请重试'); }
     finally { $('guestJoinBtn').disabled = false; }
   }
-
   function enterAuthed() {
-    $('authView').classList.add('hidden');
-    $('profileCard').classList.remove('hidden');
-    $('roomEntry').classList.remove('hidden');
+    $('authView').classList.add('hidden'); $('profileCard').classList.remove('hidden'); $('roomEntry').classList.remove('hidden');
     showProfile(); connectWS();
   }
 
@@ -358,31 +481,26 @@
   $('editProfBtn').addEventListener('click', () => $('editProfBox').classList.toggle('hidden'));
   $('saveProfBtn').addEventListener('click', async () => {
     const res = await fetch('/api/me', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ nickname: $('profNick').value.trim(), avatar: pickAv, color: pickCol })
+      method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ nickname: $('profNick').value.trim(), avatar: pickAv, avatarUrl: pickAvatarUrl, color: pickCol })
     });
     const data = await res.json();
     if (!res.ok) return toast(data.error || '保存失败');
     me = data.user; showProfile(); $('editProfBox').classList.add('hidden');
-    toast('小棋子已更新并同步到大屏');
+    toast('已实时同步到大屏');
   });
   $('logoutBtn').addEventListener('click', () => { saveTok(null); location.reload(); });
   $('createBtn').addEventListener('click', () => send({ type: 'create_room', mode: $('modeSel').value }));
   $('joinBtn').addEventListener('click', () => { const c = $('codeInput').value.trim().toUpperCase(); if (!c) return toast('请输入房间号'); send({ type: 'join_room', roomCode: c }); });
   $('readyBtn').addEventListener('click', () => send({ type: 'toggle_ready' }));
   $('startBtn').addEventListener('click', () => send({ type: 'start_game' }));
-  $('rollBtn').addEventListener('click', () => send({ type: 'roll_dice' }));
   $('restartBtn').addEventListener('click', () => send({ type: 'restart_game' }));
 
   (async () => {
-    const saved = loadTok();
-    if (!saved) return;
+    const saved = loadTok(); if (!saved) return;
     const res = await fetch('/api/me', { headers: { Authorization: `Bearer ${saved}` } });
-    if (res.ok) {
-      const data = await res.json();
-      token = saved; me = data.user; enterAuthed();
-    } else saveTok(null);
+    if (res.ok) { const data = await res.json(); token = saved; me = data.user; enterAuthed(); }
+    else saveTok(null);
   })();
 })();
 </script>

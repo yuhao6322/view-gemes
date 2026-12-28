@@ -63,7 +63,7 @@ function readJsonBody(req) {
     let body = '';
     req.on('data', (chunk) => {
       body += chunk;
-      if (body.length > 64 * 1024) reject(new Error('Body too large'));
+      if (body.length > 160 * 1024) reject(new Error('Body too large'));
     });
     req.on('end', () => {
       if (!body) return resolve({});
@@ -296,11 +296,27 @@ async function startServer(options = {}) {
     if (urlPath === '/vendor/qrcode.js') {
       return serveFile(res, path.join(BIG_SCREEN_DIR, 'vendor', 'qrcode.js'), 'application/javascript; charset=utf-8');
     }
-    if (urlPath === '/assets/icon.png') {
-      return serveFile(res, path.join(BIG_SCREEN_DIR, 'assets', 'icon.png'), 'image/png');
+    if (urlPath === '/board_config.json') {
+      return serveFile(res, path.join(BIG_SCREEN_DIR, 'board_config.json'), 'application/json; charset=utf-8');
     }
-    if (urlPath === '/assets/tv-banner.png') {
-      return serveFile(res, path.join(BIG_SCREEN_DIR, 'assets', 'tv-banner.png'), 'image/png');
+    if (urlPath.startsWith('/assets/')) {
+      const assetsRoot = path.join(BIG_SCREEN_DIR, 'assets');
+      const rel = decodeURIComponent(urlPath.slice('/assets/'.length));
+      const resolved = path.resolve(assetsRoot, rel);
+      if (resolved.startsWith(assetsRoot + path.sep)) {
+        const ext = path.extname(resolved).toLowerCase();
+        const mimeMap = {
+          '.png': 'image/png',
+          '.jpg': 'image/jpeg',
+          '.jpeg': 'image/jpeg',
+          '.webp': 'image/webp',
+          '.svg': 'image/svg+xml'
+        };
+        if (mimeMap[ext]) return serveFile(res, resolved, mimeMap[ext]);
+      }
+      res.writeHead(404);
+      res.end('Not Found');
+      return;
     }
 
     res.writeHead(404);
@@ -416,6 +432,7 @@ async function startServer(options = {}) {
         if (!target) return jsonResp(res, 404, { error: '用户不存在' });
         if (body.nickname !== undefined) target.nickname = sanitizeNickname(body.nickname, target.username);
         if (body.avatar !== undefined && ALLOWED_AVATARS.includes(body.avatar)) target.avatar = body.avatar;
+        if (body.avatarUrl !== undefined) target.avatarUrl = typeof body.avatarUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(body.avatarUrl) && body.avatarUrl.length <= 85000 ? body.avatarUrl : '';
         if (body.color !== undefined && ALLOWED_COLORS.includes(body.color)) target.color = body.color;
         saveUsersStore(store);
         engine.syncUserProfileToRooms(target);
