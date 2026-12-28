@@ -194,3 +194,66 @@ test('连续到达同一城市（南京）时 visitIndex 递增，且记录 last
   assert.equal(s2.lastLanding.visitIndex, 1);
   assert.equal(s2.lastLanding.outcome, 'paid_rent');
 });
+
+test('京沪高铁只能直达沿线 5 座城市，非沿线城市会被拦截', () => {
+  const diceSeq = [2, 3]; // 2 + 3 = 5 -> 京沪高铁
+  let nonce = 1;
+  const engine = createGameEngine({
+    randomInt: (min, max) => {
+      if (min === 1 && max === 7 && diceSeq.length) return diceSeq.shift();
+      return min + (nonce++ % (max - min));
+    }
+  });
+  const screen = createMockClient();
+  engine.handleScreenConnect(screen);
+  engine.handleScreenMessage(screen, { type: 'create_screen_room' });
+  const code = screen.lastSnapshot().roomCode;
+
+  const u1 = engine.createGuest({ nickname: '乐乐' }).guest;
+  const u2 = engine.createGuest({ nickname: '朵朵' }).guest;
+  const c1 = createMockClient();
+  const c2 = createMockClient();
+  engine.handleRemoteConnect(c1, u1);
+  engine.handleRemoteConnect(c2, u2);
+  engine.handleRemoteMessage(c1, { type: 'join_room', roomCode: code });
+  engine.handleRemoteMessage(c2, { type: 'join_room', roomCode: code });
+  engine.handleRemoteMessage(c2, { type: 'toggle_ready' });
+  engine.handleRemoteMessage(c1, { type: 'start_game' });
+
+  engine.handleRemoteMessage(c1, { type: 'roll_dice' });
+  const atStation = screen.lastSnapshot();
+  assert.equal(atStation.players[0].pos, 5);
+  assert.equal(atStation.pendingAction.type, 'buy');
+  assert.deepEqual(
+    atStation.pendingAction.transitOptions.destinations.map((d) => d.id),
+    [39, 19, 27, 26, 37]
+  );
+
+  // Attempt invalid destination: 成都 (24) is NOT on 京沪高铁
+  engine.handleRemoteMessage(c1, { type: 'ride_transit', targetTileId: 24 });
+  const lastErr = [...c1.messages].reverse().find((m) => m.type === 'error');
+  assert.ok(lastErr && lastErr.message.includes('京沪高铁只能直达沿线城市'));
+  assert.equal(screen.lastSnapshot().players[0].pos, 5);
+
+  // Valid destination: 南京 (27)
+  engine.handleRemoteMessage(c1, { type: 'ride_transit', targetTileId: 27 });
+  const afterRide = screen.lastSnapshot();
+  assert.equal(afterRide.players[0].pos, 27);
+  assert.equal(afterRide.players[0].cash, STARTING_CASH - 300);
+  assert.equal(afterRide.lastLanding.tileId, 27);
+  assert.equal(afterRide.lastLanding.viaTransit, '京沪高铁');
+  assert.equal(afterRide.pendingAction.type, 'buy');
+  assert.equal(afterRide.pendingAction.tileId, 27);
+
+  // Skip buying 南京 advances turn to player 2; test owning station + skip_transit
+  engine.handleRemoteMessage(c1, { type: 'skip_buy' });
+  assert.equal(screen.lastSnapshot().currentIdx, 1);
+  const room = engine.rooms.get(code);
+  room.ownership[5] = { ownerId: 1, level: 0 };
+  room.players[1].pos = 2;
+  diceSeq.push(1, 2); // lands on 5 (owned by self)
+  engine.handleRemoteMessage(c2, { type: 'roll_dice' });
+  assert.equal(screen.lastSnapshot().pendingAction.type, 'transit');
+  engine.handleRemoteMessage(c2, { type: 'skip_transit' });
+  assert.equal(screen.lastSnapshot().currentIdx, 0);
+});

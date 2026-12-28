@@ -2,14 +2,19 @@
   'use strict';
 
   const STORAGE_KEY = 'richman_sound_enabled_v1';
+  const VOICE_STORAGE_KEY = 'richman_voice_enabled_v1';
   let ctx = null;
   let masterGain = null;
   let compressor = null;
   let stateListeners = [];
   let enabled = true;
+  let voiceEnabled = true;
+  let duckTimer = null;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === '0') enabled = false;
+    const savedVoice = localStorage.getItem(VOICE_STORAGE_KEY);
+    if (savedVoice === '0') voiceEnabled = false;
   } catch {}
 
   function notifyState() {
@@ -304,19 +309,100 @@
     });
   }
 
+  function setMasterDuck(ducked) {
+    if (!ctx || !masterGain) return;
+    try {
+      const target = ducked ? 0.34 : 0.88;
+      masterGain.gain.cancelScheduledValues(ctx.currentTime);
+      masterGain.gain.linearRampToValueAtTime(target, ctx.currentTime + 0.12);
+    } catch {}
+  }
+
+  function pickZhVoice() {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+    const preferred = [/Tingting/i, /Meijia/i, /Xiaoxiao/i, /Yating/i, /Google\s*普通话/i, /Microsoft.*Chinese/i, /zh-CN/i];
+    for (const pat of preferred) {
+      const found = voices.find((v) => pat.test(v.name) || (pat.source === 'zh-CN' && /^zh[-_]?cn/i.test(v.lang)));
+      if (found) return found;
+    }
+    return voices.find((v) => /^zh/i.test(v.lang)) || null;
+  }
+
+  function stopSpeaking() {
+    if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
+    setMasterDuck(false);
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {}
+  }
+
+  function speak(text, options) {
+    const opts = options || {};
+    const content = String(text || '').trim();
+    if (!content) return false;
+    if (!enabled || (!voiceEnabled && !opts.force)) return false;
+    if (typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+      return false;
+    }
+    try {
+      stopSpeaking();
+      const utter = new window.SpeechSynthesisUtterance(content);
+      utter.lang = 'zh-CN';
+      utter.rate = opts.rate || 1.0;
+      utter.pitch = opts.pitch || 1.1;
+      utter.volume = 1.0;
+      const v = pickZhVoice();
+      if (v) utter.voice = v;
+
+      utter.onstart = () => setMasterDuck(true);
+      const restore = () => {
+        if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
+        setMasterDuck(false);
+      };
+      utter.onend = restore;
+      utter.onerror = restore;
+      // Fallback in case WebView / browser misses onend event
+      duckTimer = setTimeout(restore, Math.max(4500, content.length * 360));
+
+      window.speechSynthesis.speak(utter);
+      return true;
+    } catch {
+      setMasterDuck(false);
+      return false;
+    }
+  }
+
+  function toggleVoice() {
+    voiceEnabled = !voiceEnabled;
+    try { localStorage.setItem(VOICE_STORAGE_KEY, voiceEnabled ? '1' : '0'); } catch {}
+    if (!voiceEnabled) stopSpeaking();
+    else speak('语音播报已开启！');
+    notifyState();
+    return voiceEnabled;
+  }
+
   window.RichmanSound = {
     isEnabled: () => enabled,
+    isVoiceEnabled: () => voiceEnabled,
     getState,
     onStateChange: (cb) => { if (typeof cb === 'function') stateListeners.push(cb); },
     toggle: function () {
       enabled = !enabled;
       try { localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0'); } catch {}
+      if (!enabled) stopSpeaking();
       notifyState();
       if (enabled) {
         unlock().then(() => playEventSound('chime'));
       }
       return enabled;
     },
+    toggleVoice,
+    speak,
+    stopSpeaking,
     unlock,
     playCityTheme,
     playDiceRoll,

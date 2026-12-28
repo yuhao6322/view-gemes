@@ -3,31 +3,55 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>大富翁大屏端 · 城市环游（40格多端版）</title>
+<title>积木大富翁 · 中国微缩城（合家欢大屏版）</title>
 <style>
   :root {
-    --bg: #efe5d4; --bg2: #dfd0b6; --card: #fffdf8; --border: #cabaa1;
-    --center: #faf4e8; --tile-b: #d8ccb8; --ink: #2b241c; --muted: #6c6052;
-    --accent: #d94f3d; --shadow: 0 10px 30px rgba(45, 32, 16, 0.14);
+    --wood-line: #6b4423;
+    --wood-shadow: #916136;
+    --ink: #3f2b1b;
+    --muted: #785d44;
+    --cream: #fffdf7;
+    --block-bg: #fffaf0;
+    --coral: #ff6f6f;
+    --coral-dark: #d14747;
+    --sunny: #ffd24d;
+    --sunny-dark: #c99416;
+    --blue: #4a90e2;
+    --blue-dark: #2c65ad;
+    --mint: #45c28d;
+    --mint-dark: #258e62;
+    --purple: #9c7ce8;
+    --purple-dark: #6c4db8;
   }
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   input, textarea { user-select: text; -webkit-user-select: text; }
   html, body {
     margin: 0; height: 100%; overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-family: "Fredoka", "Hiragino Maru Gothic ProN", "PingFang SC", "Microsoft YaHei Rounded", "Microsoft YaHei", sans-serif;
     color: var(--ink);
-    background: radial-gradient(circle at 20% 15%, #f7f0e3, var(--bg) 60%, var(--bg2));
+    background:
+      radial-gradient(ellipse at 42% 38%, rgba(255, 246, 224, 0.55) 0%, transparent 62%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(145, 97, 54, 0.055) 0px,
+        rgba(145, 97, 54, 0.055) 3px,
+        transparent 3px,
+        transparent 34px
+      ),
+      linear-gradient(155deg, #f5dec0 0%, #eac79c 52%, #dfb482 100%);
   }
   button:focus-visible, input:focus-visible, .tv-focusable:focus-visible {
-    outline: 3.5px solid #2f6fed;
+    outline: 3.5px solid #ffd24d;
     outline-offset: 2px;
   }
+
   .screen-shell {
+    position: relative; z-index: 2;
     height: 100vh;
-    padding: clamp(12px, 1.8vh, 22px) clamp(16px, 2vw, 28px);
+    padding: clamp(8px, 1.3vh, 16px) clamp(10px, 1.4vw, 22px) clamp(13px, 1.9vh, 20px);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 500px);
-    gap: clamp(14px, 1.6vw, 24px);
+    grid-template-columns: minmax(0, 1fr) clamp(282px, 23.5vw, 430px);
+    gap: clamp(10px, 1.3vw, 20px);
     align-items: stretch;
   }
   .board-wrap {
@@ -35,180 +59,330 @@
   }
   .board-stage {
     position: relative;
-    height: calc(100vh - clamp(24px, 3.6vh, 44px));
-    width: min(calc((100vh - clamp(24px, 3.6vh, 44px)) * 1.18), 100%);
+    height: 100%;
+    width: min(calc((100vh - clamp(21px, 3.2vh, 36px)) * 1.24), 100%);
     max-height: 100%;
-    background: linear-gradient(145deg, #fffdf9, #f5ecdc);
-    border: 3px solid #bfa57b;
+    background: linear-gradient(155deg, #fff6e2 0%, #f5dfb8 100%);
+    border: 4px solid var(--wood-line);
     border-radius: clamp(16px, 2vmin, 24px);
-    padding: clamp(7px, 1vmin, 12px);
-    box-shadow: 0 14px 40px rgba(45, 32, 16, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 2px rgba(217, 178, 102, 0.25);
+    padding: clamp(6px, 0.85vmin, 10px);
+    box-shadow: 0 8px 0 var(--wood-shadow), 0 18px 34px rgba(72, 43, 18, 0.28), inset 0 3px 0 rgba(255, 255, 255, 0.88);
   }
   .board-grid {
     width: 100%; height: 100%; display: grid;
-    grid-template-columns: 1.32fr repeat(9, 1fr) 1.32fr;
-    grid-template-rows: 1.32fr repeat(9, 1fr) 1.32fr; gap: clamp(2.5px, 0.4vmin, 5px);
+    grid-template-columns: 1.26fr repeat(9, 1fr) 1.26fr;
+    grid-template-rows: 1.26fr repeat(9, 1fr) 1.26fr;
+    gap: clamp(2.5px, 0.4vmin, 5px);
   }
+
+  /* Macaron Toy-Block Tiles */
   .tile {
-    background: linear-gradient(180deg, #ffffff, #fcf8ef);
-    border: 1.5px solid var(--tile-b); border-radius: clamp(6px, 0.8vmin, 10px);
+    background: linear-gradient(180deg, #ffffff 0%, var(--block-bg) 100%);
+    border: 2px solid #8a623c;
+    border-radius: clamp(7px, 0.9vmin, 11px);
     display: flex; flex-direction: column; overflow: hidden; position: relative; text-align: center;
-    box-shadow: 0 2px 0 rgba(168, 148, 118, 0.35);
-    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+    box-shadow: 0 3px 0 rgba(107, 68, 35, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.25s ease, filter 0.25s ease;
   }
   body.demo-active .tile { cursor: pointer; }
   body.demo-active .tile:hover {
-    transform: translateY(-3px) scale(1.05);
+    transform: translateY(-3px) scale(1.06);
     z-index: 12;
-    border-color: #d94f3d;
-    box-shadow: 0 8px 18px rgba(45, 32, 16, 0.22);
+    border-color: var(--coral);
+    box-shadow: 0 6px 0 rgba(107, 68, 35, 0.3);
   }
   body.demo-active .tile:active { transform: translateY(0) scale(0.98); }
-  .tile-strip { height: 18%; min-height: 7px; color: #fff; font-size: clamp(7px, 0.8vmin, 10px); font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .tile-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1px 2px; gap: 0px; min-height: 0; overflow: hidden; }
-  .tile-landmark { display: flex; align-items: center; justify-content: center; width: 100%; height: clamp(14px, 2.5vmin, 28px); flex-shrink: 0; }
-  .tile-landmark svg { width: auto; height: 100%; max-width: 92%; display: block; }
-  .tile-name { font-size: clamp(8.5px, 1.18vmin, 14px); font-weight: 800; line-height: 1.08; white-space: nowrap; }
-  .tile-price { font-size: clamp(7.5px, 0.92vmin, 11.5px); color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.05; }
-  .tile-lv { position: absolute; bottom: 1px; right: 2px; font-size: clamp(8px, 1.05vmin, 13px); }
-  .tile-dot { position: absolute; top: 2px; right: 2px; width: clamp(6px, 0.85vmin, 10px); height: clamp(6px, 0.85vmin, 10px); border-radius: 50%; border: 1.5px solid #fff; }
-  @keyframes landPulse {
-    0%, 100% { box-shadow: 0 0 0 2px rgba(242, 183, 5, 0.9), 0 0 12px rgba(242, 183, 5, 0.45); }
-    50% { box-shadow: 0 0 0 4px rgba(217, 79, 61, 0.95), 0 0 20px rgba(217, 79, 61, 0.55); }
-  }
-  .tile.landed { z-index: 8; border-color: #e5a000 !important; animation: landPulse 1.4s ease-in-out infinite; }
-  .btn-row-3 { display: grid; grid-template-columns: 1fr auto auto; gap: 7px; margin-top: 10px; }
-  .scene-card {
+
+  /* Toy-block top color bar with subtle stud dots; houses & owner dot stay inside! */
+  .tile-strip {
     position: relative;
-    width: min(94%, 640px); border-radius: clamp(14px, 2vmin, 22px);
-    border: 2px solid rgba(191, 165, 123, 0.65); padding: clamp(11px, 1.7vmin, 20px) clamp(13px, 2.1vmin, 24px);
-    display: flex; align-items: center; gap: clamp(12px, 2vmin, 22px);
-    text-align: left;
-    box-shadow: 0 12px 30px rgba(45, 32, 16, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    transition: background 0.35s ease;
+    height: 22%; min-height: 10px; color: #fff; font-size: clamp(7px, 0.8vmin, 10px); font-weight: 900;
+    border-bottom: 1.5px solid rgba(107, 68, 35, 0.35);
+    display: flex; align-items: center; justify-content: flex-start; padding: 0 3px; flex-shrink: 0;
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.38) 2px, transparent 2.6px);
+    background-size: 10px 10px;
+    background-position: center;
   }
-  @keyframes scenePop {
-    0% { opacity: 0.35; transform: scale(0.88) translateY(10px); }
-    65% { opacity: 1; transform: scale(1.03) translateY(-2px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  .scene-card.pop { animation: scenePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  @keyframes tokenBounce {
-    0% { transform: translate(-50%, -50%) scale(1.25, 0.78); }
-    40% { transform: translate(-50%, -78%) scale(0.9, 1.15); }
-    72% { transform: translate(-50%, -46%) scale(1.12, 0.88); }
-    100% { transform: translate(-50%, -50%) scale(1, 1); }
-  }
-  .token.bounce { animation: tokenBounce 0.46s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  @keyframes floatPop {
-    0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
-    20% { opacity: 1; transform: translate(-50%, -12px) scale(1.08); }
-    80% { opacity: 1; transform: translate(-50%, -34px) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -52px) scale(0.95); }
-  }
-  .float-pop {
-    position: absolute; left: 50%; top: 38%; z-index: 40; pointer-events: none;
-    padding: 5px 14px; border-radius: 999px; font-weight: 900;
-    font-size: clamp(13px, 1.8vmin, 19px); color: #fff;
-    background: linear-gradient(135deg, #d94f3d, #e5931a);
-    box-shadow: 0 6px 16px rgba(217, 79, 61, 0.35);
-    animation: floatPop 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  .tile-lv {
+    font-size: clamp(7px, 0.82vmin, 10px); line-height: 1;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
     white-space: nowrap;
   }
-  @keyframes sparkleBurst {
-    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.2); }
+  .tile-dot {
+    position: absolute; top: 50%; right: 3px; transform: translateY(-50%);
+    width: clamp(6px, 0.8vmin, 9px); height: clamp(6px, 0.8vmin, 9px);
+    border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
   }
-  .sparkle-dot {
-    position: absolute; left: 50%; top: 48%; width: 9px; height: 9px; border-radius: 50%;
-    pointer-events: none; z-index: 35;
-    animation: sparkleBurst 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  .tile-body {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 1px 1px; gap: 0; min-height: 0; overflow: hidden;
   }
+  .tile-landmark {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    height: clamp(12px, 2.25vmin, 25px); flex-shrink: 0;
+  }
+  .tile-landmark svg { width: auto; height: 100%; max-width: 90%; display: block; }
+  .tile-name {
+    font-size: clamp(7.5px, 1.04vmin, 13px); font-weight: 900; line-height: 1.08;
+    white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--ink);
+  }
+  .tile-price {
+    font-size: clamp(6.5px, 0.82vmin, 10.5px); color: var(--muted); font-weight: 800;
+    font-variant-numeric: tabular-nums; line-height: 1.05; white-space: nowrap;
+  }
+
+  @keyframes landPulse {
+    0%, 100% { box-shadow: 0 0 0 3px #ffd24d, 0 0 14px rgba(255, 210, 77, 0.78); }
+    50% { box-shadow: 0 0 0 4px #ff6f6f, 0 0 22px rgba(255, 111, 111, 0.78); }
+  }
+  .tile.landed { z-index: 9; border-color: var(--coral) !important; animation: landPulse 1.3s ease-in-out infinite; }
+  @keyframes routePulse {
+    0%, 100% { box-shadow: 0 0 0 2.5px #3898ec, 0 0 14px rgba(56, 152, 236, 0.75); transform: scale(1.03); }
+    50% { box-shadow: 0 0 0 4.5px #5bb8f0, 0 0 22px rgba(91, 184, 240, 0.92); transform: scale(1.06); }
+  }
+  .tile.route-dim { opacity: 0.44; filter: saturate(0.55); }
+  .tile.route-target {
+    opacity: 1 !important; filter: none !important; z-index: 11;
+    background: linear-gradient(180deg, #e5f5ff 0%, #fffdf7 100%) !important;
+    border-color: #2b7cd3 !important; border-width: 2.5px !important;
+    animation: routePulse 1.15s ease-in-out infinite;
+  }
+  .tile.route-target::after {
+    content: '直达'; position: absolute; top: 1px; left: 2px;
+    background: #2b7cd3; color: #fff; font-size: clamp(6.5px, 0.72vmin, 8.5px); font-weight: 900;
+    padding: 0 3px; border-radius: 4px; line-height: 1.3; z-index: 4;
+    border: 1px solid #fff;
+  }
+  .tile.step-trail {
+    z-index: 7; border-color: var(--sunny-dark) !important;
+    box-shadow: 0 0 0 3px rgba(255, 210, 77, 0.88), 0 0 16px rgba(255, 210, 77, 0.55);
+    transform: scale(1.04);
+  }
+
+  /* Center Toy-Block Play Mat */
+  .board-center {
+    position: relative;
+    grid-column: 2 / 11; grid-row: 2 / 11;
+    background:
+      radial-gradient(circle, rgba(163, 199, 174, 0.22) 2px, transparent 2.5px),
+      radial-gradient(circle at 50% 24%, #ffffff 0%, #fffbf0 62%, #eef7eb 100%);
+    background-size: 22px 22px, 100% 100%;
+    border: 3px dashed #c8a27a;
+    border-radius: clamp(12px, 1.6vmin, 20px);
+    padding: clamp(7px, 1.2vmin, 14px) clamp(9px, 1.4vmin, 16px);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+    min-width: 0; min-height: 0; overflow: hidden; gap: clamp(4px, 0.8vmin, 9px);
+    box-shadow: inset 0 3px 12px rgba(107, 68, 35, 0.08);
+  }
+  .center-header {
+    display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; flex-shrink: 0;
+  }
+  .tv-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 11px; border-radius: 999px;
+    background: var(--sunny); border: 2px solid var(--wood-line); color: var(--ink);
+    font-size: clamp(9.5px, 1.1vmin, 12.5px); font-weight: 900;
+    box-shadow: 0 2px 0 rgba(107, 68, 35, 0.25);
+  }
+  .tv-title {
+    font-size: clamp(16px, 2.75vmin, 34px); font-weight: 900; letter-spacing: 1.5px; margin: 0;
+    color: var(--ink);
+    text-shadow: 2px 2px 0 #ffe38f;
+    line-height: 1.12;
+  }
+
+  /* Demo Preview Bar */
   .demo-bar {
-    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px;
-    padding: 6px 10px; border-radius: 999px;
-    background: rgba(255, 245, 214, 0.96); border: 1.5px solid #e2be67;
-    box-shadow: 0 4px 12px rgba(45, 32, 16, 0.1); z-index: 25;
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px;
+    padding: 3px 7px; border-radius: 14px;
+    background: rgba(255, 253, 247, 0.94); border: 2px solid var(--wood-line);
+    box-shadow: 0 3px 0 rgba(107, 68, 35, 0.18); z-index: 25;
   }
   .demo-chip {
-    border: none; border-radius: 999px; padding: 5px 11px;
-    font-size: clamp(11px, 1.25vmin, 13px); font-weight: 800; cursor: pointer;
-    background: #fff; color: var(--ink); border: 1px solid #d5c198;
-    transition: transform 0.12s ease, background 0.12s ease;
+    border: 2px solid var(--wood-line); border-radius: 10px; padding: 2.5px 8px;
+    font-size: clamp(9.5px, 1.08vmin, 12px); font-weight: 900; cursor: pointer;
+    background: #fff; color: var(--ink);
+    box-shadow: 0 2px 0 rgba(107, 68, 35, 0.22);
+    transition: transform 0.1s ease;
   }
-  .demo-chip:hover { transform: scale(1.04); background: #fff9eb; }
-  .demo-chip.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .demo-chip.nanjing { background: #2f6fed; color: #fff; border-color: #2f6fed; }
-  .btn-demo {
-    margin-top: 8px; width: 100%; border: none; border-radius: 10px;
-    background: linear-gradient(135deg, #2f6fed, #5c4fe0); color: #fff;
-    padding: clamp(7px, 1vmin, 10px) 12px; font-size: clamp(12px, 1.35vmin, 14.5px); font-weight: 800; cursor: pointer;
-    box-shadow: 0 3px 10px rgba(47, 111, 237, 0.25);
-    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  .demo-chip:hover { transform: translateY(-1px); background: #fff7dc; }
+  .demo-chip:active { transform: translateY(1px); box-shadow: 0 0 0; }
+  .demo-chip.primary { background: var(--coral); color: #fff; }
+  .demo-chip.rail { background: var(--blue); color: #fff; }
+  .demo-chip.zhengzhou { background: #ff9e4f; color: #fff; }
+  .demo-chip.nanjing { background: var(--purple); color: #fff; }
+
+  /* Center Lobby QR Card */
+  .room-banner {
+    background: #fff; border: 3px solid var(--wood-line); border-radius: clamp(14px, 1.8vmin, 20px);
+    padding: clamp(10px, 1.5vmin, 18px) clamp(12px, 1.9vmin, 22px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(10px, 1.8vmin, 22px);
+    max-width: 96%; min-width: 0;
+    box-shadow: 0 5px 0 rgba(107, 68, 35, 0.2);
   }
-  .btn-demo:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(47, 111, 237, 0.34); }
-  .btn-demo.active { background: linear-gradient(135deg, #d94f3d, #c43c2c); }
+  .qr-frame {
+    width: clamp(120px, 19vh, 210px); height: clamp(120px, 19vh, 210px);
+    padding: 6px; background: #fff; border: 3px solid var(--wood-line); border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-shadow: 0 4px 0 rgba(107, 68, 35, 0.16);
+  }
+  .qr-frame img { width: 100%; height: 100%; display: block; border-radius: 6px; image-rendering: pixelated; }
+  .room-info { text-align: left; min-width: 0; max-width: 320px; }
+  .room-code {
+    font-size: clamp(25px, 4.4vmin, 50px); font-weight: 900; letter-spacing: clamp(3px, 0.6vmin, 7px);
+    color: var(--coral); font-variant-numeric: tabular-nums; line-height: 1.06; margin: 4px 0;
+    text-shadow: 2px 2px 0 #ffe38f;
+  }
+  .join-url { font-size: clamp(10px, 1.15vmin, 13px); color: var(--muted); font-weight: 700; word-break: break-all; margin-top: 3px; }
+  .lobby-players-center { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; margin-top: 7px; }
+  .player-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 10px;
+    background: var(--cream); border: 2px solid var(--pc, var(--wood-line));
+    font-size: clamp(11px, 1.35vmin, 14.5px); font-weight: 900;
+    box-shadow: 0 2px 0 rgba(107, 68, 35, 0.15);
+  }
+
+  /* Game Stage: Postcard + Transit Selector + 3D Dice Row */
+  .game-stage {
+    width: 100%; flex: 1; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: clamp(5px, 0.85vmin, 9px);
+  }
+  .scene-card {
+    position: relative;
+    width: min(96%, 640px); border-radius: clamp(14px, 1.8vmin, 20px);
+    border: 3px solid var(--wood-line);
+    padding: clamp(8px, 1.2vmin, 14px) clamp(10px, 1.5vmin, 17px);
+    display: flex; align-items: center; gap: clamp(9px, 1.5vmin, 16px);
+    text-align: left;
+    box-shadow: 0 5px 0 rgba(107, 68, 35, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+    transition: background 0.3s ease;
+    flex-shrink: 1;
+  }
+  /* Auto-compact postcard when transit panel is visible so all 5 stations + dice fit cleanly */
+  body.transit-open .scene-card { padding: 6px 10px; gap: 9px; }
+  body.transit-open .scene-art { width: clamp(48px, 7.6vmin, 82px); height: clamp(40px, 6.4vmin, 68px); }
+  body.transit-open .scene-kid-tip { display: none !important; }
+  body.transit-open .scene-spot { font-size: clamp(12.5px, 1.75vmin, 18.5px); }
+  body.transit-open .scene-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.transit-open .game-stage { gap: 5px; }
+  body.transit-open .dice-stage-row { padding: 3px 10px; }
+  body.transit-open .dice-row { --die-size: clamp(34px, 5vmin, 52px); padding: 2px 3px 4px; }
+
+  @keyframes scenePop {
+    0% { opacity: 0.3; transform: scale(0.9) translateY(6px); }
+    65% { opacity: 1; transform: scale(1.02) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .scene-card.pop { animation: scenePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .scene-art {
-    width: clamp(68px, 11.5vmin, 124px); height: clamp(54px, 8.8vmin, 96px);
-    border-radius: 12px; background: rgba(255, 253, 248, 0.85);
-    border: 1.5px solid rgba(43, 36, 28, 0.12);
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 6px;
-    color: var(--scene-col, #d94f3d);
+    width: clamp(62px, 9.8vmin, 108px); height: clamp(52px, 8vmin, 88px);
+    border-radius: 13px; background: #fff;
+    border: 2.5px solid var(--wood-line);
+    box-shadow: 0 3px 0 rgba(107, 68, 35, 0.18);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 5px;
+    color: var(--scene-col, #ff6f6f);
   }
   .scene-art svg { width: 100%; height: 100%; display: block; }
-  .scene-art-emoji { font-size: clamp(32px, 5.2vmin, 54px); line-height: 1; }
+  .scene-art-emoji { font-size: clamp(28px, 4.6vmin, 48px); line-height: 1; }
   .scene-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
-  .scene-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .scene-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .scene-badge {
-    font-size: clamp(10px, 1.15vmin, 12.5px); font-weight: 800; padding: 2px 8px;
-    border-radius: 999px; background: rgba(43, 36, 28, 0.08); color: var(--ink);
+    font-size: clamp(9.5px, 1.05vmin, 12px); font-weight: 900; padding: 1.5px 8px;
+    border-radius: 8px; background: #fff; border: 1.5px solid var(--wood-line); color: var(--ink);
   }
+  .scene-badge.transit { background: var(--blue); color: #fff; }
   .scene-player {
-    font-size: clamp(10px, 1.15vmin, 12.5px); font-weight: 800; padding: 2px 8px;
-    border-radius: 999px; color: #fff;
+    font-size: clamp(9.5px, 1.05vmin, 12px); font-weight: 900; padding: 1.5px 8px;
+    border-radius: 8px; color: #fff; border: 1.5px solid var(--wood-line);
   }
-  .scene-spot { font-size: clamp(15px, 2.3vmin, 25px); font-weight: 900; color: var(--ink); line-height: 1.18; }
-  .scene-sub { font-size: clamp(11px, 1.35vmin, 14.5px); color: var(--muted); line-height: 1.35; }
+  .scene-spot { font-size: clamp(14px, 2.05vmin, 22px); font-weight: 900; color: var(--ink); line-height: 1.16; }
+  .scene-sub { font-size: clamp(10.5px, 1.2vmin, 13px); color: #5b432e; font-weight: 700; line-height: 1.28; }
+  .scene-kid-tip {
+    font-size: clamp(9.5px, 1.08vmin, 12px); font-weight: 800; color: #6e4500;
+    background: rgba(255, 245, 194, 0.94); border: 1.5px solid #dfa924;
+    border-radius: 8px; padding: 3px 8px; line-height: 1.26;
+  }
+  .scene-footer-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 1px;
+  }
   .scene-sound {
-    display: inline-flex; align-items: center; gap: 5px;
-    font-size: clamp(10px, 1.15vmin, 12.5px); font-weight: 700; color: #7a4f04; margin-top: 2px;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: clamp(9px, 1.04vmin, 11.5px); font-weight: 800; color: var(--muted);
   }
+  .btn-replay-voice {
+    border: 2px solid var(--wood-line); border-radius: 10px;
+    background: var(--sunny); color: var(--ink);
+    padding: 2px 9px; font-size: clamp(9.5px, 1.05vmin, 12px); font-weight: 900;
+    cursor: pointer; box-shadow: 0 2px 0 rgba(107, 68, 35, 0.25);
+    white-space: nowrap;
+  }
+  .btn-replay-voice:hover { background: #ffe075; }
+  .btn-replay-voice:active { transform: translateY(1px); box-shadow: 0 0 0; }
+
+  /* Transit Route Panel (strictly along-the-line destinations) */
+  .transit-panel {
+    width: min(96%, 640px);
+    border-radius: 14px;
+    background: linear-gradient(135deg, #e0f3ff, #f5fbff);
+    border: 2.5px solid var(--blue);
+    box-shadow: 0 4px 0 rgba(44, 101, 173, 0.25);
+    padding: 6px 10px;
+    display: flex; flex-direction: column; gap: 5px; align-items: center;
+    flex-shrink: 0;
+  }
+  .transit-title {
+    font-size: clamp(10px, 1.15vmin, 13px); font-weight: 900; color: #1b5294;
+  }
+  .transit-pills {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px;
+  }
+  .transit-dest-btn {
+    border: 2px solid var(--wood-line); border-radius: 10px;
+    background: #fff; color: var(--ink);
+    padding: 3px 10px; font-size: clamp(10.5px, 1.18vmin, 13px); font-weight: 900;
+    cursor: pointer; box-shadow: 0 2.5px 0 rgba(107, 68, 35, 0.25);
+    transition: transform 0.1s ease, background 0.1s ease;
+  }
+  .transit-dest-btn:hover { background: var(--sunny); transform: translateY(-1px); }
+  .transit-dest-btn:active { transform: translateY(1px); box-shadow: 0 0 0; }
+  .transit-dest-tag {
+    border: 2px solid var(--blue); border-radius: 10px;
+    background: #fff; color: #1b5294;
+    padding: 2px 9px; font-size: clamp(10px, 1.12vmin, 12.5px); font-weight: 900;
+  }
+
   /* True 3D Six-Sided Cube Dice */
   .dice-stage-row {
-    display: flex; align-items: center; justify-content: center; gap: clamp(16px, 2.8vmin, 34px);
-    width: min(94%, 640px); padding: clamp(4px, 0.8vmin, 10px) clamp(10px, 1.8vmin, 20px);
-    border-radius: 16px;
-    background: rgba(255, 253, 248, 0.72);
-    border: 1.5px solid rgba(203, 185, 155, 0.65);
-    box-shadow: inset 0 2px 10px rgba(130, 100, 60, 0.08);
+    display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vmin, 24px);
+    width: min(96%, 640px); padding: clamp(4px, 0.65vmin, 8px) clamp(10px, 1.4vmin, 16px);
+    border-radius: 15px;
+    background: rgba(255, 253, 247, 0.92);
+    border: 2.5px solid var(--wood-line);
+    box-shadow: 0 4px 0 rgba(107, 68, 35, 0.18);
+    flex-shrink: 0;
   }
   .dice-row {
-    --die-size: clamp(48px, 7.2vmin, 72px);
+    --die-size: clamp(40px, 5.8vmin, 62px);
     --die-half: calc(var(--die-size) / 2);
-    display: flex; align-items: center; gap: clamp(14px, 2.2vmin, 26px);
-    justify-content: center; flex-shrink: 0; padding: 6px 4px 10px;
+    display: flex; align-items: center; gap: clamp(10px, 1.8vmin, 20px);
+    justify-content: center; flex-shrink: 0; padding: 3px 3px 6px;
   }
-  .die-scene {
-    position: relative; width: var(--die-size); height: var(--die-size);
-    perspective: 720px;
-  }
+  .die-scene { position: relative; width: var(--die-size); height: var(--die-size); perspective: 720px; }
   .die-shadow {
-    position: absolute; left: 50%; bottom: -8px; width: 88%; height: 14px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(45, 32, 16, 0.32), transparent 72%);
-    transform: translateX(-50%) scale(1);
-    pointer-events: none;
+    position: absolute; left: 50%; bottom: -6px; width: 88%; height: 11px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(107, 68, 35, 0.32), transparent 72%);
+    transform: translateX(-50%) scale(1); pointer-events: none;
   }
-  .die-bounce {
-    width: 100%; height: 100%; transform-style: preserve-3d;
-  }
+  .die-bounce { width: 100%; height: 100%; transform-style: preserve-3d; }
   @keyframes dieArcBounce {
     0%   { transform: translateY(0) scale(1); }
-    24%  { transform: translateY(-44px) scale(1.07); }
+    24%  { transform: translateY(-38px) scale(1.07); }
     52%  { transform: translateY(0) scale(1.05, 0.94); }
-    69%  { transform: translateY(-18px) scale(1.02); }
+    69%  { transform: translateY(-15px) scale(1.02); }
     84%  { transform: translateY(0) scale(1.02, 0.97); }
-    93%  { transform: translateY(-6px) scale(1); }
+    93%  { transform: translateY(-5px) scale(1); }
     100% { transform: translateY(0) scale(1); }
   }
   @keyframes dieShadowPulse {
@@ -223,20 +397,19 @@
   .die-bounce.rolling { animation: dieArcBounce 1.25s cubic-bezier(0.28, 0.72, 0.34, 1); }
   .die-shadow.rolling { animation: dieShadowPulse 1.25s cubic-bezier(0.28, 0.72, 0.34, 1); }
   .die-cube {
-    position: relative; width: 100%; height: 100%;
-    transform-style: preserve-3d;
+    position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
     transition: transform 1.28s cubic-bezier(0.16, 0.88, 0.24, 1);
   }
   .die-face {
     position: absolute; width: var(--die-size); height: var(--die-size);
-    border-radius: calc(var(--die-size) * 0.19);
-    background: linear-gradient(155deg, #fffdf9 0%, #f1e6d2 100%);
-    border: 1.5px solid #c5b190;
+    border-radius: calc(var(--die-size) * 0.22);
+    background: linear-gradient(155deg, #ffffff 0%, #fff2d1 100%);
+    border: 2.5px solid var(--wood-line);
     padding: calc(var(--die-size) * 0.13);
     display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
     align-items: center; justify-items: center;
     backface-visibility: hidden;
-    box-shadow: inset 0 2px 5px rgba(255,255,255,0.92), inset 0 -2px 5px rgba(155,130,90,0.22);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.95), inset 0 -2px 4px rgba(173, 121, 56, 0.22);
   }
   .die-face.f1 { transform: translateZ(var(--die-half)); }
   .die-face.f6 { transform: rotateY(180deg) translateZ(var(--die-half)); }
@@ -245,35 +418,35 @@
   .die-face.f3 { transform: rotateX(90deg) translateZ(var(--die-half)); }
   .die-face.f4 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
   .die-pip {
-    width: calc(var(--die-size) * 0.19); height: calc(var(--die-size) * 0.19);
-    border-radius: 50%; background: radial-gradient(circle at 35% 32%, #4a4035, #1e1913);
-    box-shadow: inset 0 1.5px 2px rgba(0,0,0,0.55);
+    width: calc(var(--die-size) * 0.2); height: calc(var(--die-size) * 0.2);
+    border-radius: 50%; background: radial-gradient(circle at 35% 32%, #6e4d30, #382311);
   }
-  .die-pip.red {
-    background: radial-gradient(circle at 35% 32%, #f06552, #b82c1d);
-    box-shadow: inset 0 1.5px 2px rgba(90,15,5,0.45);
-  }
+  .die-pip.red { background: radial-gradient(circle at 35% 32%, #ff8a84, #d63631); }
   .die-pip.off { opacity: 0; }
   .action-panel {
-    flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 4px;
-    border-left: 1.5px dashed #d5c3a6; padding-left: clamp(10px, 1.6vmin, 18px);
+    flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 2px;
+    border-left: 2px dashed #d4b490; padding-left: clamp(8px, 1.3vmin, 14px);
   }
-  .action-headline {
-    font-size: clamp(13px, 1.8vmin, 20px); font-weight: 900; color: var(--ink); line-height: 1.2;
+  .action-headline { font-size: clamp(12px, 1.55vmin, 17.5px); font-weight: 900; color: var(--ink); line-height: 1.2; }
+  .action-feed { display: flex; flex-direction: column; gap: 2px; font-size: clamp(9.5px, 1.1vmin, 12px); color: var(--muted); font-weight: 700; line-height: 1.26; }
+  .action-feed-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .action-feed-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid var(--wood-line); }
+
+  /* Tokens & Non-overlapping Top Float Pop */
+  .tokens-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
+  .token {
+    position: absolute; width: clamp(19px, 2.55vmin, 29px); height: clamp(19px, 2.55vmin, 29px); border-radius: 50%;
+    border: 2.5px solid #fff; color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(10px, 1.45vmin, 15.5px); transform: translate(-50%, -50%);
+    transition: left 0.25s ease, top 0.25s ease;
+    box-shadow: 0 0 0 1.5px var(--wood-line), 0 3px 6px rgba(72, 43, 18, 0.34);
   }
-  .action-feed {
-    display: flex; flex-direction: column; gap: 2px;
-    font-size: clamp(10.5px, 1.2vmin, 13px); color: var(--muted); line-height: 1.3;
-  }
-  .action-feed-item {
-    display: flex; align-items: center; gap: 5px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .action-feed-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-  .tile.step-trail {
-    z-index: 6; border-color: #f0b429 !important;
-    box-shadow: 0 0 0 2.5px rgba(240, 180, 41, 0.7), 0 0 14px rgba(240, 180, 41, 0.42);
-    transform: scale(1.03);
+  .token.active { box-shadow: 0 0 0 3.5px #ffd24d, 0 0 0 5px var(--wood-line), 0 5px 12px rgba(72, 43, 18, 0.38); z-index: 20; }
+  @keyframes tokenBounce {
+    0% { transform: translate(-50%, -50%) scale(1.25, 0.78); }
+    40% { transform: translate(-50%, -82%) scale(0.9, 1.15); }
+    72% { transform: translate(-50%, -45%) scale(1.12, 0.88); }
+    100% { transform: translate(-50%, -50%) scale(1, 1); }
   }
   @keyframes tokenHop {
     0%   { transform: translate(-50%, -50%) scale(1.18, 0.84); }
@@ -281,186 +454,148 @@
     78%  { transform: translate(-50%, -46%) scale(1.12, 0.88); }
     100% { transform: translate(-50%, -50%) scale(1, 1); }
   }
+  .token.bounce { animation: tokenBounce 0.46s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .token.hop { animation: tokenHop 0.22s ease-out; }
-  /* City Historical Ambient FX Layer */
-  .scene-fx-layer {
-    position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; border-radius: inherit;
+  @keyframes floatPop {
+    0% { opacity: 0; transform: translate(-50%, 6px) scale(0.76); }
+    18% { opacity: 1; transform: translate(-50%, 0px) scale(1.05); }
+    78% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
   }
-  .board-center > *:not(.scene-fx-layer):not(.float-pop):not(.sparkle-dot) { position: relative; z-index: 5; }
-  @keyframes fxRise {
-    0%   { opacity: 0; transform: translateY(20px) translateX(0) scale(0.7); }
-    20%  { opacity: 0.9; }
-    80%  { opacity: 0.75; }
-    100% { opacity: 0; transform: translateY(-280px) translateX(var(--drift, 18px)) scale(1.1); }
+  .float-pop {
+    position: absolute; left: 50%; top: 8px; z-index: 40; pointer-events: none;
+    padding: 4px 14px; border-radius: 999px; font-weight: 900;
+    font-size: clamp(11.5px, 1.45vmin, 16px); color: #fff;
+    border: 2px solid var(--wood-line);
+    background: linear-gradient(135deg, var(--coral), #ff9e4f);
+    box-shadow: 0 3px 0 rgba(107, 68, 35, 0.35);
+    animation: floatPop 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    white-space: nowrap;
   }
-  @keyframes fxFall {
-    0%   { opacity: 0; transform: translateY(-30px) translateX(0) rotate(0deg); }
-    15%  { opacity: 0.9; }
-    85%  { opacity: 0.7; }
-    100% { opacity: 0; transform: translateY(340px) translateX(var(--drift, 28px)) rotate(240deg); }
+  @keyframes sparkleBurst {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.2); }
   }
-  @keyframes fxWave {
-    0%   { opacity: 0.15; transform: translateX(-20px) scaleX(0.92); }
-    50%  { opacity: 0.45; transform: translateX(20px) scaleX(1.06); }
-    100% { opacity: 0; transform: translateX(48px) scaleX(1.12); }
+  .sparkle-dot {
+    position: absolute; left: 50%; top: 48%; width: 9px; height: 9px; border-radius: 3px;
+    border: 1.5px solid var(--wood-line);
+    pointer-events: none; z-index: 35;
+    animation: sparkleBurst 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  @keyframes fxNeon {
-    0%   { opacity: 0; transform: translateY(0) scaleY(0.4); }
-    35%  { opacity: 0.55; }
-    100% { opacity: 0; transform: translateY(-240px) scaleY(1.2); }
-  }
-  .fx-lantern {
-    position: absolute; bottom: -10px; width: 16px; height: 22px; border-radius: 7px 7px 9px 9px;
-    background: radial-gradient(circle at 50% 40%, #ffe699, #f07b2b 75%, #c94122);
-    box-shadow: 0 0 14px rgba(245, 140, 40, 0.7);
-    animation: fxRise var(--dur, 4.2s) ease-in-out forwards;
-  }
-  .fx-leaf {
-    position: absolute; top: -10px; width: 14px; height: 9px; border-radius: 90% 0 90% 0;
-    background: linear-gradient(135deg, #f3c65f, #d48224);
-    box-shadow: 0 2px 6px rgba(180, 110, 20, 0.25);
-    animation: fxFall var(--dur, 3.8s) ease-in-out forwards;
-  }
-  .fx-snow {
-    position: absolute; top: -10px; width: 9px; height: 9px; border-radius: 50%;
-    background: radial-gradient(circle, #ffffff 35%, #d6ecff 100%);
-    box-shadow: 0 0 8px rgba(160, 210, 255, 0.8);
-    animation: fxFall var(--dur, 4s) linear forwards;
-  }
-  .fx-petal {
-    position: absolute; top: -10px; width: 12px; height: 8px; border-radius: 60% 40% 60% 40%;
-    background: var(--pc, #81c784);
-    animation: fxFall var(--dur, 3.6s) ease-in-out forwards;
-  }
-  .fx-wave {
-    position: absolute; bottom: var(--by, 12%); left: -10%; width: 120%; height: 22px;
-    border-radius: 50%; border-top: 3px solid rgba(66, 156, 201, 0.55);
-    animation: fxWave var(--dur, 3.4s) ease-in-out forwards;
-  }
-  .fx-neon {
-    position: absolute; bottom: 0; width: 4px; height: 110px; border-radius: 999px;
-    background: linear-gradient(180deg, transparent, var(--nc, #40c4ff), #ffffff);
-    box-shadow: 0 0 12px var(--nc, #40c4ff);
-    animation: fxNeon var(--dur, 2.6s) ease-out forwards;
-  }
-  .fx-mist {
-    position: absolute; bottom: var(--by, 18%); left: var(--lx, 10%); width: 120px; height: 34px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(130, 205, 185, 0.36), transparent 70%);
-    animation: fxWave var(--dur, 4.2s) ease-in-out forwards;
-  }
-  .game-stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.1vmin, 12px); }
-  .board-center {
-    position: relative;
-    grid-column: 2 / 11; grid-row: 2 / 11;
-    background: radial-gradient(circle at 50% 26%, #fffef9, var(--center) 70%, #eadbc2);
-    border: 1.5px solid #d7c4a5; border-radius: clamp(12px, 1.6vmin, 20px); padding: clamp(12px, 2.2vmin, 28px);
-    display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
-    min-width: 0; min-height: 0; overflow: hidden; gap: clamp(6px, 1.2vmin, 14px);
-    box-shadow: inset 0 2px 18px rgba(154, 120, 74, 0.1);
-  }
-  .tv-title { font-size: clamp(20px, 3.6vmin, 44px); font-weight: 900; letter-spacing: 2px; margin: 0; }
-  .tv-badge {
-    display: inline-block; padding: clamp(3px, 0.5vmin, 6px) clamp(10px, 1.4vmin, 16px); border-radius: 999px;
-    background: #fff2d1; border: 1px solid #e6c675; color: #9c6509; font-size: clamp(11px, 1.3vmin, 15px); font-weight: 800;
-  }
-  .room-banner {
-    background: #fffdf8; border: 2px dashed #cbb794; border-radius: clamp(12px, 1.8vmin, 20px);
-    padding: clamp(10px, 1.8vmin, 22px) clamp(14px, 2.4vmin, 30px);
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(12px, 2.2vmin, 28px);
-    max-width: 96%; min-width: 0;
-  }
-  .qr-frame {
-    width: clamp(130px, 21vh, 230px); height: clamp(130px, 21vh, 230px);
-    padding: clamp(5px, 0.8vmin, 10px); background: #fff; border: 2px solid #e0d4c0; border-radius: 14px;
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    box-shadow: 0 4px 14px rgba(45,32,16,0.08);
-  }
-  .qr-frame img { width: 100%; height: 100%; display: block; border-radius: 6px; image-rendering: pixelated; }
-  .room-info { text-align: left; min-width: 0; max-width: 340px; }
-  .room-code { font-size: clamp(28px, 5vmin, 56px); font-weight: 900; letter-spacing: clamp(3px, 0.7vmin, 8px); color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.08; margin: clamp(3px, 0.6vmin, 8px) 0; }
-  .join-url { font-size: clamp(10px, 1.25vmin, 14px); color: var(--muted); word-break: break-all; margin-top: 4px; }
-  .lobby-players-center {
-    display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin-top: 8px;
-  }
-  .player-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 12px; border-radius: 999px;
-    background: #fffdf8; border: 2px solid var(--pc, #cabaa1);
-    font-size: clamp(12px, 1.5vmin, 16px); font-weight: 800;
-    box-shadow: 0 2px 6px rgba(45,32,16,0.08);
-  }
-  .side-qr { display: flex; align-items: center; gap: 12px; }
-  .side-qr img { width: clamp(68px, 9vmin, 96px); height: clamp(68px, 9vmin, 96px); border-radius: 8px; border: 1.5px solid #dfd1b8; background: #fff; padding: 3px; flex-shrink: 0; image-rendering: pixelated; }
-  .btn-row-2 { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
-  .btn-new-room {
-    width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
-    background: #fff; color: var(--ink); padding: clamp(7px, 1vmin, 10px) 12px; font-size: clamp(12px, 1.4vmin, 15px); font-weight: 800; cursor: pointer;
-  }
-  .btn-new-room:hover { background: #f8f3e9; }
-  .btn-gear {
-    border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink);
-    padding: clamp(7px, 1vmin, 10px) 12px; font-size: clamp(12px, 1.4vmin, 15px); font-weight: 800; cursor: pointer;
-  }
-  .btn-gear:hover { background: #f8f3e9; }
-  .hidden { display: none !important; }
-  .spot-banner { font-size: clamp(15px, 2.2vmin, 26px); font-weight: 900; color: var(--ink); }
-  .tokens-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
-  .token {
-    position: absolute; width: clamp(19px, 2.6vmin, 30px); height: clamp(19px, 2.6vmin, 30px); border-radius: 50%;
-    border: 2px solid #fff; color: #fff; display: flex; align-items: center; justify-content: center;
-    font-size: clamp(10px, 1.45vmin, 16px); transform: translate(-50%, -50%); transition: left 0.25s ease, top 0.25s ease;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.34);
-  }
-  .token.active { box-shadow: 0 0 0 4px rgba(255, 212, 82, 0.95), 0 5px 12px rgba(0,0,0,0.38); z-index: 20; }
 
-  /* Right Sidebar (TV Info Column) */
-  .sidebar { height: 100%; display: flex; flex-direction: column; gap: clamp(10px, 1.4vh, 16px); min-height: 0; }
+  /* City Historical Ambient FX Layer */
+  .scene-fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; border-radius: inherit; }
+  .board-center > *:not(.scene-fx-layer):not(.float-pop):not(.sparkle-dot) { position: relative; z-index: 5; }
+  @keyframes fxRise { 0% { opacity: 0; transform: translateY(20px) translateX(0) scale(0.7); } 20% { opacity: 0.9; } 80% { opacity: 0.78; } 100% { opacity: 0; transform: translateY(-280px) translateX(var(--drift, 18px)) scale(1.1); } }
+  @keyframes fxFall { 0% { opacity: 0; transform: translateY(-30px) translateX(0) rotate(0deg); } 15% { opacity: 0.92; } 85% { opacity: 0.72; } 100% { opacity: 0; transform: translateY(340px) translateX(var(--drift, 28px)) rotate(240deg); } }
+  @keyframes fxWave { 0% { opacity: 0.16; transform: translateX(-20px) scaleX(0.92); } 50% { opacity: 0.5; transform: translateX(20px) scaleX(1.06); } 100% { opacity: 0; transform: translateX(48px) scaleX(1.12); } }
+  @keyframes fxNeon { 0% { opacity: 0; transform: translateY(0) scaleY(0.4); } 35% { opacity: 0.55; } 100% { opacity: 0; transform: translateY(-240px) scaleY(1.2); } }
+  .fx-lantern { position: absolute; bottom: -10px; width: 16px; height: 22px; border-radius: 7px 7px 9px 9px; background: radial-gradient(circle at 50% 40%, #ffe699, #ff7b2b 75%, #e13d22); box-shadow: 0 0 14px rgba(255, 140, 40, 0.7); animation: fxRise var(--dur, 4.2s) ease-in-out forwards; }
+  .fx-leaf { position: absolute; top: -10px; width: 14px; height: 9px; border-radius: 90% 0 90% 0; background: linear-gradient(135deg, #ffe066, #ff9f1c); animation: fxFall var(--dur, 3.8s) ease-in-out forwards; }
+  .fx-snow { position: absolute; top: -10px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle, #ffffff 35%, #b8e4ff 100%); box-shadow: 0 0 8px rgba(130, 200, 255, 0.85); animation: fxFall var(--dur, 4s) linear forwards; }
+  .fx-petal { position: absolute; top: -10px; width: 12px; height: 8px; border-radius: 60% 40% 60% 40%; background: var(--pc, #81c784); animation: fxFall var(--dur, 3.6s) ease-in-out forwards; }
+  .fx-wave { position: absolute; bottom: var(--by, 12%); left: -10%; width: 120%; height: 22px; border-radius: 50%; border-top: 3px solid rgba(74, 144, 226, 0.55); animation: fxWave var(--dur, 3.4s) ease-in-out forwards; }
+  .fx-neon { position: absolute; bottom: 0; width: 5px; height: 110px; border-radius: 999px; background: linear-gradient(180deg, transparent, var(--nc, #5bb8f0), #ffffff); animation: fxNeon var(--dur, 2.6s) ease-out forwards; }
+  .fx-mist { position: absolute; bottom: var(--by, 18%); left: var(--lx, 10%); width: 120px; height: 34px; border-radius: 50%; background: radial-gradient(circle, rgba(100, 210, 180, 0.36), transparent 70%); animation: fxWave var(--dur, 4.2s) ease-in-out forwards; }
+
+  /* Right Sidebar (Wooden-Edge Toy-Block Panels) */
+  .sidebar { height: 100%; display: flex; flex-direction: column; gap: clamp(8px, 1.2vh, 13px); min-height: 0; }
   .panel {
-    background: rgba(255,253,248,0.95); border: 1.5px solid var(--border); border-radius: clamp(12px, 1.6vmin, 18px);
-    padding: clamp(12px, 1.6vmin, 18px) clamp(14px, 1.8vmin, 20px); box-shadow: 0 2px 10px rgba(45,32,16,0.08);
+    background: var(--cream); border: 3px solid var(--wood-line); border-radius: clamp(14px, 1.7vmin, 18px);
+    padding: clamp(9px, 1.3vmin, 14px) clamp(11px, 1.5vmin, 16px);
+    box-shadow: 0 5px 0 rgba(107, 68, 35, 0.24), inset 0 2px 0 #fff;
   }
-  .panel-title { font-size: clamp(13px, 1.6vmin, 17px); font-weight: 900; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .panel-title {
+    font-size: clamp(12.5px, 1.48vmin, 16px); font-weight: 900; margin-bottom: 6px; color: var(--ink);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .side-qr { display: flex; align-items: center; gap: 9px; }
+  .side-qr img {
+    width: clamp(60px, 8vmin, 86px); height: clamp(60px, 8vmin, 86px); border-radius: 10px;
+    border: 2.5px solid var(--wood-line); background: #fff; padding: 3px; flex-shrink: 0; image-rendering: pixelated;
+  }
+  .btn-row-4 { display: grid; grid-template-columns: 1fr auto auto auto; gap: 5px; margin-top: 8px; }
+  .btn-new-room {
+    width: 100%; border: 2.5px solid var(--wood-line); border-radius: 11px;
+    background: var(--sunny); color: var(--ink);
+    padding: clamp(5px, 0.8vmin, 8px) 7px; font-size: clamp(11px, 1.24vmin, 13.5px); font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 var(--sunny-dark); white-space: nowrap;
+  }
+  .btn-new-room:hover { background: #ffe075; }
+  .btn-new-room:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--sunny-dark); }
+  .btn-gear {
+    border: 2.5px solid var(--wood-line); border-radius: 11px; background: #fff; color: var(--ink);
+    padding: clamp(5px, 0.8vmin, 8px) 8px; font-size: clamp(11.5px, 1.3vmin, 14px); font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(107, 68, 35, 0.25);
+  }
+  .btn-gear:hover { background: #fff7e0; }
+  .btn-gear:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(107, 68, 35, 0.25); }
+  .btn-demo {
+    margin-top: 7px; width: 100%; border: 2.5px solid var(--wood-line); border-radius: 12px;
+    background: linear-gradient(180deg, #6ab4f5, var(--blue)); color: #fff;
+    padding: clamp(6px, 0.85vmin, 9px) 9px; font-size: clamp(11px, 1.25vmin, 13.5px); font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 0 var(--blue-dark);
+    transition: transform 0.1s ease;
+  }
+  .btn-demo:hover { filter: brightness(1.05); }
+  .btn-demo:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--blue-dark); }
+  .btn-demo.active { background: linear-gradient(180deg, #ff8d8a, var(--coral)); box-shadow: 0 4px 0 var(--coral-dark); }
   .watch-row { display: flex; gap: 6px; }
   .watch-row input {
-    flex: 1; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 8px;
-    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; min-width: 0;
+    flex: 1; padding: 6px 9px; border: 2.5px solid var(--wood-line); border-radius: 10px;
+    font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; min-width: 0; background: #fff;
   }
   .watch-row button {
-    border: none; border-radius: 8px; background: var(--accent); color: #fff;
-    padding: 0 12px; font-size: 13px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    border: 2.5px solid var(--wood-line); border-radius: 10px; background: var(--mint); color: #fff;
+    padding: 0 11px; font-size: 12.5px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 3px 0 var(--mint-dark);
   }
   .rank-card {
-    background: #f8f3e9; border-radius: 12px; padding: clamp(8px, 1.2vmin, 13px) clamp(10px, 1.4vmin, 14px); margin-bottom: 8px;
-    border-left: 5px solid var(--pc, #888); display: flex; justify-content: space-between; align-items: center;
-    font-size: clamp(13px, 1.6vmin, 17px);
+    background: #fff; border: 2px solid var(--wood-line); border-radius: 11px;
+    padding: clamp(6px, 1vmin, 10px) clamp(8px, 1.2vmin, 12px); margin-bottom: 5px;
+    border-left: 7px solid var(--pc, #888); display: flex; justify-content: space-between; align-items: center;
+    font-size: clamp(12px, 1.42vmin, 15px);
+    box-shadow: 0 2px 0 rgba(107, 68, 35, 0.14);
   }
-  .rank-card.active { background: #fff3d1; box-shadow: 0 3px 10px rgba(201,138,30,0.18); }
+  .rank-card.active { background: #fff6cf; }
   .log-panel { flex: 1; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
-  .log-list { flex: 1; overflow-y: auto; font-size: clamp(12.5px, 1.5vmin, 16px); line-height: 1.55; }
-  .log-item { display: flex; gap: 8px; margin-bottom: 6px; }
-  .log-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
-  .status-pill { font-size: clamp(11px, 1.25vmin, 13px); font-weight: 700; color: var(--muted); white-space: nowrap; }
-  .readonly-note { font-size: clamp(11px, 1.3vmin, 14px); color: var(--muted); text-align: center; }
-  .sync-footer { padding: clamp(8px, 1.2vmin, 12px) clamp(12px, 1.5vmin, 16px); }
+  .log-list { flex: 1; overflow-y: auto; font-size: clamp(11.5px, 1.35vmin, 14.5px); line-height: 1.48; font-weight: 700; }
+  .log-item { display: flex; gap: 7px; margin-bottom: 5px; }
+  .log-dot { width: 8px; height: 8px; border-radius: 3px; margin-top: 6px; flex-shrink: 0; border: 1.5px solid var(--wood-line); }
+  .status-pill {
+    font-size: clamp(9.5px, 1.08vmin, 12px); font-weight: 900; color: var(--mint-dark);
+    background: #e2faef; border: 1.5px solid var(--mint-dark); padding: 1px 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .readonly-note {
+    font-size: clamp(9.5px, 1.1vmin, 12px); color: var(--muted); font-weight: 800; text-align: center; flex-shrink: 0;
+  }
+  .sync-footer { padding: clamp(6px, 0.9vmin, 9px) clamp(9px, 1.2vmin, 12px); }
+  .hidden { display: none !important; }
 
-  /* Settings Modal (TV Remote Friendly) */
+  /* Settings Modal */
   .modal-mask {
-    position: fixed; inset: 0; background: rgba(25, 19, 12, 0.56);
+    position: fixed; inset: 0; background: rgba(63, 43, 27, 0.52);
     display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
   }
   .modal-card {
-    width: min(520px, 100%); background: var(--card); border: 2px solid var(--border);
-    border-radius: 20px; padding: 22px 24px; box-shadow: 0 18px 48px rgba(0,0,0,0.3);
+    width: min(520px, 100%); background: var(--cream); border: 4px solid var(--wood-line);
+    border-radius: 22px; padding: 22px 24px; box-shadow: 0 9px 0 var(--wood-shadow), 0 24px 48px rgba(0,0,0,0.28);
   }
-  .modal-title { font-size: 20px; font-weight: 900; margin: 0 0 8px; }
-  .modal-desc { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+  .modal-title { font-size: 20px; font-weight: 900; margin: 0 0 8px; color: var(--ink); }
+  .modal-desc { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.55; font-weight: 700; }
   .modal-input {
-    width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px;
-    font-size: 14.5px; margin-bottom: 14px;
+    width: 100%; padding: 11px 13px; border: 2.5px solid var(--wood-line); border-radius: 12px;
+    font-size: 14.5px; margin-bottom: 14px; font-weight: 700;
   }
   .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-  .btn-primary { border: none; border-radius: 10px; background: var(--accent); color: #fff; padding: 10px 18px; font-weight: 800; cursor: pointer; }
-  .btn-secondary { border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink); padding: 10px 16px; font-weight: 800; cursor: pointer; }
+  .btn-primary {
+    border: 2.5px solid var(--wood-line); border-radius: 12px; background: var(--coral); color: #fff;
+    padding: 9px 18px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 var(--coral-dark);
+  }
+  .btn-secondary {
+    border: 2.5px solid var(--wood-line); border-radius: 12px; background: #fff; color: var(--ink);
+    padding: 9px 16px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 rgba(107,68,35,0.22);
+  }
 </style>
 </head>
 <body>
@@ -470,26 +605,29 @@
       <div id="boardGrid" class="board-grid">
         <div class="board-center">
           <div id="sceneFxLayer" class="scene-fx-layer"></div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-            <span id="platformBadge" class="tv-badge">📺 大屏只读观战模式</span>
-            <h1 class="tv-title" style="margin:0;">经典大富翁：城市环游</h1>
+          <div class="center-header">
+            <span id="platformBadge" class="tv-badge">🧱 积木微缩城 · 合家欢版</span>
+            <h1 class="tv-title">积木大富翁：环游中国</h1>
             <div id="demoBar" class="demo-bar hidden">
               <button id="demoTourBtn" class="demo-chip primary">▶ 自动巡游</button>
-              <button id="demoNanjingBtn" class="demo-chip nanjing">📍 连看南京4景点</button>
-              <span style="font-size:clamp(10.5px,1.2vmin,12.5px);font-weight:700;color:#7a4f04;">点击任意格子体验地标与音效</span>
+              <button id="demoJinghuBtn" class="demo-chip rail">🚄 试坐京沪高铁</button>
+              <button id="demoZhengzhouBtn" class="demo-chip zhengzhou">📍 郑州二七广场</button>
+              <button id="demoNanjingBtn" class="demo-chip nanjing">📍 南京4景点</button>
               <button id="demoExitBtn" class="demo-chip">退出预览</button>
             </div>
           </div>
+
           <div id="lobbyQrBox" class="room-banner">
             <div class="qr-frame"><img id="centerQr" alt="扫码加入房间" /></div>
             <div class="room-info">
-              <div style="font-size:clamp(12px,1.5vmin,16px);color:var(--muted);font-weight:800;">微信 / 手机相机扫码免注册直接进房</div>
+              <div style="font-size:clamp(11px,1.35vmin,14.5px);color:var(--muted);font-weight:900;">手机微信/相机扫码 · 免注册直接开玩</div>
               <div id="tvRoomCode" class="room-code">------</div>
-              <div id="tvRound" style="font-size:clamp(12.5px,1.6vmin,17px);color:var(--ink);font-weight:800;">正在自动创建房间…</div>
+              <div id="tvRound" style="font-size:clamp(12px,1.45vmin,15.5px);color:var(--ink);font-weight:900;">正在自动创建房间…</div>
               <div id="tvJoinUrl" class="join-url"></div>
               <div id="lobbyPlayersCenter" class="lobby-players-center"></div>
             </div>
           </div>
+
           <div id="gameStatusBox" class="game-stage">
             <div id="sceneCard" class="scene-card hidden">
               <div id="sceneArt" class="scene-art"></div>
@@ -497,26 +635,33 @@
                 <div class="scene-top">
                   <span id="sceneCityBadge" class="scene-badge"></span>
                   <span id="sceneSpotBadge" class="scene-badge hidden"></span>
+                  <span id="sceneTransitBadge" class="scene-badge transit hidden"></span>
                   <span id="scenePlayerBadge" class="scene-player"></span>
                 </div>
                 <div id="sceneSpotName" class="scene-spot"></div>
                 <div id="sceneSpotSub" class="scene-sub"></div>
-                <div id="sceneSoundTag" class="scene-sound"></div>
+                <div id="sceneKidTip" class="scene-kid-tip hidden"></div>
+                <div class="scene-footer-row">
+                  <div id="sceneSoundTag" class="scene-sound"></div>
+                  <button id="replayVoiceBtn" class="btn-replay-voice" type="button">🔊 再听一遍介绍</button>
+                </div>
               </div>
             </div>
+
+            <div id="transitPanel" class="transit-panel hidden">
+              <div id="transitTitle" class="transit-title"></div>
+              <div id="transitPills" class="transit-pills"></div>
+            </div>
+
             <div class="dice-stage-row">
               <div class="dice-row">
                 <div class="die-scene">
                   <div id="d1Shadow" class="die-shadow"></div>
-                  <div id="d1Bounce" class="die-bounce">
-                    <div id="d1" class="die-cube"></div>
-                  </div>
+                  <div id="d1Bounce" class="die-bounce"><div id="d1" class="die-cube"></div></div>
                 </div>
                 <div class="die-scene">
                   <div id="d2Shadow" class="die-shadow"></div>
-                  <div id="d2Bounce" class="die-bounce">
-                    <div id="d2" class="die-cube"></div>
-                  </div>
+                  <div id="d2Bounce" class="die-bounce"><div id="d2" class="die-cube"></div></div>
                 </div>
               </div>
               <div class="action-panel">
@@ -525,7 +670,8 @@
               </div>
             </div>
           </div>
-          <div class="readonly-note">客厅电视大屏展示端 · 手机扫码免注册即可开玩（内置本地服务，开箱即用）</div>
+
+          <div id="lobbyFootnote" class="readonly-note">客厅积木桌游大屏 · 到站语音讲故事 · 京沪/京广高铁仅直达沿线城市</div>
         </div>
       </div>
       <div id="tokensLayer" class="tokens-layer"></div>
@@ -540,26 +686,27 @@
       </div>
       <div id="sideQrBox" class="side-qr hidden">
         <img id="sideQr" alt="房间二维码" />
-        <div style="min-width:0;font-size:clamp(12px,1.35vmin,14px);color:var(--muted);line-height:1.45;">
-          <div>房间号：<strong id="sideRoomCode" style="color:var(--accent);font-size:clamp(15px,1.8vmin,20px);letter-spacing:2px;"></strong></div>
-          <div id="sideJoinUrl" style="overflow-wrap:anywhere;margin-top:3px;font-size:clamp(9.5px,1.02vmin,11.5px);"></div>
+        <div style="min-width:0;font-size:clamp(11px,1.25vmin,13px);color:var(--muted);line-height:1.45;font-weight:700;">
+          <div>房间号：<strong id="sideRoomCode" style="color:var(--coral);font-size:clamp(14.5px,1.7vmin,18.5px);letter-spacing:2px;"></strong></div>
+          <div id="sideJoinUrl" style="overflow-wrap:anywhere;margin-top:2px;font-size:clamp(9px,0.98vmin,11px);"></div>
         </div>
       </div>
-      <div class="btn-row-3">
-        <button id="newRoomBtn" class="btn-new-room tv-focusable">＋ 新建扫码房间</button>
+      <div class="btn-row-4">
+        <button id="newRoomBtn" class="btn-new-room tv-focusable">＋ 新建房间</button>
+        <button id="voiceToggleBtn" class="btn-gear tv-focusable" title="开关语音播报">🗣️</button>
         <button id="soundToggleBtn" class="btn-gear tv-focusable" title="开关音效">🔊</button>
         <button id="settingsBtn" class="btn-gear tv-focusable" title="服务设置">⚙️</button>
       </div>
-      <button id="demoModeBtn" class="btn-demo tv-focusable">🎬 演示预览（点任意格子看景点/听音效）</button>
+      <button id="demoModeBtn" class="btn-demo tv-focusable">🎬 演示预览（听城市播报 / 坐京沪高铁）</button>
     </div>
 
     <div class="panel">
-      <div class="panel-title">🏆 实时总资产排行</div>
-      <div id="rankList" style="font-size:clamp(12.5px,1.5vmin,15px);color:var(--muted);">暂无玩家</div>
+      <div class="panel-title">🏆 小富翁排行榜</div>
+      <div id="rankList" style="font-size:clamp(11.5px,1.35vmin,14px);color:var(--muted);font-weight:700;">暂无玩家</div>
     </div>
 
     <div class="panel log-panel">
-      <div class="panel-title">📜 实时行程记录</div>
+      <div class="panel-title">📜 积木旅行日记</div>
       <div id="logList" class="log-list"></div>
     </div>
 
@@ -572,7 +719,7 @@
   </aside>
 </div>
 
-<!-- Optional Server Settings Modal (Default: built-in local server) -->
+<!-- Optional Server Settings Modal -->
 <div id="serverSettingsModal" class="modal-mask hidden">
   <div class="modal-card">
     <h2 class="modal-title">⚙️ 服务连接设置</h2>
@@ -599,54 +746,38 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => '¥' + Math.round(n).toLocaleString('zh-CN');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
   let transport = null, tiles = [], groups = {}, snapshot = null, realSnapshot = null;
   let lastQrCode = '', lastQrUrl = '', remoteJoinBaseUrl = '';
   let lastDiceSeq = 0, lastLandingSeq = 0, lastEventSeq = 0;
   let demoActive = false, demoVisits = {}, demoTourTimer = null, demoTourIdx = 0;
   let tokenBouncePlayerId = null, tokenHopPlayerId = null;
-  let displayedPos = {}; // playerId -> rendered tile index for step-by-step hopping
+  let displayedPos = {};
   let animRunId = 0, diceAnimTimer = null;
+  let currentVoiceText = '';
+  let activeTransitStationId = null;
 
-  const DIE_PIPS = {
-    1: [4],
-    2: [0, 8],
-    3: [0, 4, 8],
-    4: [0, 2, 6, 8],
-    5: [0, 2, 4, 6, 8],
-    6: [0, 2, 3, 5, 6, 8]
-  };
-
-  // Exact face orientations for rotateX(rx) rotateY(ry) CSS transform order
+  const DIE_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   const DIE_FACE_ROT = {
-    1: { x: 0, y: 0 },
-    6: { x: 0, y: 180 },
-    2: { x: 0, y: -90 },
-    5: { x: 0, y: 90 },
-    3: { x: -90, y: 0 },
-    4: { x: 90, y: 0 }
+    1: { x: 0, y: 0 }, 6: { x: 0, y: 180 },
+    2: { x: 0, y: -90 }, 5: { x: 0, y: 90 },
+    3: { x: -90, y: 0 }, 4: { x: 90, y: 0 }
   };
-  const dieSpinState = {
-    d1: { baseX: 0, baseY: 0, val: 1 },
-    d2: { baseX: 0, baseY: 0, val: 6 }
-  };
+  const dieSpinState = { d1: { baseX: 0, baseY: 0, val: 1 }, d2: { baseX: 0, baseY: 0, val: 6 } };
 
   function buildPipGrid(val) {
     const active = DIE_PIPS[val] || DIE_PIPS[1];
     const isRed = val === 1 || val === 4;
     let html = '';
     for (let i = 0; i < 9; i++) {
-      html += active.includes(i)
-        ? `<span class="die-pip${isRed ? ' red' : ''}"></span>`
-        : '<span class="die-pip off"></span>';
+      html += active.includes(i) ? `<span class="die-pip${isRed ? ' red' : ''}"></span>` : '<span class="die-pip off"></span>';
     }
     return html;
   }
-
   function initDieCube(el) {
     if (!el) return;
-    el.innerHTML = [1, 2, 3, 4, 5, 6]
-      .map((f) => `<div class="die-face f${f}" data-face="${f}">${buildPipGrid(f)}</div>`)
-      .join('');
+    el.innerHTML = [1, 2, 3, 4, 5, 6].map((f) => `<div class="die-face f${f}" data-face="${f}">${buildPipGrid(f)}</div>`).join('');
   }
   initDieCube($('d1'));
   initDieCube($('d2'));
@@ -671,7 +802,67 @@
     const feed = $('centerActionFeed');
     if (!feed) return;
     const items = (logs || []).slice(0, 2);
-    feed.innerHTML = items.map((l) => `<div class="action-feed-item"><span class="action-feed-dot" style="background:${l.color || '#8b7d6b'};"></span><span>${l.text}</span></div>`).join('');
+    feed.innerHTML = items.map((l) => `<div class="action-feed-item"><span class="action-feed-dot" style="background:${esc(l.color || '#4a90e2')};"></span><span>${esc(l.text)}</span></div>`).join('');
+  }
+
+  function clearTransitHighlight() {
+    activeTransitStationId = null;
+    document.body.classList.remove('transit-open');
+    $('transitPanel').classList.add('hidden');
+    $('boardGrid').querySelectorAll('.tile.route-target, .tile.route-dim').forEach((n) => {
+      n.classList.remove('route-target', 'route-dim');
+    });
+  }
+
+  function showTransitRoute(stationTile, isInteractiveDemo) {
+    if (!stationTile || stationTile.type !== 'station' || !Array.isArray(stationTile.lineCities) || !stationTile.lineCities.length) {
+      clearTransitHighlight();
+      return;
+    }
+    activeTransitStationId = stationTile.id;
+    document.body.classList.add('transit-open');
+    const allowedSet = new Set(stationTile.lineCities);
+    $('boardGrid').querySelectorAll('.tile').forEach((n) => {
+      const id = Number(n.dataset.id);
+      if (id === stationTile.id) {
+        n.classList.remove('route-target', 'route-dim');
+      } else if (allowedSet.has(id)) {
+        n.classList.add('route-target');
+        n.classList.remove('route-dim');
+      } else {
+        n.classList.remove('route-target');
+        n.classList.add('route-dim');
+      }
+    });
+
+    const destTiles = stationTile.lineCities.map((id) => tiles[id]).filter(Boolean);
+    const fee = stationTile.ticketFee || 300;
+    const icon = stationTile.icon || '🚄';
+    $('transitTitle').textContent = isInteractiveDemo
+      ? `${icon} ${stationTile.routeLabel || stationTile.name} · 仅直达沿线 ${destTiles.length} 城（点站名出发 · ${fmt(fee)}）`
+      : `${icon} ${stationTile.routeLabel || stationTile.name} · 仅直达沿线 ${destTiles.length} 城（${fmt(fee)} · 请在手机选择）`;
+
+    const pills = $('transitPills');
+    pills.innerHTML = '';
+    destTiles.forEach((dt) => {
+      const gColor = (groups[dt.group] && groups[dt.group].color) || '#4a90e2';
+      if (isInteractiveDemo) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'transit-dest-btn';
+        btn.style.borderColor = gColor;
+        btn.textContent = `${icon} ${dt.name}`;
+        btn.addEventListener('click', () => demoRideTransit(stationTile, dt.id));
+        pills.appendChild(btn);
+      } else {
+        const span = document.createElement('span');
+        span.className = 'transit-dest-tag';
+        span.style.borderColor = gColor;
+        span.textContent = dt.name;
+        pills.appendChild(span);
+      }
+    });
+    $('transitPanel').classList.remove('hidden');
   }
 
   function spawnCityFx(fxType) {
@@ -681,8 +872,7 @@
     if (!fxType || fxType === 'none') return;
     if (fxType === 'lanterns') {
       for (let i = 0; i < 10; i++) {
-        const el = document.createElement('span');
-        el.className = 'fx-lantern';
+        const el = document.createElement('span'); el.className = 'fx-lantern';
         el.style.left = `${8 + Math.random() * 84}%`;
         el.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 60)}px`);
         el.style.setProperty('--dur', `${(3.2 + Math.random() * 1.8).toFixed(2)}s`);
@@ -691,8 +881,7 @@
       }
     } else if (fxType === 'golden_leaves') {
       for (let i = 0; i < 14; i++) {
-        const el = document.createElement('span');
-        el.className = 'fx-leaf';
+        const el = document.createElement('span'); el.className = 'fx-leaf';
         el.style.left = `${4 + Math.random() * 92}%`;
         el.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 90)}px`);
         el.style.setProperty('--dur', `${(3.0 + Math.random() * 1.8).toFixed(2)}s`);
@@ -701,8 +890,7 @@
       }
     } else if (fxType === 'snowflakes') {
       for (let i = 0; i < 20; i++) {
-        const el = document.createElement('span');
-        el.className = 'fx-snow';
+        const el = document.createElement('span'); el.className = 'fx-snow';
         el.style.left = `${2 + Math.random() * 96}%`;
         el.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 70)}px`);
         el.style.setProperty('--dur', `${(3.2 + Math.random() * 1.6).toFixed(2)}s`);
@@ -711,18 +899,16 @@
       }
     } else if (fxType === 'ocean_waves') {
       [8, 16, 24].forEach((by, i) => {
-        const el = document.createElement('span');
-        el.className = 'fx-wave';
+        const el = document.createElement('span'); el.className = 'fx-wave';
         el.style.setProperty('--by', `${by}%`);
         el.style.setProperty('--dur', `${(2.8 + i * 0.5).toFixed(2)}s`);
         el.style.animationDelay = `${(i * 0.25).toFixed(2)}s`;
         layer.appendChild(el);
       });
     } else if (fxType === 'neon_skyline') {
-      const cols = ['#40c4ff', '#ff6ec7', '#7c4dff', '#00e5ff', '#ffd54f'];
+      const cols = ['#5bb8f0', '#f282a8', '#9c7ce8', '#39b8ab', '#ffd24d'];
       for (let i = 0; i < 12; i++) {
-        const el = document.createElement('span');
-        el.className = 'fx-neon';
+        const el = document.createElement('span'); el.className = 'fx-neon';
         el.style.left = `${6 + i * 8}%`;
         el.style.setProperty('--nc', cols[i % cols.length]);
         el.style.setProperty('--dur', `${(2.0 + Math.random() * 1.2).toFixed(2)}s`);
@@ -731,8 +917,7 @@
       }
     } else if (fxType === 'lotus_mist') {
       for (let i = 0; i < 6; i++) {
-        const el = document.createElement('span');
-        el.className = 'fx-mist';
+        const el = document.createElement('span'); el.className = 'fx-mist';
         el.style.setProperty('--by', `${10 + i * 9}%`);
         el.style.setProperty('--lx', `${5 + Math.random() * 68}%`);
         el.style.setProperty('--dur', `${(3.6 + Math.random() * 1.2).toFixed(2)}s`);
@@ -740,8 +925,7 @@
         layer.appendChild(el);
       }
       for (let i = 0; i < 6; i++) {
-        const p = document.createElement('span');
-        p.className = 'fx-petal';
+        const p = document.createElement('span'); p.className = 'fx-petal';
         p.style.left = `${10 + Math.random() * 80}%`;
         p.style.setProperty('--pc', i % 2 === 0 ? '#f48fb1' : '#80cbc4');
         p.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 60)}px`);
@@ -751,8 +935,7 @@
       }
     } else if (fxType === 'bamboo_petals') {
       for (let i = 0; i < 12; i++) {
-        const p = document.createElement('span');
-        p.className = 'fx-petal';
+        const p = document.createElement('span'); p.className = 'fx-petal';
         p.style.left = `${6 + Math.random() * 88}%`;
         p.style.setProperty('--pc', i % 3 === 0 ? '#f48fb1' : '#81c784');
         p.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 80)}px`);
@@ -763,42 +946,33 @@
     }
   }
 
-  function sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
-  }
+  function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
   function animateDiceRoll(finalD1, finalD2, myRunId) {
     return new Promise((resolve) => {
       if (diceAnimTimer) { clearTimeout(diceAnimTimer); diceAnimTimer = null; }
       if (window.RichmanSound) window.RichmanSound.playDiceRoll();
-
       const spinDie = (key, val, extraTurnsX, extraTurnsY) => {
-        const cube = $(key);
-        const bounce = $(`${key}Bounce`);
-        const shadow = $(`${key}Shadow`);
+        const cube = $(key), bounce = $(`${key}Bounce`), shadow = $(`${key}Shadow`);
         const st = dieSpinState[key];
         const v = Math.max(1, Math.min(6, Number(val) || 1));
         const target = DIE_FACE_ROT[v];
         st.baseX += extraTurnsX * 360;
         st.baseY += extraTurnsY * 360;
         st.val = v;
-
         bounce.classList.remove('rolling');
         shadow.classList.remove('rolling');
         void bounce.offsetWidth;
         bounce.classList.add('rolling');
         shadow.classList.add('rolling');
-
         cube.style.transform = `rotateX(${st.baseX + target.x}deg) rotateY(${st.baseY + target.y}deg)`;
       };
-
       spinDie('d1', finalD1, 2, 3);
       spinDie('d2', finalD2, 3, 2);
-
       diceAnimTimer = setTimeout(() => {
         diceAnimTimer = null;
         if (myRunId !== animRunId) return resolve(false);
-        showFloatPop(`🎲 ${finalD1} + ${finalD2} = ${finalD1 + finalD2} 点！`, 'linear-gradient(135deg,#2b241c,#5e4b36)');
+        showFloatPop(`🎲 ${finalD1} + ${finalD2} = ${finalD1 + finalD2} 点！`, 'linear-gradient(135deg,#ff9e4f,#ff6f6f)');
         setTimeout(() => resolve(myRunId === animRunId), 260);
       }, 1300);
     });
@@ -819,7 +993,7 @@
         setTimeout(() => tileEl.classList.remove('step-trail'), 280);
       }
       if (curPos === 0 && i < steps) {
-        showFloatPop('🚩 经过起点 +¥2,000！', 'linear-gradient(135deg,#e5931a,#d94f3d)');
+        showFloatPop('🚩 经过起点 +¥2,000！', 'linear-gradient(135deg,#ffd24d,#ff6f6f)');
         if (window.RichmanSound) window.RichmanSound.playEventSound('go');
       } else if (window.RichmanSound) {
         window.RichmanSound.playStep(i);
@@ -836,6 +1010,7 @@
     const sceneCard = $('sceneCard');
     if (!landing) {
       sceneCard.classList.add('hidden');
+      clearTransitHighlight();
       return;
     }
     const tile = tiles[landing.tileId];
@@ -843,7 +1018,7 @@
     if (!scene) return;
     sceneCard.classList.remove('hidden');
     sceneCard.style.background = scene.bg;
-    const gColor = (tile && tile.group && groups[tile.group]) ? groups[tile.group].color : '#d94f3d';
+    const gColor = (tile && tile.group && groups[tile.group]) ? groups[tile.group].color : '#ff6f6f';
     $('sceneArt').style.setProperty('--scene-col', gColor);
     $('sceneArt').innerHTML = scene.svg ? scene.svg : `<span class="scene-art-emoji">${scene.emoji}</span>`;
     $('sceneCityBadge').textContent = scene.isCity ? `📍 ${scene.cityName}` : `✨ ${scene.cityName}`;
@@ -853,15 +1028,36 @@
     } else {
       $('sceneSpotBadge').classList.add('hidden');
     }
+    if (landing.viaTransit) {
+      $('sceneTransitBadge').textContent = `🚄 乘${landing.viaTransit}直达`;
+      $('sceneTransitBadge').classList.remove('hidden');
+    } else {
+      $('sceneTransitBadge').classList.add('hidden');
+    }
     $('scenePlayerBadge').textContent = `${landing.playerAvatar || '🚗'} ${landing.playerName} 到达`;
-    $('scenePlayerBadge').style.background = landing.playerColor || '#d94f3d';
+    $('scenePlayerBadge').style.background = landing.playerColor || '#4a90e2';
     $('sceneSpotName').textContent = scene.spotName;
     $('sceneSpotSub').textContent = scene.subtitle;
-    $('sceneSoundTag').textContent = `🎵 特色音效：${scene.soundLabel}${landing.passedGo ? ' · 经过起点 +¥2,000' : ''}`;
+    if (scene.kidTip) {
+      $('sceneKidTip').textContent = `💡 小知识：${scene.kidTip}`;
+      $('sceneKidTip').classList.remove('hidden');
+    } else {
+      $('sceneKidTip').classList.add('hidden');
+    }
+    $('sceneSoundTag').textContent = `🎵 ${scene.soundLabel}${landing.passedGo ? ' · 经过起点 +¥2,000' : ''}`;
+    currentVoiceText = scene.voiceText || `${scene.cityName}到了！${scene.spotName}到了！`;
 
     $('boardGrid').querySelectorAll('.tile.landed').forEach((n) => n.classList.remove('landed'));
     const landedEl = $('boardGrid').querySelector(`.tile[data-id="${landing.tileId}"]`);
     if (landedEl) landedEl.classList.add('landed');
+
+    const pa = snapshot && snapshot.pendingAction;
+    const hasLiveTransit = !demoActive && pa && pa.tileId === tile.id && (pa.type === 'transit' || (pa.type === 'buy' && pa.transitOptions));
+    if (tile && tile.type === 'station' && (demoActive || hasLiveTransit)) {
+      showTransitRoute(tile, demoActive);
+    } else {
+      clearTransitHighlight();
+    }
 
     if (isNew) {
       tokenBouncePlayerId = landing.playerId;
@@ -871,25 +1067,30 @@
       sceneCard.classList.add('pop');
       spawnCityFx(scene.fx);
       spawnSparkles(document.querySelector('.board-center'), gColor, scene.isCity ? 12 : 8);
-      showFloatPop(scene.isCity ? `📍 ${scene.spotName}` : scene.spotName, `linear-gradient(135deg, ${gColor}, #e5931a)`);
+      const popLabel = landing.viaTransit
+        ? `🚄 乘${landing.viaTransit}直达 ${scene.cityName}！`
+        : (scene.isCity ? `📍 ${scene.spotName}` : scene.spotName);
+      showFloatPop(popLabel, `linear-gradient(135deg, ${gColor}, #ff9e4f)`);
       if (window.RichmanSound) {
         if (scene.soundKind === 'city') window.RichmanSound.playCityTheme(scene.soundTheme);
         else window.RichmanSound.playEventSound(scene.soundTheme);
+        setTimeout(() => {
+          if (window.RichmanSound && currentVoiceText) window.RichmanSound.speak(currentVoiceText);
+        }, 380);
         if (landing.outcome === 'paid_rent') {
-          setTimeout(() => window.RichmanSound.playEventSound('rent'), 620);
+          setTimeout(() => window.RichmanSound.playEventSound('rent'), 760);
         }
       }
     }
   }
 
-  const DEMO_TOUR_SEQ = [27, 27, 27, 27, 37, 39, 1, 9, 0, 7, 5, 21, 24, 31];
+  const DEMO_TOUR_SEQ = [3, 27, 27, 27, 27, 5, 37, 39, 10, 1, 9, 0, 7, 21, 24, 31];
 
   function spawnSparkles(container, color, count) {
     if (!container) return;
-    const palette = [color || '#d94f3d', '#f4b400', '#2f6fed', '#169a68', '#ffffff'];
+    const palette = [color || '#ff6f6f', '#ffd24d', '#5bb8f0', '#45c28d', '#ffffff'];
     for (let i = 0; i < (count || 12); i++) {
-      const dot = document.createElement('span');
-      dot.className = 'sparkle-dot';
+      const dot = document.createElement('span'); dot.className = 'sparkle-dot';
       const angle = (Math.PI * 2 * i) / (count || 12) + (Math.random() - 0.5) * 0.3;
       const dist = 55 + Math.random() * 75;
       dot.style.background = palette[i % palette.length];
@@ -903,22 +1104,22 @@
   function showFloatPop(text, bg) {
     const center = document.querySelector('.board-center');
     if (!center) return;
-    const el = document.createElement('div');
-    el.className = 'float-pop';
+    center.querySelectorAll('.float-pop').forEach((n) => n.remove());
+    const el = document.createElement('div'); el.className = 'float-pop';
     el.textContent = text;
     if (bg) el.style.background = bg;
     center.appendChild(el);
     setTimeout(() => el.remove(), 1300);
   }
 
-  $('platformBadge').textContent = `📺 ${window.RichmanBridge.getPlatformLabel()} · 只读大屏`;
+  $('platformBadge').textContent = `🧱 ${window.RichmanBridge.getPlatformLabel()} · 积木微缩城`;
 
-  function updateSoundBtn() {
+  function updateAudioBtns() {
     if (!window.RichmanSound) return;
     const st = window.RichmanSound.getState ? window.RichmanSound.getState() : (window.RichmanSound.isEnabled() ? 'running' : 'muted');
     if (st === 'muted') {
       $('soundToggleBtn').textContent = '🔇';
-      $('soundToggleBtn').title = '已静音（点击开启音效）';
+      $('soundToggleBtn').title = '已静音（点击开启声音）';
     } else if (st === 'suspended') {
       $('soundToggleBtn').textContent = '🔈';
       $('soundToggleBtn').title = '点击任意处或此按钮解锁声音';
@@ -926,10 +1127,13 @@
       $('soundToggleBtn').textContent = '🔊';
       $('soundToggleBtn').title = '音效已开启（点击静音）';
     }
+    const vOn = window.RichmanSound.isVoiceEnabled ? window.RichmanSound.isVoiceEnabled() : true;
+    $('voiceToggleBtn').textContent = vOn ? '🗣️' : '🤐';
+    $('voiceToggleBtn').title = vOn ? '城市语音播报已开启（点击关闭）' : '城市语音播报已关闭（点击开启）';
   }
-  updateSoundBtn();
+  updateAudioBtns();
   if (window.RichmanSound && window.RichmanSound.onStateChange) {
-    window.RichmanSound.onStateChange(updateSoundBtn);
+    window.RichmanSound.onStateChange(updateAudioBtns);
   }
   $('soundToggleBtn').addEventListener('click', () => {
     if (!window.RichmanSound) return;
@@ -937,12 +1141,24 @@
     if (st === 'suspended') {
       window.RichmanSound.unlock().then(() => {
         window.RichmanSound.playEventSound('chime');
-        updateSoundBtn();
+        updateAudioBtns();
       });
     } else {
       window.RichmanSound.toggle();
-      updateSoundBtn();
+      updateAudioBtns();
     }
+  });
+  $('voiceToggleBtn').addEventListener('click', () => {
+    if (!window.RichmanSound || !window.RichmanSound.toggleVoice) return;
+    window.RichmanSound.unlock();
+    window.RichmanSound.toggleVoice();
+    updateAudioBtns();
+  });
+  $('replayVoiceBtn').addEventListener('click', () => {
+    if (!window.RichmanSound || !currentVoiceText) return;
+    window.RichmanSound.unlock().then(() => {
+      window.RichmanSound.speak(currentVoiceText, { force: true });
+    });
   });
 
   function updateQr(roomCode, joinUrl) {
@@ -992,9 +1208,7 @@
           }
         }
       },
-      (statusText) => {
-        $('wsStatus').textContent = statusText;
-      }
+      (statusText) => { $('wsStatus').textContent = statusText; }
     );
   }
 
@@ -1008,17 +1222,26 @@
       el.style.gridRow = String(t.row);
       el.style.gridColumn = String(t.col);
       if (t.type === 'city' || t.type === 'station' || t.type === 'utility') {
-        const g = groups[t.group] || { color: '#555' };
+        const g = groups[t.group] || { color: '#4a90e2' };
         const lmSvg = (t.type === 'city' && window.RichmanCityScenes) ? window.RichmanCityScenes.getTileLandmarkSvg(t.id) : '';
         const visualHtml = lmSvg
           ? `<div class="tile-landmark" style="color:${g.color};">${lmSvg}</div>`
-          : (t.icon ? `<div style="font-size:clamp(11px,1.5vmin,17px);line-height:1.1;">${t.icon}</div>` : '');
-        el.innerHTML = `<div class="tile-strip" style="background:${g.color};"></div><div class="tile-body">${visualHtml}<div class="tile-name">${t.name}</div><div class="tile-price">${fmt(t.price)}</div></div><div class="tile-lv"></div><div class="tile-dot" style="display:none;"></div>`;
+          : (t.icon ? `<div style="font-size:clamp(10.5px,1.4vmin,16px);line-height:1.1;">${t.icon}</div>` : '');
+        const subText = t.type === 'station' && t.sub ? t.sub : fmt(t.price);
+        el.innerHTML = `<div class="tile-strip" style="background-color:${g.color};"><span class="tile-lv"></span><span class="tile-dot" style="display:none;"></span></div><div class="tile-body">${visualHtml}<div class="tile-name">${esc(t.name)}</div><div class="tile-price">${esc(subText)}</div></div>`;
       } else {
-        el.innerHTML = `<div class="tile-body"><div style="font-size:clamp(13px,1.8vmin,20px);line-height:1.1;">${t.icon || ''}</div><div class="tile-name">${t.name}</div><div class="tile-price">${t.sub || ''}</div></div>`;
+        el.innerHTML = `<div class="tile-body"><div style="font-size:clamp(12px,1.65vmin,18px);line-height:1.1;">${t.icon || ''}</div><div class="tile-name">${esc(t.name)}</div><div class="tile-price">${esc(t.sub || '')}</div></div>`;
       }
       el.addEventListener('click', () => {
-        if (demoActive) demoVisitTile(t.id);
+        if (!demoActive) return;
+        if (activeTransitStationId !== null) {
+          const stTile = tiles[activeTransitStationId];
+          if (stTile && Array.isArray(stTile.lineCities) && stTile.lineCities.includes(t.id)) {
+            demoRideTransit(stTile, t.id);
+            return;
+          }
+        }
+        demoVisitTile(t.id);
       });
       grid.appendChild(el);
     });
@@ -1035,7 +1258,6 @@
       const tileEl = $('boardGrid').querySelector(`.tile[data-id="${tilePos}"]`);
       if (!tileEl) return;
       const r = tileEl.getBoundingClientRect();
-      // Place tokens near upper-left / upper-right corners so city name & price stay readable
       const offsets = [
         [-r.width * 0.24, -r.height * 0.14],
         [r.width * 0.24, -r.height * 0.14],
@@ -1061,11 +1283,12 @@
     updateQr(snapshot.roomCode, snapshot.remoteJoinUrl);
     const inLobby = snapshot.phase === 'lobby';
     $('lobbyQrBox').classList.toggle('hidden', !inLobby);
+    $('lobbyFootnote').classList.toggle('hidden', !inLobby);
     $('gameStatusBox').classList.toggle('hidden', inLobby && snapshot.players.length === 0);
     $('tvRound').textContent = inLobby
-      ? (snapshot.players.length === 0 ? '等待首位玩家扫码（自动成为房主）' : `大厅等待开局（${snapshot.players.length}/4 人）`)
+      ? (snapshot.players.length === 0 ? '等待首位小朋友扫码（自动成为房主）' : `大厅等待开局（${snapshot.players.length}/4 人）`)
       : snapshot.phase === 'finished'
-        ? '🏆 对局已结束'
+        ? '🏆 对局圆满结束'
         : (snapshot.mode === 'rounds15' ? `第 ${Math.min(snapshot.round, snapshot.maxRounds)} / ${snapshot.maxRounds} 回合` : `第 ${snapshot.round} 回合`);
 
     const cur = snapshot.players[snapshot.currentIdx];
@@ -1075,17 +1298,16 @@
     const hasNewLanding = landing && landing.seq > lastLandingSeq;
 
     if (snapshot.phase === 'lobby') {
-      lastLandingSeq = 0;
-      lastEventSeq = 0;
+      lastLandingSeq = 0; lastEventSeq = 0;
       displayedPos = {};
       snapshot.players.forEach((p) => { displayedPos[p.id] = p.pos; });
       $('sceneCard').classList.add('hidden');
       $('sceneFxLayer').innerHTML = '';
+      clearTransitHighlight();
       renderDieFace($('d1'), snapshot.lastDice.d1);
       renderDieFace($('d2'), snapshot.lastDice.d2);
       if (hasNewDice) lastDiceSeq = snapshot.lastDice.seq;
     } else if (hasNewDice && !isInitialLobby) {
-      // Full cinematic sequence: ~1s 3D dice roll -> step-by-step tile hopping -> arrival scene card + FX + sound
       const myRunId = ++animRunId;
       const finalD1 = snapshot.lastDice.d1;
       const finalD2 = snapshot.lastDice.d2;
@@ -1101,12 +1323,12 @@
       $('spotText').textContent = mover ? `🎲 ${mover.avatar} ${mover.name} 正在掷骰子…` : '🎲 正在掷骰子…';
       animateDiceRoll(finalD1, finalD2, myRunId).then(async (ok) => {
         if (!ok || !mover) return;
-        $('spotText').textContent = `${mover.avatar} ${mover.name} 正在前进 ${sum} 步…`;
+        $('spotText').textContent = `${mover.avatar} ${mover.name} 蹦蹦跳跳前进 ${sum} 步…`;
         const moved = await animateTokenSteps(movingId, fromPos, mover.pos, demoActive ? Math.min(sum, 5) : sum, myRunId);
         if (!moved) return;
         showLandingShowcase(landing, true);
         $('spotText').textContent = snapshot.phase === 'finished'
-          ? '🎉 恭喜冠军诞生！'
+          ? '🎉 恭喜大赢家诞生！'
           : `当前行动：${cur ? `${cur.avatar} ${cur.name}` : '-'}`;
       });
     } else {
@@ -1114,6 +1336,7 @@
       renderDieFace($('d2'), snapshot.lastDice.d2);
       snapshot.players.forEach((p) => {
         if (displayedPos[p.id] === undefined) displayedPos[p.id] = p.pos;
+        else if (landing && landing.viaTransit && p.id === landing.playerId) displayedPos[p.id] = p.pos;
       });
       if (hasNewLanding) {
         lastLandingSeq = landing.seq;
@@ -1122,13 +1345,13 @@
         showLandingShowcase(landing, false);
       } else {
         $('sceneCard').classList.add('hidden');
+        clearTransitHighlight();
       }
       $('spotText').textContent = snapshot.phase === 'finished'
-        ? '🎉 恭喜冠军诞生！'
+        ? '🎉 恭喜大赢家诞生！'
         : `当前行动：${cur ? `${cur.avatar} ${cur.name}` : '-'}`;
     }
 
-    // Play settlement / decision event sounds (buy, upgrade, bankrupt, victory)
     if (snapshot.lastEvent && snapshot.lastEvent.seq > lastEventSeq) {
       lastEventSeq = snapshot.lastEvent.seq;
       if (window.RichmanSound) window.RichmanSound.playEventSound(snapshot.lastEvent.type);
@@ -1143,9 +1366,9 @@
       const lv = el.querySelector('.tile-lv');
       if (own) {
         const o = snapshot.players.find((p) => p.id === own.ownerId);
-        el.style.borderColor = o ? o.color : '#888';
+        el.style.borderColor = o ? o.color : '#8a623c';
         dot.style.display = 'block';
-        dot.style.background = o ? o.color : '#888';
+        dot.style.background = o ? o.color : '#8a623c';
         lv.textContent = own.level === 3 ? '🏨' : '🏠'.repeat(own.level || 0);
       } else {
         el.style.borderColor = '';
@@ -1156,19 +1379,19 @@
 
     const ranked = snapshot.players.slice().sort((a, b) => (a.bankrupt - b.bankrupt) || (b.netWorth - a.netWorth));
     $('lobbyPlayersCenter').innerHTML = snapshot.players.map((p) => `
-      <span class="player-pill" style="--pc:${p.color};">
-        <span>${p.avatar} ${p.name}${p.userId === snapshot.hostUserId ? ' 👑' : ''}</span>
-        <span style="font-size:0.85em;color:${p.ready ? '#12704a' : '#9c6509'};">${p.ready ? '已准备' : '等待中'}</span>
+      <span class="player-pill" style="--pc:${esc(p.color)};">
+        <span>${esc(p.avatar)} ${esc(p.name)}${p.userId === snapshot.hostUserId ? ' 👑' : ''}</span>
+        <span style="font-size:0.85em;color:${p.ready ? '#258e62' : '#c99416'};">${p.ready ? '已准备' : '等待中'}</span>
       </span>
     `).join('');
     $('rankList').innerHTML = ranked.length ? ranked.map((p, i) => `
-      <div class="rank-card${p.id === (cur && cur.id) && snapshot.phase === 'playing' ? ' active' : ''}" style="--pc:${p.color};">
-        <div><strong>#${i + 1} ${p.avatar} ${p.name}</strong><div style="font-size:0.82em;color:var(--muted);">现金 ${fmt(p.cash)}${p.bankrupt ? ' · 已破产' : (!p.connected ? ' · 离线' : '')}</div></div>
-        <strong class="tabular" style="font-size:1.05em;">${fmt(p.netWorth)}</strong>
+      <div class="rank-card${p.id === (cur && cur.id) && snapshot.phase === 'playing' ? ' active' : ''}" style="--pc:${esc(p.color)};">
+        <div><strong>#${i + 1} ${esc(p.avatar)} ${esc(p.name)}</strong><div style="font-size:0.82em;color:var(--muted);">现金 ${fmt(p.cash)}${p.bankrupt ? ' · 已破产' : (!p.connected ? ' · 离线' : '')}</div></div>
+        <strong style="font-size:1.05em;font-variant-numeric:tabular-nums;">${fmt(p.netWorth)}</strong>
       </div>
     `).join('') : '<div style="color:var(--muted);">等待玩家扫码加入…</div>';
 
-    $('logList').innerHTML = (snapshot.logs || []).map((l) => `<div class="log-item"><span class="log-dot" style="background:${l.color};"></span><span>${l.text}</span></div>`).join('');
+    $('logList').innerHTML = (snapshot.logs || []).map((l) => `<div class="log-item"><span class="log-dot" style="background:${esc(l.color)};"></span><span>${esc(l.text)}</span></div>`).join('');
     renderCenterFeed(snapshot.logs);
     requestAnimationFrame(renderTokens);
   }
@@ -1179,8 +1402,7 @@
   });
   $('newRoomBtn').addEventListener('click', () => {
     if (transport && transport.isOpen()) {
-      lastQrCode = '';
-      lastQrUrl = '';
+      lastQrCode = ''; lastQrUrl = '';
       transport.send({ type: 'create_screen_room' });
     }
   });
@@ -1189,17 +1411,48 @@
     $('serverSettingsModal').classList.remove('hidden');
   });
   $('cancelServerBtn').addEventListener('click', () => $('serverSettingsModal').classList.add('hidden'));
-  $('resetServerBtn').addEventListener('click', () => {
-    window.RichmanBridge.saveServerUrl('');
-    location.reload();
-  });
-  $('saveServerBtn').addEventListener('click', () => {
-    window.RichmanBridge.saveServerUrl($('customServerInput').value.trim());
-    location.reload();
-  });
+  $('resetServerBtn').addEventListener('click', () => { window.RichmanBridge.saveServerUrl(''); location.reload(); });
+  $('saveServerBtn').addEventListener('click', () => { window.RichmanBridge.saveServerUrl($('customServerInput').value.trim()); location.reload(); });
 
   /* ==================== ONE-CLICK DEMO PREVIEW MODE ==================== */
-  function demoVisitTile(tileId) {
+  function demoRideTransit(stationTile, targetTileId) {
+    if (!demoActive || !stationTile || !tiles[targetTileId]) return;
+    if (!Array.isArray(stationTile.lineCities) || !stationTile.lineCities.includes(targetTileId)) return;
+    if (window.RichmanSound) window.RichmanSound.unlock();
+    animRunId += 1;
+    displayedPos[0] = targetTileId;
+    const count = (demoVisits[targetTileId] || 0) + 1;
+    demoVisits[targetTileId] = count;
+    const visitIndex = count - 1;
+    const dest = tiles[targetTileId];
+    const scene = window.RichmanCityScenes ? window.RichmanCityScenes.getSceneForTile(dest, visitIndex) : null;
+    const landingSeq = (snapshot && snapshot.lastLanding ? snapshot.lastLanding.seq : 0) + 1;
+    const logs = (snapshot && snapshot.logs ? snapshot.logs.slice(0, 20) : []);
+    logs.unshift({
+      ts: Date.now(), color: '#4a90e2',
+      text: `演示熊猫乘${stationTile.name}直达 ${dest.name}${scene && scene.isCity ? ` · 【${scene.spotName}】` : ''}`
+    });
+    snapshot = {
+      type: 'state_snapshot',
+      roomCode: realSnapshot ? realSnapshot.roomCode : 'PREVIEW',
+      remoteJoinUrl: realSnapshot ? realSnapshot.remoteJoinUrl : '',
+      phase: 'playing', mode: 'elimination', hostUserId: 'demo',
+      round: 1, maxRounds: 15, currentIdx: 0,
+      players: [{ id: 0, userId: 'demo', name: '演示熊猫', avatar: '🐼', color: '#4a90e2', ready: true, connected: true, cash: 14700, netWorth: 16500, pos: targetTileId, skipTurns: 0, bankrupt: false }],
+      ownership: { 27: { ownerId: 0, level: 1 }, 37: { ownerId: 0, level: 2 } },
+      pendingAction: null,
+      lastDice: snapshot ? snapshot.lastDice : { d1: 2, d2: 3, sum: 5, rollerId: 0, seq: 1 },
+      lastLanding: {
+        seq: landingSeq, tileId: dest.id, tileName: dest.name, tileType: dest.type,
+        playerId: 0, playerName: '演示熊猫', playerAvatar: '🐼', playerColor: '#4a90e2',
+        visitIndex, passedGo: false, viaTransit: stationTile.name, outcome: 'visit'
+      },
+      lastEvent: null, winnerIds: [], logs
+    };
+    render();
+  }
+
+  function demoVisitTile(tileId, skipDice) {
     if (!demoActive || !tiles.length) return;
     const tile = tiles[tileId];
     if (!tile) return;
@@ -1218,109 +1471,80 @@
     const d1 = Math.max(1, Math.min(6, Math.ceil(hopSteps / 2)));
     const d2 = Math.max(1, Math.min(6, hopSteps - d1 || 1));
     const landingSeq = (snapshot && snapshot.lastLanding ? snapshot.lastLanding.seq : 0) + 1;
-    const diceSeq = (snapshot && snapshot.lastDice ? snapshot.lastDice.seq : 0) + 1;
+    const diceSeq = skipDice ? lastDiceSeq : ((snapshot && snapshot.lastDice ? snapshot.lastDice.seq : 0) + 1);
     const logText = scene && scene.isCity
-      ? `演示游客抵达 ${tile.name} · 【${scene.spotName}】（景点 ${scene.spotNumber}/${scene.totalSpots}）`
-      : `演示游客触发 【${tile.name}】 到达事件`;
+      ? `演示熊猫抵达 ${tile.name} · 【${scene.spotName}】（景点 ${scene.spotNumber}/${scene.totalSpots}）`
+      : `演示熊猫抵达 【${tile.name}】`;
     const logs = (snapshot && snapshot.logs ? snapshot.logs.slice(0, 20) : []);
-    logs.unshift({ ts: Date.now(), color: '#2f6fed', text: logText });
+    logs.unshift({ ts: Date.now(), color: '#4a90e2', text: logText });
+
+    if (skipDice) {
+      animRunId += 1;
+      displayedPos[0] = tileId;
+    }
 
     snapshot = {
       type: 'state_snapshot',
       roomCode: realSnapshot ? realSnapshot.roomCode : 'PREVIEW',
       remoteJoinUrl: realSnapshot ? realSnapshot.remoteJoinUrl : '',
-      phase: 'playing',
-      mode: 'elimination',
-      hostUserId: 'demo',
-      round: 1,
-      maxRounds: 15,
-      currentIdx: 0,
-      players: [
-        { id: 0, userId: 'demo', name: '演示游客', avatar: '🐼', color: '#2f6fed', ready: true, connected: true, cash: 15000, netWorth: 16800, pos: tileId, skipTurns: 0, bankrupt: false }
-      ],
+      phase: 'playing', mode: 'elimination', hostUserId: 'demo',
+      round: 1, maxRounds: 15, currentIdx: 0,
+      players: [{ id: 0, userId: 'demo', name: '演示熊猫', avatar: '🐼', color: '#4a90e2', ready: true, connected: true, cash: 15000, netWorth: 16800, pos: tileId, skipTurns: 0, bankrupt: false }],
       ownership: { 27: { ownerId: 0, level: 1 }, 37: { ownerId: 0, level: 2 } },
       pendingAction: null,
       lastDice: { d1, d2, sum: hopSteps, rollerId: 0, seq: diceSeq },
       lastLanding: {
-        seq: landingSeq,
-        tileId: tile.id,
-        tileName: tile.name,
-        tileType: tile.type,
-        playerId: 0,
-        playerName: '演示游客',
-        playerAvatar: '🐼',
-        playerColor: '#2f6fed',
-        visitIndex,
-        passedGo: tile.type === 'go',
-        outcome: tile.type === 'city' ? 'visit' : tile.type
+        seq: landingSeq, tileId: tile.id, tileName: tile.name, tileType: tile.type,
+        playerId: 0, playerName: '演示熊猫', playerAvatar: '🐼', playerColor: '#4a90e2',
+        visitIndex, passedGo: tile.type === 'go', viaTransit: '', outcome: tile.type === 'city' ? 'visit' : tile.type
       },
-      lastEvent: null,
-      winnerIds: [],
-      logs
+      lastEvent: null, winnerIds: [], logs
     };
     render();
   }
 
   function stopDemoTour() {
-    if (demoTourTimer) {
-      clearInterval(demoTourTimer);
-      demoTourTimer = null;
-    }
+    if (demoTourTimer) { clearInterval(demoTourTimer); demoTourTimer = null; }
     $('demoTourBtn').textContent = '▶ 自动巡游';
   }
 
   function enterDemoMode() {
-    demoActive = true;
-    demoVisits = {};
-    demoTourIdx = 0;
-    lastDiceSeq = 0;
-    lastLandingSeq = 0;
-    lastEventSeq = 0;
+    demoActive = true; demoVisits = {}; demoTourIdx = 0;
+    lastDiceSeq = 0; lastLandingSeq = 0; lastEventSeq = 0;
     document.body.classList.add('demo-active');
     $('demoBar').classList.remove('hidden');
     $('demoModeBtn').textContent = '⏹ 退出演示预览';
     $('demoModeBtn').classList.add('active');
-    // Immediately showcase Nanjing spot 1/4!
-    demoVisitTile(27);
+    demoVisitTile(3, true);
   }
 
   function exitDemoMode() {
     stopDemoTour();
     demoActive = false;
+    clearTransitHighlight();
+    if (window.RichmanSound && window.RichmanSound.stopSpeaking) window.RichmanSound.stopSpeaking();
     document.body.classList.remove('demo-active');
     $('demoBar').classList.add('hidden');
-    $('demoModeBtn').textContent = '🎬 演示预览（点任意格子看景点/听音效）';
+    $('demoModeBtn').textContent = '🎬 演示预览（听城市播报 / 坐京沪高铁）';
     $('demoModeBtn').classList.remove('active');
-    lastDiceSeq = 0;
-    lastLandingSeq = 0;
-    lastEventSeq = 0;
-    if (realSnapshot) {
-      snapshot = realSnapshot;
-      render();
-    }
+    lastDiceSeq = 0; lastLandingSeq = 0; lastEventSeq = 0;
+    if (realSnapshot) { snapshot = realSnapshot; render(); }
   }
 
-  $('demoModeBtn').addEventListener('click', () => {
-    if (demoActive) exitDemoMode();
-    else enterDemoMode();
-  });
+  $('demoModeBtn').addEventListener('click', () => { if (demoActive) exitDemoMode(); else enterDemoMode(); });
   $('demoExitBtn').addEventListener('click', exitDemoMode);
-  $('demoNanjingBtn').addEventListener('click', () => {
-    stopDemoTour();
-    demoVisitTile(27);
-  });
+  $('demoZhengzhouBtn').addEventListener('click', () => { stopDemoTour(); demoVisitTile(3, true); });
+  $('demoJinghuBtn').addEventListener('click', () => { stopDemoTour(); demoVisitTile(5, true); });
+  $('demoNanjingBtn').addEventListener('click', () => { stopDemoTour(); demoVisitTile(27, true); });
   $('demoTourBtn').addEventListener('click', () => {
-    if (demoTourTimer) {
-      stopDemoTour();
-      return;
-    }
+    if (demoTourTimer) { stopDemoTour(); return; }
     $('demoTourBtn').textContent = '⏸ 暂停巡游';
     demoVisitTile(DEMO_TOUR_SEQ[demoTourIdx % DEMO_TOUR_SEQ.length]);
     demoTourIdx++;
     demoTourTimer = setInterval(() => {
       demoVisitTile(DEMO_TOUR_SEQ[demoTourIdx % DEMO_TOUR_SEQ.length]);
       demoTourIdx++;
-    }, 4600);
+    }, 6000);
   });
 
   window.addEventListener('resize', renderTokens);

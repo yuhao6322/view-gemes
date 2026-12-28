@@ -3,113 +3,143 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>大富翁手机遥控器 · 登录与操作端</title>
+<title>积木大富翁 · 手机小遥控</title>
 <style>
   :root {
-    --bg: #f4ecde; --card: #fffdf8; --border: #d0c0a7; --ink: #2b241c;
-    --muted: #6c6052; --accent: #d94f3d; --blue: #2f6fed; --green: #169a68;
+    --navy: #6b4423; --ink: #3f2b1b; --muted: #785d44;
+    --cream: #fffdf7; --coral: #ff6f6f; --coral-dark: #d14747;
+    --blue: #4a90e2; --blue-dark: #2c65ad; --mint: #45c28d; --mint-dark: #258e62;
+    --sunny: #ffd24d; --sunny-dark: #c99416;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg); color: var(--ink); min-height: 100vh; padding: 12px;
+    margin: 0;
+    font-family: "Fredoka", "Hiragino Maru Gothic ProN", "PingFang SC", "Microsoft YaHei Rounded", "Microsoft YaHei", sans-serif;
+    background:
+      repeating-linear-gradient(0deg, rgba(145, 97, 54, 0.06) 0px, rgba(145, 97, 54, 0.06) 3px, transparent 3px, transparent 30px),
+      linear-gradient(180deg, #f6e1c4 0%, #e7c294 100%);
+    color: var(--ink); min-height: 100vh; padding: 12px 12px 24px;
   }
   .phone-wrap { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
   .card {
-    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
-    padding: 16px; box-shadow: 0 6px 18px rgba(45,32,16,0.08);
+    background: var(--cream); border: 3px solid var(--navy); border-radius: 18px;
+    padding: 16px; box-shadow: 0 5px 0 rgba(107, 68, 35, 0.24), inset 0 2px 0 #fff;
   }
   .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .title { font-size: 17px; font-weight: 900; }
-  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eef5fc; color: #294661; }
-  .pill.ok { background: #e6f7ef; color: #12704a; }
+  .title { font-size: 18px; font-weight: 900; color: var(--navy); }
+  .pill {
+    font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px;
+    background: #eef6ff; color: var(--navy); border: 2px solid var(--navy);
+  }
+  .pill.ok { background: #dcfaed; color: var(--mint-dark); border-color: var(--mint-dark); }
   .field { margin-bottom: 10px; }
-  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
   .field input, .field select {
-    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
-    font-size: 14px; font-family: inherit; background: #fff;
+    width: 100%; padding: 10px 12px; border: 2.5px solid var(--navy); border-radius: 12px;
+    font-size: 14.5px; font-family: inherit; background: #fff; font-weight: 700; color: var(--ink);
   }
   .btn {
-    width: 100%; border: none; border-radius: 999px; padding: 12px 16px;
-    font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
+    width: 100%; border: 2.5px solid var(--navy); border-radius: 999px; padding: 11px 16px;
+    font-size: 15px; font-weight: 900; cursor: pointer; font-family: inherit;
+    transition: transform 0.08s ease;
   }
+  .btn:active:not(:disabled) { transform: translateY(2px); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: linear-gradient(180deg,#e75c4a,#cc402e); color: #fff; box-shadow: 0 3px 0 #a32e20; }
-  .btn-blue { background: linear-gradient(180deg,#4080ff,#255ed1); color: #fff; box-shadow: 0 3px 0 #1b469e; }
-  .btn-ghost { background: #fffdf8; color: var(--ink); border: 1.5px solid var(--border); }
+  .btn-primary { background: linear-gradient(180deg,#ff7672,#ff4b47); color: #fff; box-shadow: 0 4px 0 var(--coral-dark); }
+  .btn-blue { background: linear-gradient(180deg,#4ea8ff,#2f80ed); color: #fff; box-shadow: 0 4px 0 var(--blue-dark); }
+  .btn-sunny { background: linear-gradient(180deg,#ffe055,#ffcb2b); color: var(--navy); box-shadow: 0 4px 0 var(--sunny-dark); }
+  .btn-ghost { background: #fff; color: var(--navy); border: 2.5px solid var(--navy); box-shadow: 0 3px 0 rgba(43,52,82,0.18); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .av-btn, .col-btn {
-    border: 2px solid transparent; border-radius: 10px; background: #f3ecdf;
-    cursor: pointer; padding: 5px 8px; font-size: 18px;
+    border: 2.5px solid rgba(107,68,35,0.22); border-radius: 12px; background: #fff;
+    cursor: pointer; padding: 5px 8px; font-size: 19px;
   }
-  .col-btn { width: 28px; height: 28px; padding: 0; border-radius: 50%; }
-  .av-btn.sel, .col-btn.sel { border-color: var(--ink); transform: scale(1.08); }
+  .col-btn { width: 30px; height: 30px; padding: 0; border-radius: 50%; }
+  .av-btn.sel, .col-btn.sel { border-color: var(--navy); background: #fff5bf; transform: scale(1.1); box-shadow: 0 2px 0 rgba(107,68,35,0.25); }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-  .stat { background: #f8f3e9; border-radius: 10px; padding: 9px 10px; }
-  .stat-lbl { font-size: 11px; color: var(--muted); }
-  .stat-val { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
-  .prop-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-  .prop-chip { font-size: 11px; font-weight: 700; color: #fff; padding: 3px 7px; border-radius: 6px; }
+  .stat { background: #fff; border: 2px solid var(--navy); border-radius: 14px; padding: 9px 10px; box-shadow: 0 2px 0 rgba(107,68,35,0.16); }
+  .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 800; }
+  .stat-val { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--navy); }
+  .prop-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .prop-chip { font-size: 11.5px; font-weight: 900; color: #fff; padding: 3px 8px; border-radius: 999px; border: 2px solid var(--navy); }
   .hidden { display: none !important; }
   .toast {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-    background: #2b241c; color: #fff; padding: 9px 16px; border-radius: 999px;
-    font-size: 13px; display: none; z-index: 99;
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; display: none; z-index: 99; border: 2px solid #ffcb2b;
+    max-width: 92vw; text-align: center;
   }
-  .decision-box { background: #fff4d8; border: 1.5px solid #e2bc63; border-radius: 12px; padding: 12px; margin-top: 8px; }
+  .decision-box {
+    background: #fff6c9; border: 2.5px solid var(--navy); border-radius: 16px;
+    padding: 12px; margin-top: 10px; box-shadow: 0 3px 0 rgba(107,68,35,0.2);
+  }
+  .transit-box {
+    margin-top: 10px; padding: 10px; border-radius: 14px;
+    background: linear-gradient(135deg, #e0f3ff, #f5fbff);
+    border: 2.5px solid var(--blue);
+  }
+  .transit-title { font-size: 13px; font-weight: 900; color: #1b5294; margin-bottom: 8px; }
+  .transit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .transit-btn {
+    border: 2px solid var(--navy); border-radius: 12px; background: #fff; color: var(--ink);
+    padding: 8px 10px; font-size: 13.5px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(107,68,35,0.22);
+  }
+  .transit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .transit-btn:active:not(:disabled) { transform: translateY(2px); }
 </style>
 </head>
 <body>
 <div class="phone-wrap">
   <div class="card header">
-    <div class="title">📱 大富翁遥控器</div>
-    <span id="connPill" class="pill">未登录</span>
+    <div class="title">🧱 积木大富翁遥控器</div>
+    <span id="connPill" class="pill">未加入</span>
   </div>
 
-  <!-- 1. Guest Quick-Join View (No Registration Required) -->
+  <!-- 1. Guest Quick-Join View -->
   <section id="authView" class="card">
-    <div id="qrRoomBanner" class="hidden" style="background:#fff4d8;border:1.5px solid #e2bc63;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px;font-weight:700;color:#7a4f04;">
-      已扫码识别房间：<strong id="qrRoomText" style="color:var(--accent);letter-spacing:2px;"></strong>，选好昵称和棋子直接进房
+    <div id="qrRoomBanner" class="hidden" style="background:#fff5c2;border:2px solid var(--navy);border-radius:12px;padding:9px 12px;margin-bottom:12px;font-size:13px;font-weight:800;color:var(--navy);">
+      已扫码识别房间：<strong id="qrRoomText" style="color:var(--coral);letter-spacing:2px;"></strong>，选好小棋子直接进房！
     </div>
-    <div style="font-weight:900;font-size:17px;margin-bottom:4px;">免注册快速加入</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">无需账号密码，设置好棋子外观即可开玩</div>
-    <div class="field"><label>你的昵称（留空随机生成）</label><input id="guestNickInput" type="text" maxlength="12" placeholder="例如：阿明 / 小红" /></div>
-    <div class="field"><label>选择棋子头像</label><div id="guestAvRow" class="swatches"></div></div>
-    <div class="field"><label>选择棋子颜色</label><div id="guestColRow" class="swatches"></div></div>
-    <button id="guestJoinBtn" class="btn btn-primary" style="margin-top:6px;padding:14px;font-size:16px;">🚀 进入游戏大厅</button>
+    <div style="font-weight:900;font-size:18px;margin-bottom:4px;color:var(--navy);">免注册快速出发</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;font-weight:700;">不用账号密码，选个可爱棋子就能一起环游中国啦</div>
+    <div class="field"><label>你的昵称（留空随机生成）</label><input id="guestNickInput" type="text" maxlength="12" placeholder="例如：乐乐 / 朵朵" /></div>
+    <div class="field"><label>选择可爱棋子</label><div id="guestAvRow" class="swatches"></div></div>
+    <div class="field"><label>选择糖果颜色</label><div id="guestColRow" class="swatches"></div></div>
+    <button id="guestJoinBtn" class="btn btn-primary" style="margin-top:6px;padding:13px;font-size:16px;">🚀 进入游戏大厅</button>
   </section>
 
-  <!-- 2. Profile Card (after login) -->
+  <!-- 2. Profile Card -->
   <section id="profileCard" class="card hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <div style="display:flex;align-items:center;gap:8px;">
-        <span id="myAvatarShow" style="width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:17px;">🚗</span>
+        <span id="myAvatarShow" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--navy);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:19px;">🚗</span>
         <div>
-          <div id="myNickShow" style="font-weight:800;">-</div>
-          <div id="myUserShow" style="font-size:11px;color:var(--muted);">@-</div>
+          <div id="myNickShow" style="font-weight:900;font-size:15px;">-</div>
+          <div id="myUserShow" style="font-size:11px;color:var(--muted);font-weight:700;">@-</div>
         </div>
       </div>
       <div style="display:flex;gap:6px;">
-        <button id="editProfBtn" class="btn-ghost" style="border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer;">编辑资料</button>
-        <button id="logoutBtn" class="btn-ghost" style="border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer;">退出</button>
+        <button id="editProfBtn" class="btn-ghost" style="border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-weight:900;">改棋子</button>
+        <button id="logoutBtn" class="btn-ghost" style="border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-weight:900;">退出</button>
       </div>
     </div>
-    <div id="editProfBox" class="hidden" style="margin-top:12px;border-top:1px dashed #dacbb2;padding-top:10px;">
+    <div id="editProfBox" class="hidden" style="margin-top:12px;border-top:2px dashed #c8d2ea;padding-top:10px;">
       <div class="field"><label>昵称（实时同步至大屏）</label><input id="profNick" type="text" maxlength="12" /></div>
       <div class="field"><label>头像图标</label><div id="avRow" class="swatches"></div></div>
       <div class="field"><label>棋子颜色</label><div id="colRow" class="swatches"></div></div>
-      <button id="saveProfBtn" class="btn btn-blue" style="padding:9px;font-size:13.5px;">保存资料并同步</button>
+      <button id="saveProfBtn" class="btn btn-blue" style="padding:9px;font-size:13.5px;">保存并同步到大屏</button>
     </div>
   </section>
 
   <!-- 3. Room Entry -->
   <section id="roomEntry" class="card hidden">
-    <div style="font-weight:800;margin-bottom:10px;">进入联机房间</div>
+    <div style="font-weight:900;margin-bottom:10px;font-size:16px;">进入联机房间</div>
     <div class="field"><label>创建模式</label><select id="modeSel"><option value="elimination">破产淘汰制</option><option value="rounds15">15 回合总资产结算</option></select></div>
     <button id="createBtn" class="btn btn-primary" style="margin-bottom:10px;">创建房间（生成 6 位码）</button>
     <div style="display:flex;gap:8px;">
-      <input id="codeInput" type="text" maxlength="6" placeholder="输入房间号" style="flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;text-transform:uppercase;letter-spacing:2px;" />
+      <input id="codeInput" type="text" maxlength="6" placeholder="输入房间号" style="flex:1;padding:10px 12px;border:2.5px solid var(--navy);border-radius:12px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:2px;background:#fff;" />
       <button id="joinBtn" class="btn btn-blue" style="width:auto;padding:0 20px;">加入</button>
     </div>
   </section>
@@ -117,10 +147,13 @@
   <!-- 4. Lobby Control -->
   <section id="lobbyBox" class="card hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div><div style="font-size:11px;color:var(--muted);">房间号（同步到大屏）</div><div id="lobbyCode" style="font-size:26px;font-weight:900;letter-spacing:3px;color:var(--accent);">------</div></div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);font-weight:800;">房间号（同步到大屏）</div>
+        <div id="lobbyCode" style="font-size:28px;font-weight:900;letter-spacing:3px;color:var(--coral);">------</div>
+      </div>
       <span id="lobbyCount" class="pill ok">1/4</span>
     </div>
-    <div id="lobbyPlayers" style="margin-bottom:12px;font-size:13.5px;"></div>
+    <div id="lobbyPlayers" style="margin-bottom:12px;font-size:14px;font-weight:800;"></div>
     <div class="row2">
       <button id="readyBtn" class="btn btn-blue">准备 / 取消</button>
       <button id="startBtn" class="btn btn-primary">房主开局</button>
@@ -130,17 +163,17 @@
   <!-- 5. Active Controller -->
   <section id="ctrlBox" class="card hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong id="ctrlStatus" style="font-size:15px;">等待回合…</strong>
+      <strong id="ctrlStatus" style="font-size:16px;color:var(--navy);">等待回合…</strong>
       <span id="ctrlRound" class="pill">第 1 回合</span>
     </div>
     <div class="stats">
-      <div class="stat"><div class="stat-lbl">我的现金</div><div id="myCash" class="stat-val">¥15,000</div></div>
+      <div class="stat"><div class="stat-lbl">我的零花钱</div><div id="myCash" class="stat-val">¥15,000</div></div>
       <div class="stat"><div class="stat-lbl">我的总资产</div><div id="myWorth" class="stat-val">¥15,000</div></div>
     </div>
-    <button id="rollBtn" class="btn btn-primary" style="font-size:17px;padding:15px;">🎲 掷骰子</button>
+    <button id="rollBtn" class="btn btn-primary" style="font-size:18px;padding:15px;">🎲 掷骰子出发！</button>
     <div id="decisionBox" class="decision-box hidden"></div>
-    <button id="restartBtn" class="btn btn-ghost hidden" style="margin-top:8px;">返回大厅重开</button>
-    <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--muted);">我的房产</div>
+    <button id="restartBtn" class="btn btn-sunny hidden" style="margin-top:8px;">返回大厅再来一局</button>
+    <div style="margin-top:12px;font-size:12.5px;font-weight:900;color:var(--muted);">我拥有的城市与枢纽</div>
     <div id="myProps" class="prop-list"></div>
   </section>
 </div>
@@ -151,17 +184,18 @@
 (() => {
   'use strict';
   const AVATARS = ['🚗','🚀','⛵','✈️','🐼','🦊','🐱','🐶','🦄','👑','🎯','💎'];
-  const COLORS = ['#e15241','#2f6fed','#169a68','#7c4dff','#d99b26','#c85c8e','#3ba3a8','#4c5c6e'];
+  const COLORS = ['#ff6f6f','#4a90e2','#45c28d','#9c7ce8','#ff9e4f','#f282a8','#39b8ab','#c58b67'];
   const TOKEN_KEY = 'richman_auth_token_v2';
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => '¥' + Math.round(n).toLocaleString('zh-CN');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   let token = null, me = null, ws = null, tiles = [], groups = {}, snapshot = null;
   let pickAv = AVATARS[Math.floor(Math.random() * 6)], pickCol = COLORS[Math.floor(Math.random() * COLORS.length)];
 
   function toast(m) {
     const t = $('toast'); t.textContent = m; t.style.display = 'block';
-    clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, 2400);
+    clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, 2800);
   }
   function saveTok(v) { token = v; try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch {} }
   function loadTok() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } }
@@ -170,14 +204,12 @@
     const avHtml = AVATARS.map((a) => `<button type="button" class="av-btn${a === pickAv ? ' sel' : ''}" data-av="${a}">${a}</button>`).join('');
     const colHtml = COLORS.map((c) => `<button type="button" class="col-btn${c === pickCol ? ' sel' : ''}" data-col="${c}" style="background:${c};"></button>`).join('');
     ['avRow', 'guestAvRow'].forEach((id) => {
-      const el = $(id);
-      if (!el) return;
+      const el = $(id); if (!el) return;
       el.innerHTML = avHtml;
       el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickAv = b.dataset.av; renderSwatches(); }));
     });
     ['colRow', 'guestColRow'].forEach((id) => {
-      const el = $(id);
-      if (!el) return;
+      const el = $(id); if (!el) return;
       el.innerHTML = colHtml;
       el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pickCol = b.dataset.col; renderSwatches(); }));
     });
@@ -188,7 +220,7 @@
     $('myAvatarShow').textContent = me.avatar;
     $('myAvatarShow').style.background = me.color;
     $('myNickShow').textContent = me.nickname;
-    $('myUserShow').textContent = me.username === 'guest' ? '免注册玩家' : ('@' + me.username);
+    $('myUserShow').textContent = me.username === 'guest' ? '免注册小旅人' : ('@' + me.username);
     $('profNick').value = me.nickname;
     pickAv = me.avatar; pickCol = me.color;
     renderSwatches();
@@ -214,8 +246,7 @@
       $('connPill').textContent = '已连线';
       $('connPill').className = 'pill ok';
       if (pendingRoomCode) {
-        const code = pendingRoomCode;
-        pendingRoomCode = '';
+        const code = pendingRoomCode; pendingRoomCode = '';
         toast(`正在自动加入房间 ${code}…`);
         send({ type: 'join_room', roomCode: code });
       }
@@ -231,6 +262,20 @@
 
   function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); else toast('尚未连接服务器'); }
 
+  function renderTransitBox(to) {
+    if (!to || !Array.isArray(to.destinations) || !to.destinations.length) return '';
+    const icon = to.stationName && to.stationName.includes('机场') ? '✈️' : '🚄';
+    const buttons = to.destinations.map((d) => {
+      const gColor = (groups[d.group] && groups[d.group].color) || '#0284c7';
+      return `<button class="transit-btn" style="border-color:${esc(gColor)};" ${to.canAfford ? '' : 'disabled'} onclick="window._act('ride_transit', { targetTileId: ${Number(d.id)} })">${icon} ${esc(d.name)}</button>`;
+    }).join('');
+    return `
+      <div class="transit-box">
+        <div class="transit-title">${icon} ${esc(to.routeLabel)} · 仅直达沿线 ${to.destinations.length} 城（票价 ${fmt(to.ticketFee)}）</div>
+        <div class="transit-grid">${buttons}</div>
+      </div>`;
+  }
+
   function renderGame() {
     if (!snapshot) return;
     $('roomEntry').classList.add('hidden');
@@ -239,7 +284,7 @@
       $('ctrlBox').classList.add('hidden');
       $('lobbyCode').textContent = snapshot.roomCode;
       $('lobbyCount').textContent = `${snapshot.players.length}/4`;
-      $('lobbyPlayers').innerHTML = snapshot.players.map((p) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e2d5bf;"><span>${p.avatar} ${p.name}${p.userId === snapshot.hostUserId ? ' 👑' : ''}</span><span>${p.ready ? '✅ 已准备' : '⏳ 未准备'}</span></div>`).join('');
+      $('lobbyPlayers').innerHTML = snapshot.players.map((p) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px dashed #dbe4f5;"><span>${esc(p.avatar)} ${esc(p.name)}${p.userId === snapshot.hostUserId ? ' 👑' : ''}</span><span>${p.ready ? '✅ 已准备' : '⏳ 等待中'}</span></div>`).join('');
       $('readyBtn').classList.toggle('hidden', me.id === snapshot.hostUserId);
       $('startBtn').classList.toggle('hidden', me.id !== snapshot.hostUserId);
       return;
@@ -252,18 +297,18 @@
     const myTurn = snapshot.phase === 'playing' && cur && mine && cur.id === mine.id && !mine.bankrupt;
 
     $('ctrlRound').textContent = snapshot.mode === 'rounds15' ? `第 ${Math.min(snapshot.round, snapshot.maxRounds)}/${snapshot.maxRounds} 回合` : `第 ${snapshot.round} 回合`;
-    $('ctrlStatus').textContent = snapshot.phase === 'finished' ? '🏆 对局结束' : (myTurn ? '轮到你行动啦！' : `等待 ${cur ? cur.name : '-'}…`);
+    $('ctrlStatus').textContent = snapshot.phase === 'finished' ? '🏆 对局圆满结束' : (myTurn ? '轮到你出发啦！' : `等待 ${cur ? cur.name : '-'}…`);
     if (mine) {
       $('myCash').textContent = fmt(mine.cash);
       $('myWorth').textContent = fmt(mine.netWorth);
       const owned = Object.entries(snapshot.ownership).filter(([, o]) => o.ownerId === mine.id).map(([id, o]) => ({ t: tiles[Number(id)], o }));
       $('myProps').innerHTML = owned.length
-        ? owned.map(({ t, o }) => `<span class="prop-chip" style="background:${(groups[t.group] || {}).color || '#555'};">${t.name}${o.level ? ' L' + o.level : ''}</span>`).join('')
-        : '<span style="font-size:12px;color:var(--muted);">暂无房产</span>';
+        ? owned.map(({ t, o }) => `<span class="prop-chip" style="background:${esc((groups[t.group] || {}).color || '#3b82f6')};">${esc(t.name)}${o.level ? ' L' + o.level : ''}</span>`).join('')
+        : '<span style="font-size:12px;color:var(--muted);font-weight:700;">还没有买下城市哦</span>';
     }
 
     $('rollBtn').disabled = !myTurn || Boolean(snapshot.pendingAction);
-    $('rollBtn').textContent = myTurn && mine.skipTurns > 0 ? '☕ 跳过休整' : '🎲 掷骰子';
+    $('rollBtn').textContent = myTurn && mine.skipTurns > 0 ? '☕ 休息一回合' : '🎲 掷骰子出发！';
     $('restartBtn').classList.toggle('hidden', snapshot.phase !== 'finished' || me.id !== snapshot.hostUserId);
 
     const pa = snapshot.pendingAction;
@@ -272,15 +317,19 @@
       const t = tiles[pa.tileId];
       dbox.classList.remove('hidden');
       if (pa.type === 'buy') {
-        dbox.innerHTML = `<div style="margin-bottom:8px;font-weight:700;">购入 <strong>${t.name}</strong>（${fmt(pa.cost)}）？</div><div class="row2"><button class="btn btn-primary" ${pa.canAfford ? '' : 'disabled'} onclick="window._act('buy_property')">购买</button><button class="btn btn-ghost" onclick="window._act('skip_buy')">放弃</button></div>`;
+        const transitHtml = pa.transitOptions ? renderTransitBox(pa.transitOptions) : '';
+        dbox.innerHTML = `<div style="margin-bottom:8px;font-weight:900;">买下 <strong>${esc(t.name)}</strong>（${fmt(pa.cost)}）吗？</div><div class="row2"><button class="btn btn-primary" ${pa.canAfford ? '' : 'disabled'} onclick="window._act('buy_property')">买下来！</button><button class="btn btn-ghost" onclick="window._act('skip_buy')">先不买</button></div>${transitHtml}`;
+      } else if (pa.type === 'transit') {
+        const transitHtml = renderTransitBox(pa.transitOptions);
+        dbox.innerHTML = `<div style="font-weight:900;margin-bottom:4px;">到达 <strong>${esc(t.name)}</strong>，要不要直接出发？</div>${transitHtml}<button class="btn btn-ghost" style="margin-top:8px;" onclick="window._act('skip_transit')">暂不乘车</button>`;
       } else {
-        dbox.innerHTML = `<div style="margin-bottom:8px;font-weight:700;">升级 <strong>${t.name}</strong> → Lv${pa.nextLevel}（${fmt(pa.cost)}，租金 ${fmt(pa.oldRent)}→${fmt(pa.newRent)}）</div><div class="row2"><button class="btn btn-primary" ${pa.canAfford ? '' : 'disabled'} onclick="window._act('upgrade_property')">升级</button><button class="btn btn-ghost" onclick="window._act('skip_upgrade')">跳过</button></div>`;
+        dbox.innerHTML = `<div style="margin-bottom:8px;font-weight:900;">升级 <strong>${esc(t.name)}</strong> → Lv${pa.nextLevel}（${fmt(pa.cost)}，租金 ${fmt(pa.oldRent)}→${fmt(pa.newRent)}）</div><div class="row2"><button class="btn btn-primary" ${pa.canAfford ? '' : 'disabled'} onclick="window._act('upgrade_property')">升级！</button><button class="btn btn-ghost" onclick="window._act('skip_upgrade')">跳过</button></div>`;
       }
     } else {
       dbox.classList.add('hidden');
     }
   }
-  window._act = (type) => send({ type });
+  window._act = (type, extra) => send(Object.assign({ type }, extra || {}));
 
   async function doGuestJoin() {
     $('guestJoinBtn').disabled = true;
@@ -288,30 +337,20 @@
       const res = await fetch('/api/auth/guest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nickname: $('guestNickInput').value.trim(),
-          avatar: pickAv,
-          color: pickCol
-        })
+        body: JSON.stringify({ nickname: $('guestNickInput').value.trim(), avatar: pickAv, color: pickCol })
       });
       const data = await res.json();
       if (!res.ok) return toast(data.error || '进入失败');
-      saveTok(data.token);
-      me = data.user;
-      enterAuthed();
-    } catch {
-      toast('网络异常，请重试');
-    } finally {
-      $('guestJoinBtn').disabled = false;
-    }
+      saveTok(data.token); me = data.user; enterAuthed();
+    } catch { toast('网络异常，请重试'); }
+    finally { $('guestJoinBtn').disabled = false; }
   }
 
   function enterAuthed() {
     $('authView').classList.add('hidden');
     $('profileCard').classList.remove('hidden');
     $('roomEntry').classList.remove('hidden');
-    showProfile();
-    connectWS();
+    showProfile(); connectWS();
   }
 
   $('guestJoinBtn').addEventListener('click', doGuestJoin);
@@ -326,7 +365,7 @@
     const data = await res.json();
     if (!res.ok) return toast(data.error || '保存失败');
     me = data.user; showProfile(); $('editProfBox').classList.add('hidden');
-    toast('资料已保存并实时同步至大屏');
+    toast('小棋子已更新并同步到大屏');
   });
   $('logoutBtn').addEventListener('click', () => { saveTok(null); location.reload(); });
   $('createBtn').addEventListener('click', () => send({ type: 'create_room', mode: $('modeSel').value }));
@@ -336,7 +375,6 @@
   $('rollBtn').addEventListener('click', () => send({ type: 'roll_dice' }));
   $('restartBtn').addEventListener('click', () => send({ type: 'restart_game' }));
 
-  // Auto-restore session
   (async () => {
     const saved = loadTok();
     if (!saved) return;

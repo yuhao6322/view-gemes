@@ -18,16 +18,16 @@
   const ALLOWED_COLORS = ['#e15241', '#2f6fed', '#169a68', '#7c4dff', '#d99b26', '#c85c8e', '#3ba3a8', '#4c5c6e'];
 
   const GROUP_META = {
-    A: { name: '棕栗组', color: '#9a6b4e' },
-    B: { name: '天蓝组', color: '#429cc9' },
-    C: { name: '蔷薇组', color: '#c85c8e' },
-    D: { name: '琥珀组', color: '#dc7d2e' },
-    E: { name: '朱红组', color: '#d94f3d' },
-    F: { name: '流金组', color: '#cf9c1e' },
-    G: { name: '翡翠组', color: '#2f9664' },
-    H: { name: '紫禁组', color: '#7048b8' },
-    ST: { name: '交通枢纽', color: '#4c5c6e' },
-    UT: { name: '公用事业', color: '#2e8f8c' }
+    A: { name: '可可积木', color: '#c58b67' },
+    B: { name: '晴空积木', color: '#5bb8f0' },
+    C: { name: '草莓积木', color: '#f282a8' },
+    D: { name: '蜜橘积木', color: '#ff9e4f' },
+    E: { name: '珊瑚积木', color: '#ff6f6f' },
+    F: { name: '奶油黄积木', color: '#f2bf38' },
+    G: { name: '薄荷积木', color: '#45c28d' },
+    H: { name: '香芋积木', color: '#9c7ce8' },
+    ST: { name: '交通枢纽', color: '#4a90e2' },
+    UT: { name: '公用事业', color: '#39b8ab' }
   };
 
   const STATION_RENTS = [0, 300, 650, 1200, 2000];
@@ -38,7 +38,7 @@
     { id: 2, type: 'fate', name: '命运', icon: '🎴', sub: '命运卡', row: 11, col: 9 },
     { id: 3, type: 'city', group: 'A', name: '郑州', price: 700, baseRent: 110, upgradeCost: 450, row: 11, col: 8 },
     { id: 4, type: 'tax', name: '所得税', icon: '🧾', amount: 1500, sub: '-¥1,500', row: 11, col: 7 },
-    { id: 5, type: 'station', group: 'ST', name: '京沪高铁', icon: '🚄', price: 1800, row: 11, col: 6 },
+    { id: 5, type: 'station', group: 'ST', name: '京沪高铁', icon: '🚄', price: 1800, routeLabel: '京沪高铁专线', lineCities: [39, 19, 27, 26, 37], ticketFee: 300, sub: '沿线5城', row: 11, col: 6 },
     { id: 6, type: 'city', group: 'B', name: '昆明', price: 900, baseRent: 140, upgradeCost: 500, row: 11, col: 5 },
     { id: 7, type: 'chance', name: '机会', icon: '❓', sub: '机会卡', row: 11, col: 4 },
     { id: 8, type: 'city', group: 'B', name: '合肥', price: 950, baseRent: 150, upgradeCost: 500, row: 11, col: 3 },
@@ -49,7 +49,7 @@
     { id: 12, type: 'utility', group: 'UT', name: '国家电网', icon: '⚡', price: 1500, sub: '点数×60', row: 9, col: 1 },
     { id: 13, type: 'city', group: 'C', name: '宁波', price: 1300, baseRent: 210, upgradeCost: 650, row: 8, col: 1 },
     { id: 14, type: 'city', group: 'C', name: '厦门', price: 1450, baseRent: 230, upgradeCost: 700, row: 7, col: 1 },
-    { id: 15, type: 'station', group: 'ST', name: '浦东机场', icon: '✈️', price: 1800, row: 6, col: 1 },
+    { id: 15, type: 'station', group: 'ST', name: '浦东机场', icon: '✈️', price: 1800, routeLabel: '浦东国内航线', lineCities: [1, 14, 18, 24, 34, 39], ticketFee: 500, sub: '航线6城', row: 6, col: 1 },
     { id: 16, type: 'city', group: 'D', name: '长沙', price: 1550, baseRent: 260, upgradeCost: 750, row: 5, col: 1 },
     { id: 17, type: 'fate', name: '命运', icon: '🎴', sub: '命运卡', row: 4, col: 1 },
     { id: 18, type: 'city', group: 'D', name: '青岛', price: 1650, baseRent: 280, upgradeCost: 750, row: 3, col: 1 },
@@ -60,7 +60,7 @@
     { id: 22, type: 'chance', name: '机会', icon: '❓', sub: '机会卡', row: 1, col: 3 },
     { id: 23, type: 'city', group: 'E', name: '重庆', price: 2000, baseRent: 350, upgradeCost: 900, row: 1, col: 4 },
     { id: 24, type: 'city', group: 'E', name: '成都', price: 2150, baseRent: 380, upgradeCost: 950, row: 1, col: 5 },
-    { id: 25, type: 'station', group: 'ST', name: '京广高铁', icon: '🚄', price: 1800, row: 1, col: 6 },
+    { id: 25, type: 'station', group: 'ST', name: '京广高铁', icon: '🚄', price: 1800, routeLabel: '京广高铁专线', lineCities: [39, 3, 21, 16, 32, 34], ticketFee: 300, sub: '沿线6城', row: 1, col: 6 },
     { id: 26, type: 'city', group: 'F', name: '苏州', price: 2300, baseRent: 410, upgradeCost: 1050, row: 1, col: 7 },
     { id: 27, type: 'city', group: 'F', name: '南京', price: 2400, baseRent: 440, upgradeCost: 1050, row: 1, col: 8 },
     { id: 28, type: 'utility', group: 'UT', name: '城市水务', icon: '💧', price: 1500, sub: '点数×60', row: 1, col: 9 },
@@ -71,7 +71,7 @@
     { id: 32, type: 'city', group: 'G', name: '广州', price: 2850, baseRent: 550, upgradeCost: 1200, row: 3, col: 11 },
     { id: 33, type: 'fate', name: '命运', icon: '🎴', sub: '命运卡', row: 4, col: 11 },
     { id: 34, type: 'city', group: 'G', name: '深圳', price: 3000, baseRent: 600, upgradeCost: 1250, row: 5, col: 11 },
-    { id: 35, type: 'station', group: 'ST', name: '大兴机场', icon: '🛫', price: 1800, row: 6, col: 11 },
+    { id: 35, type: 'station', group: 'ST', name: '大兴机场', icon: '🛫', price: 1800, routeLabel: '大兴国内航线', lineCities: [6, 9, 11, 23, 31, 37], ticketFee: 500, sub: '航线6城', row: 6, col: 11 },
     { id: 36, type: 'chance', name: '机会', icon: '❓', sub: '机会卡', row: 7, col: 11 },
     { id: 37, type: 'city', group: 'H', name: '上海', price: 3400, baseRent: 720, upgradeCost: 1500, row: 8, col: 11 },
     { id: 38, type: 'tax', name: '奢侈税', icon: '💎', amount: 1800, sub: '-¥1,800', row: 9, col: 11 },
@@ -455,7 +455,25 @@
       return room.fateDeck.pop();
     }
 
-    function resolveLanding(room, player, passedGoThisMove) {
+    function buildTransitOptions(tile, player) {
+      if (!tile || tile.type !== 'station' || !Array.isArray(tile.lineCities) || !tile.lineCities.length || player.bankrupt) {
+        return null;
+      }
+      const fee = Number(tile.ticketFee || 300);
+      return {
+        stationId: tile.id,
+        stationName: tile.name,
+        routeLabel: tile.routeLabel || tile.name,
+        ticketFee: fee,
+        canAfford: player.cash >= fee,
+        destinations: tile.lineCities
+          .map((id) => TILES[id])
+          .filter(Boolean)
+          .map((t) => ({ id: t.id, name: t.name, group: t.group }))
+      };
+    }
+
+    function resolveLanding(room, player, passedGoThisMove, viaTransitName) {
       const tile = TILES[player.pos];
       if (!tile || player.bankrupt) return;
 
@@ -473,6 +491,7 @@
         playerColor: player.color,
         visitIndex: count - 1,
         passedGo: Boolean(passedGoThisMove),
+        viaTransit: viaTransitName || '',
         outcome: 'visit'
       };
       room.lastLanding = landing;
@@ -531,6 +550,8 @@
             cost: tile.price,
             canAfford: player.cash >= tile.price
           };
+          const transitOptions = buildTransitOptions(tile, player);
+          if (transitOptions) room.pendingAction.transitOptions = transitOptions;
           return;
         }
         if (own.ownerId === player.id) {
@@ -547,6 +568,17 @@
               newRent: calcTileRent(room, tile.id, nextLevel),
               canAfford: player.cash >= tile.upgradeCost
             };
+          } else if (tile.type === 'station') {
+            const transitOptions = buildTransitOptions(tile, player);
+            if (transitOptions && transitOptions.canAfford) {
+              landing.outcome = 'can_transit';
+              room.pendingAction = {
+                type: 'transit',
+                playerId: player.id,
+                tileId: tile.id,
+                transitOptions
+              };
+            }
           }
           return;
         }
@@ -562,6 +594,17 @@
           else if (tile.type === 'utility') note = `（点数${room.lastDice.sum || 7}×${countByType(room, owner.id, 'utility') >= 2 ? 140 : 60}）`;
           addLog(room, `${player.name} 向 ${owner.name} 支付 ${tile.name} 费用 -${fmtMoney(rent)}${note}。`, player);
           checkBankruptcy(room, player);
+        }
+        if (tile.type === 'station' && !player.bankrupt) {
+          const transitOptions = buildTransitOptions(tile, player);
+          if (transitOptions && transitOptions.canAfford) {
+            room.pendingAction = {
+              type: 'transit',
+              playerId: player.id,
+              tileId: tile.id,
+              transitOptions
+            };
+          }
         }
       }
     }
@@ -936,6 +979,17 @@
           pushEvent(room, 'buy', pa.tileId, player.name);
           addLog(room, `${player.name} 以 ${fmtMoney(tile.price)} 购入 ${tile.name}。`, player);
         }
+        const transitOptions = buildTransitOptions(tile, player);
+        if (transitOptions && transitOptions.canAfford) {
+          room.pendingAction = {
+            type: 'transit',
+            playerId: player.id,
+            tileId: tile.id,
+            transitOptions
+          };
+          broadcastRoom(room);
+          return;
+        }
         room.pendingAction = null;
         if (!checkGameOver(room)) advanceTurn(room);
         broadcastRoom(room);
@@ -945,6 +999,48 @@
       if (action === 'skip_buy') {
         const pa = room.pendingAction;
         if (!pa || pa.type !== 'buy' || pa.playerId !== player.id) return;
+        room.pendingAction = null;
+        if (!checkGameOver(room)) advanceTurn(room);
+        broadcastRoom(room);
+        return;
+      }
+
+      if (action === 'ride_transit') {
+        const pa = room.pendingAction;
+        if (!pa || pa.playerId !== player.id) return;
+        if (pa.type !== 'transit' && !(pa.type === 'buy' && pa.transitOptions)) return;
+        const stationTile = TILES[pa.tileId];
+        if (!stationTile || stationTile.type !== 'station' || !Array.isArray(stationTile.lineCities)) return;
+        const targetTileId = Number(msg.targetTileId);
+        const allowedNames = stationTile.lineCities.map((id) => (TILES[id] ? TILES[id].name : '')).filter(Boolean).join('、');
+        if (!Number.isInteger(targetTileId) || !stationTile.lineCities.includes(targetTileId)) {
+          const targetName = TILES[targetTileId] ? TILES[targetTileId].name : '该地点';
+          sendMsg(client, {
+            type: 'error',
+            message: `${stationTile.name}只能直达沿线城市：${allowedNames}，不能直达${targetName}哦！`
+          });
+          return;
+        }
+        const fee = Number(stationTile.ticketFee || 300);
+        if (player.cash < fee) {
+          sendMsg(client, { type: 'error', message: `现金不足以支付票价 ${fmtMoney(fee)}` });
+          return;
+        }
+        player.cash -= fee;
+        const destTile = TILES[targetTileId];
+        room.pendingAction = null;
+        player.pos = targetTileId;
+        pushEvent(room, 'station', stationTile.id, player.name);
+        addLog(room, `${player.name} 乘坐${stationTile.name}直达 ${destTile.name}（票价 ${fmtMoney(fee)}）！`, player);
+        resolveLanding(room, player, false, stationTile.name);
+        if (!room.pendingAction && !checkGameOver(room)) advanceTurn(room);
+        broadcastRoom(room);
+        return;
+      }
+
+      if (action === 'skip_transit') {
+        const pa = room.pendingAction;
+        if (!pa || pa.type !== 'transit' || pa.playerId !== player.id) return;
         room.pendingAction = null;
         if (!checkGameOver(room)) advanceTurn(room);
         broadcastRoom(room);
