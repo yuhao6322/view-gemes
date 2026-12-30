@@ -151,7 +151,17 @@ async function startServer(options = {}) {
 
   let actualRemotePort = preferredRemotePort;
 
-  function buildRemoteJoinUrl(roomCode = '', reqHost = '') {
+  function extractHostnameOnly(rawHost) {
+    const h = String(rawHost || '').trim();
+    if (!h) return '';
+    if (h.startsWith('[')) {
+      const end = h.indexOf(']');
+      return end !== -1 ? h.slice(1, end) : h;
+    }
+    return h.split(':')[0].trim();
+  }
+
+  function buildRemoteJoinUrl(roomCode = '', reqHost = '', reqHeaders = {}) {
     const code = String(roomCode || '').trim().toUpperCase();
     if (PUBLIC_REMOTE_URL) {
       try {
@@ -162,12 +172,20 @@ async function startServer(options = {}) {
         return code ? `${PUBLIC_REMOTE_URL}?room=${encodeURIComponent(code)}` : PUBLIC_REMOTE_URL;
       }
     }
-    let hostIp = getLanIp();
-    if (hostIp === '127.0.0.1' && reqHost) {
-      const bare = String(reqHost).split(':')[0].trim();
-      if (bare && bare !== 'localhost' && bare !== '127.0.0.1') hostIp = bare;
+    const headers = reqHeaders || {};
+    const fwdHost = String(headers['x-forwarded-host'] || '').split(',')[0].trim();
+    const effectiveHost = fwdHost || String(reqHost || '').trim();
+    const singlePort = String(headers['x-richman-single-port'] || '') === '1';
+    if (singlePort && effectiveHost) {
+      const proto = String(headers['x-forwarded-proto'] || 'https').split(',')[0].trim() === 'https' ? 'https' : 'http';
+      const base = `${proto}://${effectiveHost}/remote`;
+      return code ? `${base}?room=${encodeURIComponent(code)}` : base;
     }
-    const base = `http://${hostIp}:${actualRemotePort}/remote`;
+    let hostName = extractHostnameOnly(effectiveHost);
+    if (!hostName || hostName === 'localhost' || hostName === '127.0.0.1' || hostName === '::1') {
+      hostName = getLanIp();
+    }
+    const base = `http://${hostName}:${actualRemotePort}/remote`;
     return code ? `${base}?room=${encodeURIComponent(code)}` : base;
   }
 
@@ -242,7 +260,7 @@ async function startServer(options = {}) {
   engine = createGameEngine({
     randomInt: crypto.randomInt,
     remotePort: actualRemotePort,
-    getRemoteJoinUrl: (code) => buildRemoteJoinUrl(code),
+    getRemoteJoinUrl: (code) => (PUBLIC_REMOTE_URL ? buildRemoteJoinUrl(code) : ''),
     findExternalUser: findStoredUser,
     verifyExternalToken: verifyToken
   });
@@ -268,7 +286,7 @@ async function startServer(options = {}) {
         return jsonResp(res, 400, { error: '无效的房间号格式' });
       }
       try {
-        const joinUrl = buildRemoteJoinUrl(rawRoom, req.headers.host);
+        const joinUrl = buildRemoteJoinUrl(rawRoom, req.headers.host, req.headers);
         const png = await QRCode.toBuffer(joinUrl, { type: 'png', width: 360, margin: 1 });
         res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
         res.end(png);
@@ -325,12 +343,31 @@ async function startServer(options = {}) {
 
   const screenWss = new WebSocketServer({ server: screenServer, path: '/ws-screen' });
   screenWss.on('connection', (ws, req) => {
-    engine.handleScreenConnect(ws, {
+    const connBaseUrl = buildRemoteJoinUrl('', req.headers.host, req.headers);
+    const screenClient = {
+      isOpen: () => ws.readyState === 1,
+      close: () => { try { ws.close(); } catch {} },
+      send: (raw) => {
+        if (ws.readyState !== 1) return;
+        if (!PUBLIC_REMOTE_URL && typeof raw === 'string' && raw.includes('"state_snapshot"')) {
+          try {
+            const obj = JSON.parse(raw);
+            if (obj && obj.type === 'state_snapshot' && !obj.remoteJoinUrl && obj.roomCode && connBaseUrl) {
+              obj.remoteJoinUrl = `${connBaseUrl}?room=${encodeURIComponent(obj.roomCode)}`;
+              ws.send(JSON.stringify(obj));
+              return;
+            }
+          } catch {}
+        }
+        ws.send(raw);
+      }
+    };
+    engine.handleScreenConnect(screenClient, {
       remotePort: actualRemotePort,
-      remoteJoinBaseUrl: buildRemoteJoinUrl('', req.headers.host)
+      remoteJoinBaseUrl: connBaseUrl
     });
-    ws.on('message', (raw) => engine.handleScreenMessage(ws, String(raw)));
-    ws.on('close', () => engine.handleScreenDisconnect(ws));
+    ws.on('message', (raw) => engine.handleScreenMessage(screenClient, String(raw)));
+    ws.on('close', () => engine.handleScreenDisconnect(screenClient));
   });
 
   /* ==================== SERVER 2: MOBILE REMOTE + API ==================== */
